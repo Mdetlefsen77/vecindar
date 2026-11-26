@@ -165,4 +165,16 @@ describe("/admin/encuesta", () => {
     expect(salida).toContain("1 respuesta");
     expect(salida).not.toContain("1 respuestas");
   });
+
+  it("I-193 · muestra el NPS calculado y todos los comentarios", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10, "Los avisos"),
+      respuesta("2026-T4", 4, "SI", 9, "El mapa"),
+      respuesta("2026-T4", 4, "SI", 3),
+    ]);
+    const salida = await html();
+    expect(salida).toMatch(/NPS:\s*<strong[^>]*>33<\/strong>/);
+    expect(salida).toContain("Los avisos");
+    expect(salida).toContain("El mapa");
+  });
 });
