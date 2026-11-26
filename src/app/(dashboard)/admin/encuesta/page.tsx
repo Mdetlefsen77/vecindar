@@ -35,40 +35,42 @@ export default async function AdminEncuestaPage() {
   return (
     <div>
       <h1>Resultados de la encuesta</h1>
-      {[...porRonda].map(([ronda, lista]) => {
-        const r = resultadosRonda(lista);
-        const [si, mom, no] = OPCIONES_SE_LEE;
-        return (
-          <section key={ronda}>
-            <h2>{ronda}</h2>
-            <p>{r.total} respuestas</p>
-            <p>Facilidad: {r.facilidad}</p>
-            <p>
-              Se lee bien: {r.seLeePct} · {si[1]} {r.seLee.si} · {mom[1]}{" "}
-              {r.seLee.masOMenos} · {no[1]} {r.seLee.no}
-            </p>
-            <p>
-              NPS: <strong>{r.nps}</strong>
-            </p>
-            <p>
-              {r.promotores} promotor · {r.pasivos} pasivo · {r.detractores}{" "}
-              detractor
-            </p>
-            <h3>{PREGUNTAS_ENCUESTA.gusta}</h3>
-            <ul>
-              {r.gusta.map((t, i) => (
-                <li key={i}>{t}</li>
-              ))}
-            </ul>
-            <h3>{PREGUNTAS_ENCUESTA.cambiaria}</h3>
-            <ul>
-              {r.cambiaria.map((t, i) => (
-                <li key={i}>{t}</li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      {[...porRonda]
+        .sort(([a], [b]) => b.localeCompare(a))
+        .map(([ronda, lista]) => {
+          const r = resultadosRonda(lista);
+          const [si, mom, no] = OPCIONES_SE_LEE;
+          return (
+            <section key={ronda}>
+              <h2>{ronda}</h2>
+              <p>{r.total} respuestas</p>
+              <p>Facilidad: {r.facilidad}</p>
+              <p>
+                Se lee bien: {r.seLeePct} · {si[1]} {r.seLee.si} · {mom[1]}{" "}
+                {r.seLee.masOMenos} · {no[1]} {r.seLee.no}
+              </p>
+              <p>
+                NPS: <strong>{r.nps}</strong>
+              </p>
+              <p>
+                {r.promotores} promotor · {r.pasivos} pasivo · {r.detractores}{" "}
+                detractor
+              </p>
+              <h3>{PREGUNTAS_ENCUESTA.gusta}</h3>
+              <ul>
+                {r.gusta.map((t, i) => (
+                  <li key={i}>{t}</li>
+                ))}
+              </ul>
+              <h3>{PREGUNTAS_ENCUESTA.cambiaria}</h3>
+              <ul>
+                {r.cambiaria.map((t, i) => (
+                  <li key={i}>{t}</li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
     </div>
   );
 }

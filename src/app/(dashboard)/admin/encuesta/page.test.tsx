@@ -66,4 +66,15 @@ describe("/admin/encuesta", () => {
     expect(avisos).toBeLessThan(pCambiaria);
     expect(letra).toBeGreaterThan(pCambiaria);
   });
+
+  it("I-182 · la ronda más nueva aparece arriba", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T3", 4, "SI", 9),
+      respuesta("2026-T4", 5, "SI", 10),
+    ]);
+    const salida = await html();
+    expect(salida.indexOf("2026-T4")).toBeGreaterThan(-1);
+    expect(salida.indexOf("2026-T3")).toBeGreaterThan(-1);
+    expect(salida.indexOf("2026-T4")).toBeLessThan(salida.indexOf("2026-T3"));
+  });
 });
