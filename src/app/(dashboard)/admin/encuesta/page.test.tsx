@@ -125,6 +125,24 @@ describe("/admin/encuesta", () => {
     expect(salida).not.toContain("NaN");
   });
 
+  it("I-189 · el mensaje de vacío es solo de la ronda actual, no de las que tienen respuestas", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T3", 4, "SI", 9),
+      respuesta("2026-T3", 5, "SI", 10),
+    ]);
+    const salida = await html();
+    const mensaje = "Todavía no hay respuestas en esta ronda";
+    const t4 = salida.indexOf("2026-T4");
+    const t3 = salida.indexOf("2026-T3");
+    expect(salida.split(mensaje)).toHaveLength(2);
+    expect(t4).toBeGreaterThan(-1);
+    expect(t3).toBeGreaterThan(t4);
+    expect(salida.indexOf(mensaje)).toBeGreaterThan(t4);
+    expect(salida.indexOf(mensaje)).toBeLessThan(t3);
+    expect(salida.slice(t3)).toContain("2 respuestas");
+    expect(salida.slice(t3)).not.toContain(mensaje);
+  });
+
   it.each(["REFERENTE_MANZANA", "SEGURIDAD", "TESORERO"])(
     "I-187 · el rol %s va a / y no lee las respuestas",
     async (role) => {
