@@ -23,3 +23,41 @@ export const OPCIONES_SE_LEE = [
   ["MAS_O_MENOS", "Más o menos"],
   ["NO", "No"],
 ] as const;
+
+export type RespuestaRonda = {
+  facilidad: number;
+  seLee: string;
+  nps: number;
+  gusta: string | null;
+  cambiaria: string | null;
+};
+
+const entero = (n: number) => Math.round(n).toLocaleString("es-AR");
+
+/** Números de una ronda a partir de sus respuestas (función pura). */
+export function resultadosRonda(respuestas: RespuestaRonda[]) {
+  const total = respuestas.length;
+  const facilidad = (
+    respuestas.reduce((s, r) => s + r.facilidad, 0) / total
+  ).toLocaleString("es-AR", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const cuenta = (clave: string) =>
+    respuestas.filter((r) => r.seLee === clave).length;
+  const si = cuenta("SI");
+  const promotores = respuestas.filter((r) => r.nps >= 9).length;
+  const detractores = respuestas.filter((r) => r.nps <= 6).length;
+  return {
+    total,
+    facilidad,
+    seLeePct: `${entero((si / total) * 100)}%`,
+    seLee: { si, masOMenos: cuenta("MAS_O_MENOS"), no: cuenta("NO") },
+    nps: entero(((promotores - detractores) / total) * 100),
+    promotores,
+    pasivos: total - promotores - detractores,
+    detractores,
+    gusta: respuestas.flatMap((r) => (r.gusta ? [r.gusta] : [])),
+    cambiaria: respuestas.flatMap((r) => (r.cambiaria ? [r.cambiaria] : [])),
+  };
+}

@@ -1,0 +1,69 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PREGUNTAS_ENCUESTA } from "@/lib/encuesta";
+
+const { auth, findMany } = vi.hoisted(() => ({
+  auth: vi.fn(),
+  findMany: vi.fn(),
+}));
+
+vi.mock("@/lib/auth", () => ({ auth }));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn(() => {
+    throw new Error("NEXT_REDIRECT");
+  }),
+}));
+vi.mock("@/lib/prisma/client", () => ({
+  prisma: { respuestaEncuesta: { findMany } },
+}));
+
+import AdminEncuestaPage from "./page";
+
+const respuesta = (
+  ronda: string,
+  facilidad: number,
+  seLee: string,
+  nps: number,
+  gusta: string | null = null,
+  cambiaria: string | null = null,
+) => ({ ronda, facilidad, seLee, nps, gusta, cambiaria });
+
+async function html(): Promise<string> {
+  return renderToStaticMarkup(await AdminEncuestaPage());
+}
+
+describe("/admin/encuesta", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-20T15:00:00Z"));
+    auth.mockResolvedValue({ user: { id: "1", role: "ADMIN" } });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
+
+  it("I-181 · el admin ve los números y comentarios de la ronda", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10, "Los avisos", null),
+      respuesta("2026-T4", 5, "SI", 8, null, "Más letra"),
+      respuesta("2026-T4", 4, "NO", 3),
+    ]);
+    const salida = await html();
+    expect(salida).toContain("2026-T4");
+    expect(salida).toContain("3 respuestas");
+    expect(salida).toContain("4,3");
+    expect(salida).toContain("67%");
+    expect(salida).toContain("Sí 2 · Más o menos 0 · No 1");
+    expect(salida).toContain("1 promotor · 1 pasivo · 1 detractor");
+    expect(salida).toMatch(/NPS[^]*?>0</);
+    const pGusta = salida.indexOf(PREGUNTAS_ENCUESTA.gusta);
+    const pCambiaria = salida.indexOf(PREGUNTAS_ENCUESTA.cambiaria);
+    const avisos = salida.indexOf("Los avisos");
+    const letra = salida.indexOf("Más letra");
+    expect(pGusta).toBeGreaterThan(-1);
+    expect(avisos).toBeGreaterThan(pGusta);
+    expect(avisos).toBeLessThan(pCambiaria);
+    expect(letra).toBeGreaterThan(pCambiaria);
+  });
+});
