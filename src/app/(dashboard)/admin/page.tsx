@@ -234,6 +234,7 @@ export default async function AdminPage() {
               href: "/admin/notificaciones-externas",
               icon: "📤",
             },
+            { label: "Encuesta", href: "/admin/encuesta", icon: "📝" },
             { label: "Ver incidentes", href: "/incidentes", icon: "🔍" },
             { label: "Pedidos", href: "/requerimientos", icon: "📋" },
             { label: "Mapa del barrio", href: "/mapa", icon: "🗺️" },
