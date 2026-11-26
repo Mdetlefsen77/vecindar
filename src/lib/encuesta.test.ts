@@ -77,6 +77,14 @@ describe("resultadosRonda", () => {
     expect(b.nps).toBe("67");
   });
 
+  it("U-101 un NPS negativo que redondea a cero se muestra 0, no -0", () => {
+    const respuestas = [
+      ...Array.from({ length: 100 }, () => resp({ nps: 10 })),
+      ...Array.from({ length: 101 }, () => resp({ nps: 0 })),
+    ];
+    expect(resultadosRonda(respuestas).nps).toBe("0");
+  });
+
   it("U-99 se lee bien cuenta solo los Sí", () => {
     const r = resultadosRonda(
       ["SI", "SI", "MAS_O_MENOS", "NO"].map((seLee) => resp({ seLee })),

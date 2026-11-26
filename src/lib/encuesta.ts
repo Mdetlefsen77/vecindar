@@ -32,7 +32,7 @@ export type RespuestaRonda = {
   cambiaria: string | null;
 };
 
-const entero = (n: number) => Math.round(n).toLocaleString("es-AR");
+const entero = (n: number) => (Math.round(n) + 0).toLocaleString("es-AR");
 
 /** Números de una ronda a partir de sus respuestas (función pura). */
 export function resultadosRonda(respuestas: RespuestaRonda[]) {
