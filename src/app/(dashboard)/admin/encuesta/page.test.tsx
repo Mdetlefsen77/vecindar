@@ -117,6 +117,14 @@ describe("/admin/encuesta", () => {
     expect(findMany).not.toHaveBeenCalled();
   });
 
+  it("I-188 · sin respuestas muestra la ronda actual vacía, sin NaN", async () => {
+    findMany.mockResolvedValue([]);
+    const salida = await html();
+    expect(salida).toContain("2026-T4");
+    expect(salida).toContain("Todavía no hay respuestas en esta ronda");
+    expect(salida).not.toContain("NaN");
+  });
+
   it.each(["REFERENTE_MANZANA", "SEGURIDAD", "TESORERO"])(
     "I-187 · el rol %s va a / y no lee las respuestas",
     async (role) => {

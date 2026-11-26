@@ -5,6 +5,7 @@ import { esGestor, GESTORES_ENCUESTA } from "@/lib/permisos";
 import {
   OPCIONES_SE_LEE,
   PREGUNTAS_ENCUESTA,
+  rondaActual,
   resultadosRonda,
   type RespuestaRonda,
 } from "@/lib/encuesta";
@@ -27,7 +28,7 @@ export default async function AdminEncuestaPage() {
     },
   });
 
-  const porRonda = new Map<string, RespuestaRonda[]>();
+  const porRonda = new Map<string, RespuestaRonda[]>([[rondaActual(), []]]);
   for (const { ronda, ...r } of respuestas) {
     porRonda.set(ronda, [...(porRonda.get(ronda) ?? []), r]);
   }
@@ -38,6 +39,14 @@ export default async function AdminEncuestaPage() {
       {[...porRonda]
         .sort(([a], [b]) => b.localeCompare(a))
         .map(([ronda, lista]) => {
+          if (lista.length === 0) {
+            return (
+              <section key={ronda}>
+                <h2>{ronda}</h2>
+                <p>Todavía no hay respuestas en esta ronda</p>
+              </section>
+            );
+          }
           const r = resultadosRonda(lista);
           const [si, mom, no] = OPCIONES_SE_LEE;
           return (
