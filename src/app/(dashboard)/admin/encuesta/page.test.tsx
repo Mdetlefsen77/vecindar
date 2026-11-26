@@ -17,6 +17,7 @@ vi.mock("@/lib/prisma/client", () => ({
   prisma: { respuestaEncuesta: { findMany } },
 }));
 
+import { redirect } from "next/navigation";
 import AdminEncuestaPage from "./page";
 
 const respuesta = (
@@ -77,4 +78,52 @@ describe("/admin/encuesta", () => {
     expect(salida.indexOf("2026-T3")).toBeGreaterThan(-1);
     expect(salida.indexOf("2026-T4")).toBeLessThan(salida.indexOf("2026-T3"));
   });
+
+  it("I-183 · no muestra el nombre de quien respondió", async () => {
+    findMany.mockResolvedValue([
+      {
+        ...respuesta("2026-T4", 4, "SI", 10, "Los avisos", "Más letra"),
+        usuario: { nombre: "Martina", apellido: "Gómez" },
+      },
+    ]);
+    const salida = await html();
+    expect(salida).toContain("Los avisos");
+    expect(salida).not.toContain("Martina");
+    expect(salida).not.toContain("Gómez");
+    const consulta = JSON.stringify(findMany.mock.calls[0][0]);
+    expect(consulta).not.toContain("usuario");
+  });
+
+  it("I-184 · los comentarios se muestran como texto, sin interpretar HTML", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10, "<img src=x onerror=alert(1)>"),
+    ]);
+    const salida = await html();
+    expect(salida).toContain("&lt;img");
+    expect(salida).not.toContain("<img src=x");
+  });
+
+  it("I-185 · sin sesión va a /login y no lee las respuestas", async () => {
+    auth.mockResolvedValue(null);
+    await expect(AdminEncuestaPage()).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith("/login");
+    expect(findMany).not.toHaveBeenCalled();
+  });
+
+  it("I-186 · un VECINO va a / y no lee las respuestas", async () => {
+    auth.mockResolvedValue({ user: { id: "2", role: "VECINO" } });
+    await expect(AdminEncuestaPage()).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith("/");
+    expect(findMany).not.toHaveBeenCalled();
+  });
+
+  it.each(["REFERENTE_MANZANA", "SEGURIDAD", "TESORERO"])(
+    "I-187 · el rol %s va a / y no lee las respuestas",
+    async (role) => {
+      auth.mockResolvedValue({ user: { id: "3", role } });
+      await expect(AdminEncuestaPage()).rejects.toThrow("NEXT_REDIRECT");
+      expect(redirect).toHaveBeenCalledWith("/");
+      expect(findMany).not.toHaveBeenCalled();
+    },
+  );
 });
