@@ -152,4 +152,17 @@ describe("/admin/encuesta", () => {
       expect(findMany).not.toHaveBeenCalled();
     },
   );
+
+  it("I-192 · los textos van en singular o plural según el número", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10),
+      respuesta("2026-T4", 4, "SI", 9),
+      respuesta("2026-T4", 4, "NO", 3),
+    ]);
+    expect(await html()).toContain("2 promotores · 0 pasivos · 1 detractor");
+    findMany.mockResolvedValue([respuesta("2026-T4", 4, "SI", 10)]);
+    const salida = await html();
+    expect(salida).toContain("1 respuesta");
+    expect(salida).not.toContain("1 respuestas");
+  });
 });

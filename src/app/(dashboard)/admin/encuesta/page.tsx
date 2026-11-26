@@ -12,6 +12,9 @@ import {
 
 export const metadata = { title: "Encuesta — resultados" };
 
+const plural = (n: number, palabra: string) =>
+  n === 1 ? palabra : palabra.endsWith("r") ? `${palabra}es` : `${palabra}s`;
+
 export default async function AdminEncuestaPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
@@ -52,7 +55,9 @@ export default async function AdminEncuestaPage() {
           return (
             <section key={ronda}>
               <h2>{ronda}</h2>
-              <p>{r.total} respuestas</p>
+              <p>
+                {r.total} {plural(r.total, "respuesta")}
+              </p>
               <p>Facilidad: {r.facilidad}</p>
               <p>
                 Se lee bien: {r.seLeePct} · {si[1]} {r.seLee.si} · {mom[1]}{" "}
@@ -62,8 +67,9 @@ export default async function AdminEncuestaPage() {
                 NPS: <strong>{r.nps}</strong>
               </p>
               <p>
-                {r.promotores} promotor · {r.pasivos} pasivo · {r.detractores}{" "}
-                detractor
+                {r.promotores} {plural(r.promotores, "promotor")} · {r.pasivos}{" "}
+                {plural(r.pasivos, "pasivo")} · {r.detractores}{" "}
+                {plural(r.detractores, "detractor")}
               </p>
               <h3>{PREGUNTAS_ENCUESTA.gusta}</h3>
               <ul>
