@@ -1,0 +1,119 @@
+import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma/client";
+import { esGestor, GESTORES_ENCUESTA } from "@/lib/permisos";
+import {
+  OPCIONES_SE_LEE,
+  PREGUNTAS_ENCUESTA,
+  rondaActual,
+  resultadosRonda,
+  type RespuestaRonda,
+} from "@/lib/encuesta";
+
+export const metadata = { title: "Encuesta — resultados" };
+
+const plural = (n: number, palabra: string) =>
+  n === 1 ? palabra : palabra.endsWith("r") ? `${palabra}es` : `${palabra}s`;
+
+export default async function AdminEncuestaPage() {
+  const session = await auth();
+  if (!session?.user) redirect("/login");
+  if (!esGestor(session.user.role, GESTORES_ENCUESTA)) redirect("/");
+
+  const respuestas = await prisma.respuestaEncuesta.findMany({
+    select: {
+      ronda: true,
+      facilidad: true,
+      seLee: true,
+      nps: true,
+      gusta: true,
+      cambiaria: true,
+    },
+  });
+
+  const porRonda = new Map<string, RespuestaRonda[]>([[rondaActual(), []]]);
+  for (const { ronda, ...r } of respuestas) {
+    porRonda.set(ronda, [...(porRonda.get(ronda) ?? []), r]);
+  }
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-6 space-y-8">
+      <h1 className="text-2xl font-bold text-gray-900">
+        Resultados de la encuesta
+      </h1>
+      {[...porRonda]
+        .sort(([a], [b]) => b.localeCompare(a))
+        .map(([ronda, lista]) => {
+          if (lista.length === 0) {
+            return (
+              <section
+                key={ronda}
+                className="border-2 border-gray-200 bg-white rounded-xl p-4 space-y-3"
+              >
+                <h2 className="text-xl font-semibold text-gray-800">{ronda}</h2>
+                <p className="bg-gray-50 rounded-xl p-6 text-center text-gray-500 text-base">
+                  Todavía no hay respuestas en esta ronda
+                </p>
+              </section>
+            );
+          }
+          const r = resultadosRonda(lista);
+          const [si, mom, no] = OPCIONES_SE_LEE;
+          return (
+            <section
+              key={ronda}
+              className="border-2 border-gray-200 bg-white rounded-xl p-4 space-y-4"
+            >
+              <h2 className="text-xl font-semibold text-gray-800">{ronda}</h2>
+              <p className="text-base text-gray-600 font-medium">
+                {r.total} {plural(r.total, "respuesta")}
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="border-2 border-gray-200 bg-gray-50 rounded-xl p-4 flex flex-col gap-2">
+                  <p className="text-2xl font-bold text-gray-900 leading-none">
+                    Facilidad: {r.facilidad}
+                  </p>
+                </div>
+                <div className="border-2 border-gray-200 bg-gray-50 rounded-xl p-4 flex flex-col gap-2">
+                  <p className="text-base text-gray-600 font-medium">
+                    Se lee bien: {r.seLeePct} · {si[1]} {r.seLee.si} · {mom[1]}{" "}
+                    {r.seLee.masOMenos} · {no[1]} {r.seLee.no}
+                  </p>
+                </div>
+                <div className="border-2 border-gray-200 bg-gray-50 rounded-xl p-4 flex flex-col gap-2">
+                  <p className="text-2xl text-gray-900 leading-none">
+                    NPS: <strong className="text-3xl font-bold">{r.nps}</strong>
+                  </p>
+                  <p className="text-base text-gray-600 font-medium">
+                    {r.promotores} {plural(r.promotores, "promotor")} ·{" "}
+                    {r.pasivos} {plural(r.pasivos, "pasivo")} · {r.detractores}{" "}
+                    {plural(r.detractores, "detractor")}
+                  </p>
+                </div>
+              </div>
+              <h3 className="font-semibold text-gray-800 text-lg">
+                {PREGUNTAS_ENCUESTA.gusta}
+              </h3>
+              <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 overflow-hidden">
+                {r.gusta.map((t, i) => (
+                  <li key={i} className="p-3 bg-white text-base text-gray-900">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+              <h3 className="font-semibold text-gray-800 text-lg">
+                {PREGUNTAS_ENCUESTA.cambiaria}
+              </h3>
+              <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 overflow-hidden">
+                {r.cambiaria.map((t, i) => (
+                  <li key={i} className="p-3 bg-white text-base text-gray-900">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+    </div>
+  );
+}

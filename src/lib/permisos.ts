@@ -83,3 +83,6 @@ export function esGestor(
 ): boolean {
   return !!rol && (permitidos as readonly string[]).includes(rol);
 }
+
+/** Ven los resultados de la encuesta (siempre agregados, sin nombres). */
+export const GESTORES_ENCUESTA: readonly Rol[] = ["ADMIN"];

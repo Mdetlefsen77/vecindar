@@ -87,6 +87,17 @@ describe("proxy", () => {
     }
   });
 
+  it("I-191 · /admin/encuesta sin token redirige a /login", async () => {
+    getToken.mockResolvedValue(null);
+
+    const res = await proxy(
+      new NextRequest("http://localhost:3000/admin/encuesta"),
+    );
+
+    expect(res.status).toBe(307);
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
+  });
+
   it("U-46 · /wrapped/2026 sin token no redirige a /login (es pública)", async () => {
     getToken.mockResolvedValue(null);
 

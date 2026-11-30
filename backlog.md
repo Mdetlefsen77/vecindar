@@ -151,13 +151,13 @@ Como **vecino** quiero **que la encuesta me la pidan cuando ya usé la app un ti
 - **Ahora no** oculta la tarjeta; vuelve a aparecer más adelante dentro de la misma ronda (cuándo, se decide en `/story HU-17`).
 - Quien ya respondió la ronda actual no ve la tarjeta; con una ronda nueva, vuelve a verla.
 
-## HU-18 · El admin ve los resultados de la encuesta sin nombres
+## ✅ HU-18 · El admin ve los resultados de la encuesta sin nombres
 Como **admin** quiero **ver los resultados de cada ronda de la encuesta** para **saber cómo les va a los vecinos con la app y comparar entre rondas**.
 - `/admin/encuesta` muestra, por ronda: cantidad de respuestas, promedio de facilidad (1 a 5), % de "se lee bien", NPS y los comentarios abiertos.
 - Ningún resultado ni comentario muestra el nombre de quien respondió.
 - Un vecino (rol sin permiso) que entra a `/admin/encuesta` no ve los resultados (redirige o `403`, como el resto de `/admin`).
 - Sin respuestas en la ronda, la página lo dice en vez de mostrar números vacíos.
-- _Pendiente de HU-16:_ mostrar `gusta`/`cambiaria` como texto de React (nunca HTML) y neutralizar `=`, `+`, `-`, `@` si se exporta a CSV (ver `## Notas` del 2026-11-24); las etiquetas de `seLee` están en `OPCIONES_SE_LEE` (`src/lib/encuesta.ts`).
+- ✅ _Pendiente de HU-16 (cubierto en HU-18 por I-184; el CSV queda fuera de alcance):_ mostrar `gusta`/`cambiaria` como texto de React (nunca HTML) y neutralizar `=`, `+`, `-`, `@` si se exporta a CSV (ver `## Notas` del 2026-11-24); las etiquetas de `seLee` están en `OPCIONES_SE_LEE` (`src/lib/encuesta.ts`).
 
 ## Notas
 - 2026-11-04 · (HU-05) En el plan Hobby de Vercel los crons son solo diarios: la push sale a una hora fija, así que una tormenta que se forma en el día puede no avisarse a tiempo. Hay que elegir la hora en `/story HU-05`.
@@ -215,3 +215,6 @@ Como **admin** quiero **ver los resultados de cada ronda de la encuesta** para *
 - 2026-11-26 · (HU-16, seguridad, hardening) `POST /api/encuesta` (`src/app/api/encuesta/route.ts:16`) lee el body completo con `req.json()` antes de validar, sin un tope de tamaño en el código; un usuario con sesión podría mandar un body enorme. Es disponibilidad y vale para todas las rutas con el mismo patrón; si hay un límite de la plataforma (Vercel), está fuera del repo.
 - 2026-11-26 · (HU-17, seguridad, hardening) `POST /api/encuesta/posponer` (`src/app/api/encuesta/posponer/route.ts:12`): con un JWT vigente de un usuario que ya no existe, `prisma.usuario.update` lanza P2025 y la ruta responde `500` sin control. Se cortaría con `updateMany` o capturando el error y devolviendo `401`/`404` (relacionado con la nota de `requireSession` y los usuarios borrados).
 - 2026-11-26 · (HU-17, seguridad, hardening) `POST /api/encuesta/posponer` no limita la frecuencia: un usuario con sesión puede repetirlo sin tope, y cada llamada es una escritura (solo sobre su propia fila).
+- 2026-11-26 · (HU-18) `src/app/(dashboard)/admin/page.tsx` no cumple prettier desde antes de HU-18 (la entrada "Oficios y servicios" de "Accesos rápidos" debería ir en varias líneas). No se reformateó para no mezclarlo con la historia.
+- 2026-11-26 · (HU-18, seguridad, hardening) `/admin/encuesta` muestra los comentarios en orden de llegada (`findMany` sin `orderBy`) y no pide un mínimo de respuestas por ronda: con pocas respuestas, un ADMIN podría cruzar un comentario nuevo con la "Última actividad" de cada vecino (`/admin/usuarios/[id]`) y adivinar quién lo escribió. Se cerraría ordenando los comentarios alfabéticamente o mostrando una ronda recién a partir de k respuestas.
+- 2026-11-30 · (HU-18, seguridad, fuera del barrido) `src/lib/auth.ts:85-89`: si la base falla al releer el rol en el callback `jwt`, se conserva el rol del token; un usuario degradado mantiene el rol viejo mientras la base no responda. Anterior a HU-18, afecta a todas las páginas con rol.

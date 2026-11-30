@@ -1,0 +1,180 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PREGUNTAS_ENCUESTA } from "@/lib/encuesta";
+
+const { auth, findMany } = vi.hoisted(() => ({
+  auth: vi.fn(),
+  findMany: vi.fn(),
+}));
+
+vi.mock("@/lib/auth", () => ({ auth }));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn(() => {
+    throw new Error("NEXT_REDIRECT");
+  }),
+}));
+vi.mock("@/lib/prisma/client", () => ({
+  prisma: { respuestaEncuesta: { findMany } },
+}));
+
+import { redirect } from "next/navigation";
+import AdminEncuestaPage from "./page";
+
+const respuesta = (
+  ronda: string,
+  facilidad: number,
+  seLee: string,
+  nps: number,
+  gusta: string | null = null,
+  cambiaria: string | null = null,
+) => ({ ronda, facilidad, seLee, nps, gusta, cambiaria });
+
+async function html(): Promise<string> {
+  return renderToStaticMarkup(await AdminEncuestaPage());
+}
+
+describe("/admin/encuesta", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-20T15:00:00Z"));
+    auth.mockResolvedValue({ user: { id: "1", role: "ADMIN" } });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
+
+  it("I-181 · el admin ve los números y comentarios de la ronda", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10, "Los avisos", null),
+      respuesta("2026-T4", 5, "SI", 8, null, "Más letra"),
+      respuesta("2026-T4", 4, "NO", 3),
+    ]);
+    const salida = await html();
+    expect(salida).toContain("2026-T4");
+    expect(salida).toContain("3 respuestas");
+    expect(salida).toContain("4,3");
+    expect(salida).toContain("67%");
+    expect(salida).toContain("Sí 2 · Más o menos 0 · No 1");
+    expect(salida).toContain("1 promotor · 1 pasivo · 1 detractor");
+    expect(salida).toMatch(/NPS[^]*?>0</);
+    const pGusta = salida.indexOf(PREGUNTAS_ENCUESTA.gusta);
+    const pCambiaria = salida.indexOf(PREGUNTAS_ENCUESTA.cambiaria);
+    const avisos = salida.indexOf("Los avisos");
+    const letra = salida.indexOf("Más letra");
+    expect(pGusta).toBeGreaterThan(-1);
+    expect(avisos).toBeGreaterThan(pGusta);
+    expect(avisos).toBeLessThan(pCambiaria);
+    expect(letra).toBeGreaterThan(pCambiaria);
+  });
+
+  it("I-182 · la ronda más nueva aparece arriba", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T3", 4, "SI", 9),
+      respuesta("2026-T4", 5, "SI", 10),
+    ]);
+    const salida = await html();
+    expect(salida.indexOf("2026-T4")).toBeGreaterThan(-1);
+    expect(salida.indexOf("2026-T3")).toBeGreaterThan(-1);
+    expect(salida.indexOf("2026-T4")).toBeLessThan(salida.indexOf("2026-T3"));
+  });
+
+  it("I-183 · no muestra el nombre de quien respondió", async () => {
+    findMany.mockResolvedValue([
+      {
+        ...respuesta("2026-T4", 4, "SI", 10, "Los avisos", "Más letra"),
+        usuario: { nombre: "Martina", apellido: "Gómez" },
+      },
+    ]);
+    const salida = await html();
+    expect(salida).toContain("Los avisos");
+    expect(salida).not.toContain("Martina");
+    expect(salida).not.toContain("Gómez");
+    const consulta = JSON.stringify(findMany.mock.calls[0][0]);
+    expect(consulta).not.toContain("usuario");
+  });
+
+  it("I-184 · los comentarios se muestran como texto, sin interpretar HTML", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10, "<img src=x onerror=alert(1)>"),
+    ]);
+    const salida = await html();
+    expect(salida).toContain("&lt;img");
+    expect(salida).not.toContain("<img src=x");
+  });
+
+  it("I-185 · sin sesión va a /login y no lee las respuestas", async () => {
+    auth.mockResolvedValue(null);
+    await expect(AdminEncuestaPage()).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith("/login");
+    expect(findMany).not.toHaveBeenCalled();
+  });
+
+  it("I-186 · un VECINO va a / y no lee las respuestas", async () => {
+    auth.mockResolvedValue({ user: { id: "2", role: "VECINO" } });
+    await expect(AdminEncuestaPage()).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith("/");
+    expect(findMany).not.toHaveBeenCalled();
+  });
+
+  it("I-188 · sin respuestas muestra la ronda actual vacía, sin NaN", async () => {
+    findMany.mockResolvedValue([]);
+    const salida = await html();
+    expect(salida).toContain("2026-T4");
+    expect(salida).toContain("Todavía no hay respuestas en esta ronda");
+    expect(salida).not.toContain("NaN");
+  });
+
+  it("I-189 · el mensaje de vacío es solo de la ronda actual, no de las que tienen respuestas", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T3", 4, "SI", 9),
+      respuesta("2026-T3", 5, "SI", 10),
+    ]);
+    const salida = await html();
+    const mensaje = "Todavía no hay respuestas en esta ronda";
+    const t4 = salida.indexOf("2026-T4");
+    const t3 = salida.indexOf("2026-T3");
+    expect(salida.split(mensaje)).toHaveLength(2);
+    expect(t4).toBeGreaterThan(-1);
+    expect(t3).toBeGreaterThan(t4);
+    expect(salida.indexOf(mensaje)).toBeGreaterThan(t4);
+    expect(salida.indexOf(mensaje)).toBeLessThan(t3);
+    expect(salida.slice(t3)).toContain("2 respuestas");
+    expect(salida.slice(t3)).not.toContain(mensaje);
+  });
+
+  it.each(["REFERENTE_MANZANA", "SEGURIDAD", "TESORERO"])(
+    "I-187 · el rol %s va a / y no lee las respuestas",
+    async (role) => {
+      auth.mockResolvedValue({ user: { id: "3", role } });
+      await expect(AdminEncuestaPage()).rejects.toThrow("NEXT_REDIRECT");
+      expect(redirect).toHaveBeenCalledWith("/");
+      expect(findMany).not.toHaveBeenCalled();
+    },
+  );
+
+  it("I-192 · los textos van en singular o plural según el número", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10),
+      respuesta("2026-T4", 4, "SI", 9),
+      respuesta("2026-T4", 4, "NO", 3),
+    ]);
+    expect(await html()).toContain("2 promotores · 0 pasivos · 1 detractor");
+    findMany.mockResolvedValue([respuesta("2026-T4", 4, "SI", 10)]);
+    const salida = await html();
+    expect(salida).toContain("1 respuesta");
+    expect(salida).not.toContain("1 respuestas");
+  });
+
+  it("I-193 · muestra el NPS calculado y todos los comentarios", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10, "Los avisos"),
+      respuesta("2026-T4", 4, "SI", 9, "El mapa"),
+      respuesta("2026-T4", 4, "SI", 3),
+    ]);
+    const salida = await html();
+    expect(salida).toMatch(/NPS:\s*<strong[^>]*>33<\/strong>/);
+    expect(salida).toContain("Los avisos");
+    expect(salida).toContain("El mapa");
+  });
+});
