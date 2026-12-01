@@ -203,4 +203,16 @@ describe("BotonSOS · mantener presionado", () => {
     await avanzar(2000);
     expect(posts()).toHaveLength(1);
   });
+
+  it("I-206 · keyDown Espacio y blur a los 1500 ms no envía nada", async () => {
+    render(<BotonSOS alertaActivaInicial={null} />);
+    const boton = screen.getByRole("button", {
+      name: "Mantener presionado 2 segundos para enviar alerta SOS",
+    });
+    fireEvent.keyDown(boton, { key: " " });
+    await avanzar(1500);
+    fireEvent.blur(boton);
+    await avanzar(1500);
+    expect(posts()).toHaveLength(0);
+  });
 });
