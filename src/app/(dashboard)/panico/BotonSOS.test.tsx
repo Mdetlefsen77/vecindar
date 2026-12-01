@@ -94,4 +94,21 @@ describe("BotonSOS · mantener presionado", () => {
     });
     expect(posts()).toHaveLength(0);
   });
+
+  it("I-205 · dos toques seguidos y soltar a los 1500 ms no envía nada", async () => {
+    render(<BotonSOS alertaActivaInicial={null} />);
+    fireEvent.pointerDown(screen.getByText("SOS"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(500);
+    });
+    fireEvent.pointerDown(screen.getByText("SOS"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    fireEvent.pointerUp(screen.getByText("SOS"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2500);
+    });
+    expect(posts()).toHaveLength(0);
+  });
 });

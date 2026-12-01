@@ -100,6 +100,7 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
   const handlePointerDown = useCallback(() => {
     if (sending || alerta) return;
     setHolding(true);
+    if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
     holdTimerRef.current = setTimeout(async () => {
       setHolding(false);
       setSending(true);
