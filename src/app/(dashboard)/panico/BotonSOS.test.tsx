@@ -111,4 +111,13 @@ describe("BotonSOS · mantener presionado", () => {
     });
     expect(posts()).toHaveLength(0);
   });
+
+  it("I-197 · el SOS es un button con el nombre accesible de mantener presionado", () => {
+    render(<BotonSOS alertaActivaInicial={null} />);
+    expect(
+      screen.getByRole("button", {
+        name: "Mantener presionado 2 segundos para enviar alerta SOS",
+      }),
+    ).toBeTruthy();
+  });
 });

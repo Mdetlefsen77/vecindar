@@ -277,7 +277,9 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
       </div>
 
       {/* Botón hold */}
-      <div
+      <button
+        type="button"
+        aria-label="Mantener presionado 2 segundos para enviar alerta SOS"
         className="relative select-none touch-none"
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
@@ -315,7 +317,7 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
         </svg>
 
         {/* Círculo rojo */}
-        <div
+        <span
           className={`w-32 h-32 rounded-full flex items-center justify-center cursor-pointer transition-transform active:scale-95 ${
             holding
               ? "bg-red-700 shadow-[0_0_40px_rgba(220,38,38,0.6)]"
@@ -326,8 +328,8 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
           <span className="text-white font-black text-2xl tracking-widest select-none">
             SOS
           </span>
-        </div>
-      </div>
+        </span>
+      </button>
 
       {sending && (
         <p className="text-red-600 font-semibold animate-pulse">
