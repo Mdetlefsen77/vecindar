@@ -1,6 +1,6 @@
 # Backlog · Vecindar
 
-HU-01..05: clima en el inicio. HU-06 en adelante: pendientes de `pendientes.md`, por tandas (tanda 1: HU-06..09; tanda 2: HU-10..12; tanda 3: HU-13..18).
+HU-01..05: clima en el inicio. HU-06 en adelante: pendientes de `pendientes.md`, por tandas (tanda 1: HU-06..09; tanda 2: HU-10..12; tanda 3: HU-13..18). HU-19..28: tanda 4, arreglos de UX/UI del relevamiento del 2026-12-01.
 
 ## Decisiones del MVP
 **Clima (HU-01..05)**
@@ -31,7 +31,16 @@ HU-01..05: clima en el inicio. HU-06 en adelante: pendientes de `pendientes.md`,
 - **Encuesta (HU-16..18):** la propuesta de M-8 en `pendientes.md` (5 preguntas fijas en código, una respuesta por vecino y por ronda, resultados sin nombres). Se parte en responder, cuándo aparece y resultados para el admin (decisión del navigator, 2026-11-20). La persistencia es una tabla nueva en PostgreSQL con Prisma (receta de endpoint de `CLAUDE.md`).
 - **Stack:** el de `## Proyecto` en `CLAUDE.md`.
 
-**Fuera de alcance:** otras ciudades o ubicación por GPS de cada vecino, historial del clima, radar o mapas meteorológicos, alertas oficiales del SMN, configuración de la tarjeta por vecino, guardar datos del clima en la base. De la tanda 1: cerrar sesiones activas a mano o listar dispositivos, acortar los 90 días de la sesión, poner login al Wrapped, mover el recordatorio de parte a otro scheduler. De la tanda 2: los partes de turno (`mensajeParte` sigue completo), la vista previa del link, los oficios, el número de palabras por tipo o configurable. De la tanda 3: cambiar el nombre o la duración de la cookie de sesión, una lista de dominios externos permitidos en `callbackUrl`, ocultar del link compartido (`/r/…`) lo que se cerró después de compartirlo, el editor de encuestas para el admin, votaciones del barrio, exportar los resultados de la encuesta, preguntar por el uso de las secciones (sale de `VistaSeccion`).
+**Tanda 4 · UX/UI (HU-19..28)** · relevamiento del agente `ux` de odd-harness (2026-12-01), sobre `main` en `b85cb48`
+- **Recurso:** el marcado y las clases de Tailwind de las pantallas. No cambia la API, la base ni los textos de negocio.
+- **Fuente:** el relevamiento está en `docs/ux/relevamiento-2026-12-01.md`, pero `docs/` está en el `.gitignore` (línea 46): no se versiona. Por eso cada historia nombra sus hallazgos (UX-n) con `archivo:línea` y la propuesta. Los contrastes se midieron con `odd-contraste` sobre la paleta de Tailwind 4.2.1 (`node_modules/tailwindcss/theme.css`).
+- **Alcance:** los 19 hallazgos, de prioridad alta (UX-1..12) y media (UX-13..19) (navigator, 2026-12-01).
+- **Corte:** por pantalla o flujo, para que cada historia se pruebe sola; el SOS primero (navigator, 2026-12-01). Un hallazgo que aparece en varias pantallas se reparte en la historia de cada una.
+- **Reglas:** las de UI de `## Proyecto`: público mayor, un color por sección (`src/lib/secciones.ts`) y rojo solo para emergencias. Mínimos de referencia: texto 4.5:1 (WCAG 1.4.3), bordes y foco 3:1 (1.4.11), objetivos de 48×48 px y texto de lectura de 14 px o más.
+- **Propuestas:** las del relevamiento son el punto de partida; el valor final se decide en `/story` de cada historia.
+- **Stack:** el de `## Proyecto` en `CLAUDE.md`. Todas son `UI: sí`.
+
+**Fuera de alcance:** otras ciudades o ubicación por GPS de cada vecino, historial del clima, radar o mapas meteorológicos, alertas oficiales del SMN, configuración de la tarjeta por vecino, guardar datos del clima en la base. De la tanda 1: cerrar sesiones activas a mano o listar dispositivos, acortar los 90 días de la sesión, poner login al Wrapped, mover el recordatorio de parte a otro scheduler. De la tanda 2: los partes de turno (`mensajeParte` sigue completo), la vista previa del link, los oficios, el número de palabras por tipo o configurable. De la tanda 3: cambiar el nombre o la duración de la cookie de sesión, una lista de dominios externos permitidos en `callbackUrl`, ocultar del link compartido (`/r/…`) lo que se cerró después de compartirlo, el editor de encuestas para el admin, votaciones del barrio, exportar los resultados de la encuesta, preguntar por el uso de las secciones (sale de `VistaSeccion`). De la tanda 4: las "Ideas" del relevamiento (texto secundario a 7:1 con `gray-600`, bajar el peso de "Invitá a un vecino", los colores de las etiquetas de incidentes, el color de selección en avisos), los componentes compartidos `Boton` y `Campo`, las pantallas que el relevamiento no revisó (resto del admin, reportes, mapa, detalle de oficios, pedidos y mascotas, `mi-suscripcion`, partes, clima, seguridad) y la regresión visual automática.
 
 ## ✅ HU-01 · Clima actual en el inicio
 Como **vecino** quiero **ver arriba del inicio la temperatura actual y si está soleado, nublado, lloviendo, etc.** para **saber cómo está el día sin salir de la app**.
@@ -159,6 +168,69 @@ Como **admin** quiero **ver los resultados de cada ronda de la encuesta** para *
 - Sin respuestas en la ronda, la página lo dice en vez de mostrar números vacíos.
 - ✅ _Pendiente de HU-16 (cubierto en HU-18 por I-184; el CSV queda fuera de alcance):_ mostrar `gusta`/`cambiaria` como texto de React (nunca HTML) y neutralizar `=`, `+`, `-`, `@` si se exporta a CSV (ver `## Notas` del 2026-11-24); las etiquetas de `seLee` están en `OPCIONES_SE_LEE` (`src/lib/encuesta.ts`).
 
+## HU-19 · El botón SOS se usa con teclado y con lector de pantalla
+Como **vecino** quiero **poder activar el SOS y enterarme de lo que pasa aunque no use el dedo ni vea bien** para **pedir ayuda en una emergencia sin depender de cómo uso el teléfono**.
+- UX-1: el SOS (`src/app/(dashboard)/panico/BotonSOS.tsx:279-281`) es un `<button>` con un nombre accesible ("Mantener presionado 2 segundos para enviar alerta SOS") y se activa sosteniendo Espacio o Enter, igual que sosteniendo el dedo.
+- UX-2: "Enviando alerta…" y "Soltá para cancelar…" se anuncian (`role="status"`) y el error se anuncia como alerta (`role="alert"`) (`BotonSOS.tsx:331-353`).
+- UX-10: la instrucción "Mantené presionado 2 segundos…" se lee grande (hoy `text-sm`, 14 px) y su recordatorio no queda en `text-xs gray-500` (`BotonSOS.tsx:212, 232, 272, 338`).
+- UX-4: el error del SOS se lee: `text-red-600` sobre `bg-red-50` da 4.36:1 (`BotonSOS.tsx:350`).
+
+## HU-20 · El panel de una alerta se lee
+Como **vecino o guardia** quiero **leer sin esfuerzo el estado de una alerta y quién escribió cada comentario** para **seguir la emergencia sin equivocarme**.
+- UX-5: la firma "(equipo)" del chat de la alerta tiene contraste suficiente: `text-blue-400` sobre `bg-blue-50` da 2.42:1, en `text-xs` (`src/app/(dashboard)/panico/ComentariosAlerta.tsx:85`).
+- UX-6: el texto de estado en verde del panel llega a 4.5:1: `green-600` sobre `green-50` da 3.08:1 (`panico/page.tsx:169`).
+- UX-4: el error de las acciones de la alerta se lee: `red-600` sobre `red-50` da 4.36:1 (`panico/AccionesAlerta.tsx:68`).
+- UX-10: los textos chicos del panel de la alerta activa suben de tamaño: la descripción del estado (`text-gray-500 text-sm`) y "Enviada a las…" (`text-xs text-gray-500`) (`panico/BotonSOS.tsx:212, 232`). _Movido desde HU-19._
+
+## HU-21 · Reportar un incidente no se confunde con el SOS
+Como **vecino** quiero **que el formulario de incidente use el color de su sección y se pueda completar con cualquier método** para **no confundirlo con una emergencia y reportar sin trabas**.
+- UX-7: el formulario de `incidentes/nuevo` deja el rojo: el tipo elegido, el hover, el foco y el botón de enviar usan el naranja de la sección (`secciones.ts:43-48`), como su botón "Reportar" (`bg-orange-700`, `incidentes/page.tsx:180`). Hoy usa `bg-red-600`, `hover:border-red-300` y `ring-red-300` (`incidentes/nuevo/page.tsx:142, 143, 167, 185, 212`).
+- UX-15: "Ubicación" y "Tipo de incidente" son etiquetas de verdad (`fieldset`/`legend` o `label` asociado), y cada botón de tipo dice si está elegido (`aria-pressed`) además del color, como `avisos/nuevo/page.tsx:72-90` (`incidentes/nuevo/page.tsx:107, 131, 136-147`).
+- UX-8, UX-9 y UX-16: los campos tienen un borde de 3:1 o más (hoy `gray-300`, 1.47:1), un foco visible de 3:1 o más y un placeholder de 4.5:1 o más (hoy `gray-400`, 2.60:1) (`incidentes/nuevo/page.tsx:167, 185`).
+- UX-4 y UX-6: el error (`:203`, `red-600` sobre `red-50`, 4.36:1) y el texto en verde (`:118`, `green-600` sobre blanco, 3.22:1) se leen; en la lista, el texto chico de `incidentes/page.tsx:215` sube de tamaño (UX-10).
+
+## HU-22 · El inicio se lee en el móvil
+Como **vecino** quiero **que el inicio tenga un título y que sus botones y textos se lean bien** para **orientarme apenas abro la app**.
+- UX-14: en el móvil, el inicio tiene un `h1` (hoy "¡Hola, {nombre}!" está en `hidden sm:block`, `inicio/page.tsx:294-296`). Puede quedar oculto a la vista y visible para el lector de pantalla.
+- UX-3: el botón de "Invitá a un vecino" llega a 4.5:1: blanco sobre `green-500` da 2.22:1 y su texto (18 px) no cuenta como grande (`src/components/crecimiento/InvitarVecino.tsx:137`).
+- UX-9: los anillos de foco del inicio y de la tarjeta de la encuesta llegan a 3:1 (hoy `ring-blue-300`/`ring-blue-200`, entre 1.42 y 1.81:1) (`src/components/encuesta/TarjetaEncuesta.tsx:7, 12`, `InvitarVecino.tsx:137`, `inicio/page.tsx:381`).
+- UX-10: los textos chicos del inicio suben de tamaño (`inicio/page.tsx:298, 453`).
+
+## HU-23 · El menú de cuenta se toca fácil y habla claro
+Como **vecino** quiero **llegar a "Mi suscripción" y "Salir" con un botón grande y ver mi rol con palabras** para **no errarle al tocar ni leer códigos**.
+- UX-11: el botón del menú de cuenta en el móvil mide 48×48 px o más (hoy `w-9 h-9`, 36 px, `src/components/ui/MobileHeader.tsx:138`); los botones de los datos de pago también (hoy 40 px, `src/components/cobranza/DatosPago.tsx:61`).
+- UX-17: el rol se muestra con una etiqueta legible ("Vecino", "Guardia", "Administración"…) y no como el enum (`VECINO`, `SEGURIDAD`, `ADMIN`) (`MobileHeader.tsx:155-157`).
+- UX-19: "Salir" no se pinta de rojo, ni al pasar el mouse (`MobileHeader.tsx:188`, `src/components/ui/Sidebar.tsx:312`).
+
+## HU-24 · Entrar y registrarse se completa fácil
+Como **vecino nuevo** quiero **que el registro se vea como el login y que el teléfono me ayude a completarlo** para **crear mi cuenta sin trabarme**.
+- UX-12: los campos del registro tienen `autoComplete` (`given-name`, `family-name`, `email`, `tel` y `new-password` en las dos contraseñas) y el email abre el teclado de email (`inputMode="email"`), como el login (`src/app/(auth)/registro/page.tsx:199, 218, 237, 258, 310, 329`).
+- UX-13: el registro tiene un `h1` y sus campos y botón tienen el estilo del login (`rounded-xl`, `min-h-[44px]` o más, `text-base`, `bg-brand`), no `rounded-md sm:text-sm` (`registro/page.tsx:157-160, 205, 344`). UX-11: los botones de `registro/page.tsx:344, 395` llegan a 48 px.
+- UX-8 y UX-16: en el login y el registro, el borde de los campos llega a 3:1 y el placeholder a 4.5:1 (`login/page.tsx:106, 126`, `registro/page.tsx:205…335`; el color global del placeholder está en `src/app/globals.css:126-129`, `#9ca3af`, 2.54:1).
+
+## HU-25 · Publicar un aviso o un pedido se ve y se lee
+Como **vecino** quiero **ver dónde escribir, dónde estoy parado y qué salió mal en los formularios de avisos y pedidos** para **publicar sin ayuda**.
+- UX-8, UX-9 y UX-16: en `avisos/nuevo` y `requerimientos/nuevo` y en el comentario de un pedido, el borde de los campos llega a 3:1, el foco a 3:1 y el placeholder a 4.5:1 (`avisos/nuevo/page.tsx:54`, `requerimientos/nuevo/page.tsx:141, 159`, `requerimientos/[id]/ComentarioForm.tsx:55`).
+- UX-4: los errores se leen: `red-600` sobre `red-50` da 4.36:1 (`avisos/nuevo/page.tsx:151`, `requerimientos/nuevo/page.tsx:175`).
+- UX-11: "+ Nuevo pedido" tiene el tamaño de los demás botones principales (hoy `py-2 text-sm`, unos 36 px, `requerimientos/page.tsx:137`).
+- UX-10: las etiquetas de las fotos no quedan en 11 px (`src/components/forms/ImageUpload.tsx:148, 156`).
+
+## HU-26 · Las pantallas de mascotas se leen
+Como **vecino** quiero **leer los estados y los errores de las mascotas y tocar sus botones sin errarle** para **ayudar a encontrarlas**.
+- UX-8, UX-16 y UX-4: en `mascotas/nuevo`, el borde de los campos llega a 3:1, el placeholder a 4.5:1 y el error se lee (`mascotas/nuevo/page.tsx:119…165, 179`).
+- UX-4 y UX-5: el error de las acciones y el texto en azul claro del detalle se leen (`mascotas/[id]/AccionesMascota.tsx:49`; `mascotas/[id]/page.tsx:144`, `blue-400` sobre `blue-50`, 2.42:1).
+- UX-6 y UX-11: el texto en naranja de la lista llega a 4.5:1 (`orange-600`, 3.60:1, `mascotas/page.tsx:72`) y "+ Nueva mascota" tiene el tamaño de los demás botones principales (`mascotas/page.tsx:80`).
+
+## HU-27 · Al cambiar de sección se ve que está cargando
+Como **vecino** quiero **ver que la app está cargando cuando toco una sección** para **no volver a tocar pensando que no anduvo**.
+- UX-18: las páginas del panel muestran un estado de carga mientras consultan la base (hoy no hay ningún `loading.tsx` bajo `src/app/(dashboard)/`).
+- El estado de carga se anuncia ("Cargando…", `role="status"`) y no usa rojo.
+
+## HU-28 · Los textos de estado que quedan se leen
+Como **admin o vecino** quiero **leer los estados en verde, ámbar y gris de las pantallas que quedan** para **no adivinar qué dicen**.
+- UX-4 y UX-6 en el admin: el error de las acciones de un usuario y de la cobranza (`red-600` sobre `red-50`, 4.36:1) y los estados en ámbar (`amber-600`, 3.20:1) llegan a 4.5:1 (`admin/usuarios/[id]/AccionesUsuario.tsx:75, 91, 103`, `admin/usuarios/page.tsx:128`, `admin/cobranza/CobranzaTabla.tsx:323`).
+- UX-6 en el resto: el verde del botón de compartir (`green-600` sobre blanco, 3.22:1, `src/components/notificaciones-externas/CompartirBoton.tsx:116`) y el gris de oficios (`gray-400`, 2.60:1, `oficios/page.tsx:393`) llegan a 4.5:1.
+
 ## Notas
 - 2026-11-04 · (HU-05) En el plan Hobby de Vercel los crons son solo diarios: la push sale a una hora fija, así que una tormenta que se forma en el día puede no avisarse a tiempo. Hay que elegir la hora en `/story HU-05`.
 - 2026-11-04 · (HU-01) Los datos de Open-Meteo tienen licencia CC BY 4.0, que pide atribución: agregar un "Datos: Open-Meteo" chico en la tarjeta o en `/clima`. Su plan gratis es para uso no comercial; Vecindar cobra suscripción. Resuelto en HU-01: atribución en la tarjeta y plan gratis por ahora, con `OPEN_METEO_URL`/`OPEN_METEO_API_KEY` listas para pasar al plan comercial. **Pendiente:** decidir cuándo contratarlo.
@@ -218,3 +290,5 @@ Como **admin** quiero **ver los resultados de cada ronda de la encuesta** para *
 - 2026-11-26 · (HU-18) `src/app/(dashboard)/admin/page.tsx` no cumple prettier desde antes de HU-18 (la entrada "Oficios y servicios" de "Accesos rápidos" debería ir en varias líneas). No se reformateó para no mezclarlo con la historia.
 - 2026-11-26 · (HU-18, seguridad, hardening) `/admin/encuesta` muestra los comentarios en orden de llegada (`findMany` sin `orderBy`) y no pide un mínimo de respuestas por ronda: con pocas respuestas, un ADMIN podría cruzar un comentario nuevo con la "Última actividad" de cada vecino (`/admin/usuarios/[id]`) y adivinar quién lo escribió. Se cerraría ordenando los comentarios alfabéticamente o mostrando una ronda recién a partir de k respuestas.
 - 2026-11-30 · (HU-18, seguridad, fuera del barrido) `src/lib/auth.ts:85-89`: si la base falla al releer el rol en el callback `jwt`, se conserva el rol del token; un usuario degradado mantiene el rol viejo mientras la base no responda. Anterior a HU-18, afecta a todas las páginas con rol.
+- 2026-12-01 · (relevamiento UX) "Para mirar en pantalla", sin historia hasta verlo con la app levantada: `h-bottom-nav` (`BottomNav.tsx:65`) no existe en Tailwind 4 porque sale de `tailwind.config.ts:36`, que no se carga (no hay `@config`), y `.main-mobile-padding` (`globals.css:75-77`) asume 72 px: comprobar que el final de cada página no quede tapado y cómo se ve el SOS central con `-mt-4`.
+- 2026-12-01 · (relevamiento UX) "Para mirar en pantalla": el anillo `ring-red-300` del SOS en Inicio (`inicio/page.tsx:381`) y `ring-green-200` sobre el degradado de `InvitarVecino.tsx:137`; el texto `text-blue-100`/`text-blue-50` sobre el degradado de `InvitarVecino.tsx:95-157`; `text-red-50` sobre `bg-red-600` en `inicio/page.tsx:390` (4.36:1 si el fondo es plano); `whitespace-nowrap` de "Botón de pánico" a 320 px (`inicio/page.tsx:387`) y `truncate` con zoom al 200 %; `animate-pulse`/`animate-ping` del pánico con `prefers-reduced-motion`; el orden de tabulación y el foco atrapado del menú de cuenta y del `Dialog` del registro.
