@@ -287,6 +287,7 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
         onKeyDown={(e) => {
           if (e.key === " " || e.key === "Enter") handlePointerDown();
         }}
+        onKeyUp={handlePointerUp}
       >
         {/* SVG ring de progreso */}
         <svg

@@ -147,4 +147,20 @@ describe("BotonSOS · mantener presionado", () => {
       expect(posts()[0][0]).toBe("/api/panico");
     },
   );
+
+  it("I-199 · keyDown Espacio y keyUp a los 1500 ms no envía nada", async () => {
+    render(<BotonSOS alertaActivaInicial={null} />);
+    const boton = screen.getByRole("button", {
+      name: "Mantener presionado 2 segundos para enviar alerta SOS",
+    });
+    fireEvent.keyDown(boton, { key: " " });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    fireEvent.keyUp(boton, { key: " " });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(posts()).toHaveLength(0);
+  });
 });
