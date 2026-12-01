@@ -1,0 +1,97 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+
+import BotonSOS from "./BotonSOS";
+
+const fetchMock = vi.fn();
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  fetchMock.mockReset();
+  fetchMock.mockResolvedValue({
+    ok: true,
+    status: 201,
+    json: async () => ({
+      id: 1,
+      estado: "ENVIADO",
+      createdAt: "2026-01-01T12:00:00.000Z",
+      atendioPor: null,
+      comentarios: [],
+    }),
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  Object.defineProperty(navigator, "geolocation", {
+    configurable: true,
+    value: {
+      getCurrentPosition: (ok: (p: unknown) => void) =>
+        ok({ coords: { latitude: -34.5, longitude: -58.25 } }),
+    },
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+function posts() {
+  return fetchMock.mock.calls.filter(([, init]) => init?.method === "POST");
+}
+
+describe("BotonSOS · mantener presionado", () => {
+  it("I-194 · a los 2000 ms de mantener, envía POST /api/panico con la ubicación", async () => {
+    render(<BotonSOS alertaActivaInicial={null} />);
+    fireEvent.pointerDown(screen.getByText("SOS"));
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1999);
+    });
+    expect(posts()).toHaveLength(0);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    expect(posts()).toHaveLength(1);
+    const [url, init] = posts()[0];
+    expect(url).toBe("/api/panico");
+    expect(JSON.parse(init.body)).toEqual({ latitud: -34.5, longitud: -58.25 });
+  });
+
+  it("I-195 · soltar a los 1500 ms no envía nada", async () => {
+    render(<BotonSOS alertaActivaInicial={null} />);
+    fireEvent.pointerDown(screen.getByText("SOS"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    fireEvent.pointerUp(screen.getByText("SOS"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(posts()).toHaveLength(0);
+  });
+
+  it("I-196 · salir del botón a los 1500 ms no envía nada", async () => {
+    render(<BotonSOS alertaActivaInicial={null} />);
+    fireEvent.pointerDown(screen.getByText("SOS"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    fireEvent.pointerLeave(screen.getByText("SOS"));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500);
+    });
+    expect(posts()).toHaveLength(0);
+  });
+});
