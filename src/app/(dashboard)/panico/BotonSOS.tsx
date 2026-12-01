@@ -285,6 +285,7 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
         onKeyDown={(e) => {
+          if (e.repeat) return;
           if (e.key === " " || e.key === "Enter") handlePointerDown();
         }}
         onKeyUp={handlePointerUp}

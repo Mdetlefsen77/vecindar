@@ -163,4 +163,44 @@ describe("BotonSOS · mantener presionado", () => {
     });
     expect(posts()).toHaveLength(0);
   });
+
+  async function avanzar(ms: number) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  }
+
+  it("I-200 · tecla repetida y soltar a los 1900 ms no envía nada", async () => {
+    render(<BotonSOS alertaActivaInicial={null} />);
+    const boton = screen.getByRole("button", {
+      name: "Mantener presionado 2 segundos para enviar alerta SOS",
+    });
+    fireEvent.keyDown(boton, { key: " " });
+    for (let i = 0; i < 3; i++) {
+      await avanzar(500);
+      fireEvent.keyDown(boton, { key: " ", repeat: true });
+    }
+    await avanzar(400);
+    fireEvent.keyUp(boton, { key: " " });
+    await avanzar(2100);
+    expect(posts()).toHaveLength(0);
+  });
+
+  it("I-200 · tecla repetida y sostenida envía un solo POST a los 2000 ms", async () => {
+    render(<BotonSOS alertaActivaInicial={null} />);
+    const boton = screen.getByRole("button", {
+      name: "Mantener presionado 2 segundos para enviar alerta SOS",
+    });
+    fireEvent.keyDown(boton, { key: " " });
+    for (let i = 0; i < 3; i++) {
+      await avanzar(500);
+      fireEvent.keyDown(boton, { key: " ", repeat: true });
+    }
+    await avanzar(499);
+    expect(posts()).toHaveLength(0);
+    await avanzar(1);
+    expect(posts()).toHaveLength(1);
+    await avanzar(2000);
+    expect(posts()).toHaveLength(1);
+  });
 });
