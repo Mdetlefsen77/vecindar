@@ -120,4 +120,31 @@ describe("BotonSOS · mantener presionado", () => {
       }),
     ).toBeTruthy();
   });
+
+  it.each([
+    ["Espacio", " "],
+    ["Enter", "Enter"],
+  ])(
+    "I-198 · keyDown %s y 2000 ms envía un solo POST /api/panico",
+    async (_nombre, key) => {
+      render(<BotonSOS alertaActivaInicial={null} />);
+      fireEvent.keyDown(
+        screen.getByRole("button", {
+          name: "Mantener presionado 2 segundos para enviar alerta SOS",
+        }),
+        { key },
+      );
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1999);
+      });
+      expect(posts()).toHaveLength(0);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
+      expect(posts()).toHaveLength(1);
+      expect(posts()[0][0]).toBe("/api/panico");
+    },
+  );
 });
