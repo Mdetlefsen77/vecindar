@@ -215,4 +215,19 @@ describe("BotonSOS · mantener presionado", () => {
     await avanzar(1500);
     expect(posts()).toHaveLength(0);
   });
+
+  it.each([
+    ["a", "a"],
+    ["Tab", "Tab"],
+  ])("I-201 · keyDown %s y 2000 ms no envía nada", async (_nombre, key) => {
+    render(<BotonSOS alertaActivaInicial={null} />);
+    fireEvent.keyDown(
+      screen.getByRole("button", {
+        name: "Mantener presionado 2 segundos para enviar alerta SOS",
+      }),
+      { key },
+    );
+    await avanzar(2000);
+    expect(posts()).toHaveLength(0);
+  });
 });
