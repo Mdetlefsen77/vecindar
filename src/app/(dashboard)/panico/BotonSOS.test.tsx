@@ -248,4 +248,18 @@ describe("BotonSOS · mantener presionado", () => {
     const estado = screen.getByText("Enviando alerta...");
     expect(estado.getAttribute("role")).toBe("status");
   });
+
+  it("I-203 · si el POST responde 500, el error está en un role=alert", async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: async () => ({ error: "No se pudo enviar" }),
+    });
+    render(<BotonSOS alertaActivaInicial={null} />);
+    fireEvent.pointerDown(screen.getByText("SOS"));
+    await avanzar(2000);
+    expect(posts()).toHaveLength(1);
+    const error = screen.getByText("No se pudo enviar");
+    expect(error.getAttribute("role")).toBe("alert");
+  });
 });
