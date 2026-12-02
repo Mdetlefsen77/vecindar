@@ -175,7 +175,7 @@ Como **vecino** quiero **poder activar el SOS y enterarme de lo que pasa aunque 
 - UX-10: la instrucción "Mantené presionado 2 segundos…" se lee grande (hoy `text-sm`, 14 px) y su recordatorio no queda en `text-xs gray-500` (`BotonSOS.tsx:272, 338`).
 - UX-4: el error del SOS se lee: `text-red-600` sobre `bg-red-50` da 4.36:1 (`BotonSOS.tsx:350`).
 
-## HU-20 · El panel de una alerta se lee
+## ✅ HU-20 · El panel de una alerta se lee
 Como **vecino o guardia** quiero **leer sin esfuerzo el estado de una alerta y quién escribió cada comentario** para **seguir la emergencia sin equivocarme**.
 - UX-5: la firma "(equipo)" del chat de la alerta tiene contraste suficiente: `text-blue-400` sobre `bg-blue-50` da 2.42:1, en `text-xs` (`src/app/(dashboard)/panico/ComentariosAlerta.tsx:85`).
 - UX-6: el texto de estado en verde del panel llega a 4.5:1: `green-600` sobre `green-50` da 3.08:1 (`panico/page.tsx:169`).
