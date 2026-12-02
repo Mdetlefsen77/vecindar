@@ -217,7 +217,7 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
 
         <div>
           <p className={`text-2xl font-bold ${info.color}`}>{info.label}</p>
-          <p className="text-gray-500 text-sm mt-1 max-w-sm">{info.desc}</p>
+          <p className="text-gray-700 text-base mt-1 max-w-sm">{info.desc}</p>
         </div>
 
         {/* Conversación con el equipo de seguridad */}
@@ -237,7 +237,7 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
         </div>
 
         {/* Cuándo se envió */}
-        <p className="text-xs text-gray-500">
+        <p className="text-base text-gray-700">
           Enviada a las{" "}
           {new Date(alerta.createdAt).toLocaleTimeString("es-AR", {
             hour: "2-digit",
