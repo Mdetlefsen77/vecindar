@@ -96,6 +96,13 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
     return stopPolling;
   }, [alerta?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Al desmontar, el hold pendiente no puede mandar la alerta
+  useEffect(() => {
+    return () => {
+      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+    };
+  }, []);
+
   // Iniciar hold
   const handlePointerDown = useCallback(() => {
     if (sending || alerta) return;

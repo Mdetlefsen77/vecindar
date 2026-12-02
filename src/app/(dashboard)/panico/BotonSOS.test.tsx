@@ -231,6 +231,25 @@ describe("BotonSOS · mantener presionado", () => {
     expect(posts()).toHaveLength(0);
   });
 
+  it.each([
+    ["dedo", (boton: HTMLElement) => fireEvent.pointerDown(boton)],
+    ["Espacio", (boton: HTMLElement) => fireEvent.keyDown(boton, { key: " " })],
+  ])(
+    "I-207 · sostener (%s) y desmontar a los 500 ms no envía nada",
+    async (_nombre, sostener) => {
+      const { unmount } = render(<BotonSOS alertaActivaInicial={null} />);
+      sostener(
+        screen.getByRole("button", {
+          name: "Mantener presionado 2 segundos para enviar alerta SOS",
+        }),
+      );
+      await avanzar(500);
+      unmount();
+      await avanzar(2500);
+      expect(posts()).toHaveLength(0);
+    },
+  );
+
   it("I-202 · mientras se sostiene, 'Soltá para cancelar…' está en un role=status", async () => {
     render(<BotonSOS alertaActivaInicial={null} />);
     fireEvent.pointerDown(screen.getByText("SOS"));
