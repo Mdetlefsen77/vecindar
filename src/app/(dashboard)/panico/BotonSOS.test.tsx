@@ -262,4 +262,48 @@ describe("BotonSOS · mantener presionado", () => {
     const error = screen.getByText("No se pudo enviar");
     expect(error.getAttribute("role")).toBe("alert");
   });
+
+  function clases(el: HTMLElement) {
+    return Array.from(el.classList);
+  }
+
+  it("I-204 · la instrucción es text-lg y el recordatorio text-base, los dos text-gray-700", () => {
+    render(<BotonSOS alertaActivaInicial={null} />);
+    const instruccion = screen.getByText(/^Mantené presionado el botón/);
+    expect(clases(instruccion)).toEqual(
+      expect.arrayContaining(["text-lg", "text-gray-700"]),
+    );
+    const recordatorio = screen.getByText(
+      "Mantené presionado 2 segundos para activar",
+    );
+    expect(clases(recordatorio)).toEqual(
+      expect.arrayContaining(["text-base", "text-gray-700"]),
+    );
+  });
+
+  it("I-204 · 'Soltá para cancelar…' y 'Enviando alerta…' son text-lg", async () => {
+    fetchMock.mockImplementation(() => new Promise(() => {}));
+    render(<BotonSOS alertaActivaInicial={null} />);
+    fireEvent.pointerDown(screen.getByText("SOS"));
+    await avanzar(500);
+    expect(clases(screen.getByText("Soltá para cancelar..."))).toContain(
+      "text-lg",
+    );
+    await avanzar(1500);
+    expect(clases(screen.getByText("Enviando alerta..."))).toContain("text-lg");
+  });
+
+  it("I-204 · el error es text-red-700 y text-base", async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: async () => ({ error: "No se pudo enviar" }),
+    });
+    render(<BotonSOS alertaActivaInicial={null} />);
+    fireEvent.pointerDown(screen.getByText("SOS"));
+    await avanzar(2000);
+    expect(clases(screen.getByText("No se pudo enviar"))).toEqual(
+      expect.arrayContaining(["text-red-700", "text-base"]),
+    );
+  });
 });

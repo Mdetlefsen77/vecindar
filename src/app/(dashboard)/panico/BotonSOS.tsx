@@ -270,7 +270,7 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
     <div className="flex flex-col items-center justify-center min-h-[60vh] px-6 text-center gap-8">
       <div>
         <h1 className="text-3xl font-bold text-gray-900">Botón de pánico</h1>
-        <p className="text-gray-500 mt-2 text-sm max-w-xs mx-auto">
+        <p className="text-gray-700 mt-2 text-lg max-w-xs mx-auto">
           Mantené presionado el botón durante 2 segundos para enviar una alerta
           de emergencia al equipo de seguridad.
         </p>
@@ -338,13 +338,16 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
       </button>
 
       {sending && (
-        <p role="status" className="text-red-600 font-semibold animate-pulse">
+        <p
+          role="status"
+          className="text-red-600 font-semibold text-lg animate-pulse"
+        >
           Enviando alerta...
         </p>
       )}
 
       {!sending && !holding && (
-        <p className="text-gray-500 text-xs">
+        <p className="text-gray-700 text-base">
           Mantené presionado 2 segundos para activar
         </p>
       )}
@@ -352,7 +355,7 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
       {holding && (
         <p
           role="status"
-          className="text-red-600 font-semibold text-sm animate-pulse"
+          className="text-red-600 font-semibold text-lg animate-pulse"
         >
           Soltá para cancelar...
         </p>
@@ -361,7 +364,7 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
       {error && (
         <p
           role="alert"
-          className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-2 max-w-xs"
+          className="text-base text-red-700 bg-red-50 border border-red-200 rounded-lg px-4 py-2 max-w-xs"
         >
           {error}
         </p>
