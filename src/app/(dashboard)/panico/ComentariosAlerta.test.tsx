@@ -35,4 +35,17 @@ describe("ComentariosAlerta", () => {
       expect.arrayContaining(["text-sm", "text-blue-700"]),
     );
   });
+
+  it("I-210 · la firma de un vecino se lee en text-sm", () => {
+    render(
+      <ComentariosAlerta
+        alertaId={1}
+        comentarios={[comentario("VECINO")]}
+        cerrada={true}
+      />,
+    );
+    const firma = screen.getByText(/Ana Pérez/);
+    expect(firma.textContent).not.toContain("(equipo)");
+    expect(Array.from(firma.classList)).toContain("text-sm");
+  });
 });
