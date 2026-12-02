@@ -65,7 +65,7 @@ export default function AccionesAlerta({
   return (
     <div className="space-y-3 pt-3 border-t border-gray-100">
       {error && (
-        <p className="text-xs text-red-600 bg-red-50 rounded-lg px-3 py-2">
+        <p className="text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2">
           {error}
         </p>
       )}

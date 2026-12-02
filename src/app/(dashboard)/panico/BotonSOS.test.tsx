@@ -325,4 +325,30 @@ describe("BotonSOS · mantener presionado", () => {
       expect.arrayContaining(["text-red-700", "text-base"]),
     );
   });
+
+  it.each([
+    [
+      "la descripción del estado",
+      /^Tu alerta fue enviada\. Esperando que el equipo/,
+    ],
+    ["'Enviada a las…'", /^Enviada a las/],
+  ])(
+    "I-208 · con una alerta ENVIADO, %s es text-base text-gray-700",
+    (_nombre, texto) => {
+      render(
+        <BotonSOS
+          alertaActivaInicial={{
+            id: 1,
+            estado: "ENVIADO",
+            createdAt: "2026-01-01T12:00:00.000Z",
+            atendioPor: null,
+            comentarios: [],
+          }}
+        />,
+      );
+      expect(clases(screen.getByText(texto))).toEqual(
+        expect.arrayContaining(["text-base", "text-gray-700"]),
+      );
+    },
+  );
 });

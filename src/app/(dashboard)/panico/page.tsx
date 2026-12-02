@@ -166,7 +166,7 @@ export default async function PanicoPage() {
         <div className="text-center py-12 bg-green-50 rounded-2xl border-2 border-green-200">
           <div className="text-5xl mb-2">✅</div>
           <p className="font-semibold text-green-700">Sin alertas activas</p>
-          <p className="text-sm text-green-600 mt-1">
+          <p className="text-sm text-green-800 mt-1">
             El barrio está tranquilo.
           </p>
         </div>

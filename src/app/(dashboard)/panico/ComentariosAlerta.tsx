@@ -82,7 +82,7 @@ export default function ComentariosAlerta({
                   {c.texto}
                 </p>
                 <p
-                  className={`text-xs mt-0.5 ${esStaff ? "text-blue-400" : "text-gray-500"}`}
+                  className={`text-sm mt-0.5 ${esStaff ? "text-blue-700" : "text-gray-500"}`}
                 >
                   — {nombreCompleto(c.usuario)}
                   {esStaff ? " (equipo)" : ""} ·{" "}
@@ -116,7 +116,7 @@ export default function ComentariosAlerta({
           </button>
         </form>
       )}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-700">{error}</p>}
     </div>
   );
 }
