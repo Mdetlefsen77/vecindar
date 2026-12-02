@@ -338,7 +338,7 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
       </button>
 
       {sending && (
-        <p className="text-red-600 font-semibold animate-pulse">
+        <p role="status" className="text-red-600 font-semibold animate-pulse">
           Enviando alerta...
         </p>
       )}
@@ -350,7 +350,10 @@ export default function BotonSOS({ alertaActivaInicial }: Props) {
       )}
 
       {holding && (
-        <p className="text-red-600 font-semibold text-sm animate-pulse">
+        <p
+          role="status"
+          className="text-red-600 font-semibold text-sm animate-pulse"
+        >
           Soltá para cancelar...
         </p>
       )}

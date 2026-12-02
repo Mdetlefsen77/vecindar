@@ -230,4 +230,22 @@ describe("BotonSOS · mantener presionado", () => {
     await avanzar(2000);
     expect(posts()).toHaveLength(0);
   });
+
+  it("I-202 · mientras se sostiene, 'Soltá para cancelar…' está en un role=status", async () => {
+    render(<BotonSOS alertaActivaInicial={null} />);
+    fireEvent.pointerDown(screen.getByText("SOS"));
+    await avanzar(500);
+    const estado = screen.getByText("Soltá para cancelar...");
+    expect(estado.getAttribute("role")).toBe("status");
+  });
+
+  it("I-202 · mientras se envía, 'Enviando alerta…' está en un role=status", async () => {
+    fetchMock.mockImplementation(() => new Promise(() => {}));
+    render(<BotonSOS alertaActivaInicial={null} />);
+    fireEvent.pointerDown(screen.getByText("SOS"));
+    await avanzar(2000);
+    expect(posts()).toHaveLength(1);
+    const estado = screen.getByText("Enviando alerta...");
+    expect(estado.getAttribute("role")).toBe("status");
+  });
 });
