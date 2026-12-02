@@ -116,7 +116,7 @@ export default function ComentariosAlerta({
           </button>
         </form>
       )}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-700">{error}</p>}
     </div>
   );
 }
