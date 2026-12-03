@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { signOut } from "next-auth/react";
 import PushNotificationToggle from "./PushNotificationToggle";
+import { ETIQUETA_ROL } from "@/lib/usuarios";
 import { esGestor, GESTORES_REPORTES } from "@/lib/permisos";
 
 const LogoutIcon = () => (
@@ -135,7 +136,7 @@ export default function MobileHeader({
           aria-expanded={abierto}
           aria-controls={panelId}
           onClick={() => setAbierto((v) => !v)}
-          className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+          className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
         >
           <span className="text-blue-700 font-semibold text-base">
             {userName.charAt(0).toUpperCase()}
@@ -153,7 +154,7 @@ export default function MobileHeader({
             </p>
             <p className="text-sm text-gray-600 truncate">{userEmail}</p>
             <span className="inline-block mt-2 text-sm font-medium px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full border border-blue-100">
-              {userRole}
+              {ETIQUETA_ROL[userRole]}
             </span>
             <div className="mt-3">
               <PushNotificationToggle />
@@ -185,7 +186,7 @@ export default function MobileHeader({
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/login" })}
-              className={ITEM_CLASS.replaceAll("text-blue-600", "text-red-600")}
+              className={ITEM_CLASS}
             >
               <LogoutIcon />
               Salir
