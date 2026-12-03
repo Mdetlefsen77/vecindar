@@ -179,4 +179,14 @@ describe("/inicio · título", () => {
       expect(a.classList.contains("hidden")).toBe(false);
     }
   });
+
+  it("I-227 el enlace del SOS tiene focus-visible:ring-red-700 y no ring-red-300", async () => {
+    const cont = document.createElement("div");
+    cont.innerHTML = renderToStaticMarkup(await InicioPage());
+
+    const sos = cont.querySelector('a[href="/panico"]');
+    expect(sos).not.toBeNull();
+    expect(sos!.classList.contains("focus-visible:ring-red-700")).toBe(true);
+    expect(sos!.classList.contains("focus-visible:ring-red-300")).toBe(false);
+  });
 });
