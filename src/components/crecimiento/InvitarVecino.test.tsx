@@ -25,4 +25,13 @@ describe("InvitarVecino", () => {
     expect(boton.classList.contains("hover:bg-green-800")).toBe(true);
     expect(boton.classList.contains("bg-green-500")).toBe(false);
   });
+
+  it("I-226 · el foco del botón Invitar por WhatsApp se ve: anillo blanco", () => {
+    renderizar();
+    const boton = screen.getByRole("button", { name: "Invitar por WhatsApp" });
+    expect(boton.classList.contains("focus-visible:ring-white")).toBe(true);
+    expect(boton.classList.contains("focus-visible:ring-green-200")).toBe(
+      false,
+    );
+  });
 });

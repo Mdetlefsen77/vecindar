@@ -134,7 +134,7 @@ export default function InvitarVecino({
       <div className="mt-5 flex flex-col sm:flex-row gap-3">
         <button
           onClick={compartir}
-          className="min-h-[56px] flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-green-700 hover:bg-green-800 active:scale-[0.98] transition-all text-white text-lg font-extrabold shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-200"
+          className="min-h-[56px] flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-green-700 hover:bg-green-800 active:scale-[0.98] transition-all text-white text-lg font-extrabold shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white"
         >
           <svg
             aria-hidden="true"
