@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -160,5 +161,85 @@ describe("/inicio · tarjeta de la encuesta", () => {
   it("I-180 no se ve si el usuario de la sesión ya no existe", async () => {
     vi.mocked(prisma.usuario.findUnique).mockResolvedValue(null);
     expect(renderToStaticMarkup(await InicioPage())).not.toContain(TEXTO);
+  });
+});
+
+describe("/inicio · título", () => {
+  it('I-224 hay un h1 "¡Hola, Ana!" sr-only sm:not-sr-only y ningún ancestro hidden', async () => {
+    const cont = document.createElement("div");
+    cont.innerHTML = renderToStaticMarkup(await InicioPage());
+
+    const h1 = [...cont.querySelectorAll("h1")].find(
+      (el) => el.textContent === "¡Hola, Ana!",
+    );
+    expect(h1).toBeDefined();
+    expect(h1!.classList.contains("sr-only")).toBe(true);
+    expect(h1!.classList.contains("sm:not-sr-only")).toBe(true);
+    for (let a = h1!.parentElement; a; a = a.parentElement) {
+      expect(a.classList.contains("hidden")).toBe(false);
+    }
+  });
+
+  it('I-233 el propio h1 "¡Hola, Ana!" no tiene la clase hidden', async () => {
+    const cont = document.createElement("div");
+    cont.innerHTML = renderToStaticMarkup(await InicioPage());
+
+    const h1 = [...cont.querySelectorAll("h1")].find(
+      (el) => el.textContent === "¡Hola, Ana!",
+    );
+    expect(h1).toBeDefined();
+    expect(h1!.classList.contains("hidden")).toBe(false);
+  });
+});
+
+describe("/inicio · SOS", () => {
+  it("I-227 el enlace del SOS tiene focus-visible:ring-red-700 y no ring-red-300", async () => {
+    const cont = document.createElement("div");
+    cont.innerHTML = renderToStaticMarkup(await InicioPage());
+
+    const sos = Array.from(cont.querySelectorAll('a[href="/panico"]')).find(
+      (a) => a.textContent?.includes("Botón de pánico"),
+    );
+    expect(sos).toBeDefined();
+    expect(sos!.classList.contains("focus-visible:ring-red-700")).toBe(true);
+    expect(sos!.classList.contains("focus-visible:ring-red-300")).toBe(false);
+  });
+});
+
+describe("/inicio · textos chicos", () => {
+  it("I-230 la fecha del saludo (el p tras el h1) tiene text-sm y no text-xs", async () => {
+    const cont = document.createElement("div");
+    cont.innerHTML = renderToStaticMarkup(await InicioPage());
+
+    const h1 = cont.querySelector("h1");
+    expect(h1).not.toBeNull();
+    const fecha = h1!.nextElementSibling;
+    expect(fecha?.tagName).toBe("P");
+    expect(fecha!.classList.contains("text-sm")).toBe(true);
+    expect(fecha!.classList.contains("text-xs")).toBe(false);
+  });
+
+  it("I-232 la fecha del saludo (el p tras el h1) tiene hidden y sm:block, así sigue oculta en el móvil", async () => {
+    const cont = document.createElement("div");
+    cont.innerHTML = renderToStaticMarkup(await InicioPage());
+
+    const h1 = cont.querySelector("h1");
+    expect(h1).not.toBeNull();
+    const fecha = h1!.nextElementSibling;
+    expect(fecha?.tagName).toBe("P");
+    expect(fecha!.classList.contains("hidden")).toBe(true);
+    expect(fecha!.classList.contains("sm:block")).toBe(true);
+  });
+
+  it("I-231 sin avisos activos, 'Sin avisos por ahora' tiene text-gray-700 y no text-gray-500", async () => {
+    const cont = document.createElement("div");
+    cont.innerHTML = renderToStaticMarkup(await InicioPage());
+
+    const vacio = Array.from(cont.querySelectorAll("p")).find((p) =>
+      p.textContent?.includes("Sin avisos por ahora"),
+    );
+    expect(vacio).toBeDefined();
+    expect(vacio!.classList.contains("text-gray-700")).toBe(true);
+    expect(vacio!.classList.contains("text-gray-500")).toBe(false);
   });
 });

@@ -189,7 +189,7 @@ Como **vecino** quiero **que el formulario de incidente use el color de su secci
 - UX-8, UX-9 y UX-16: los campos tienen un borde de 3:1 o más (hoy `gray-300`, 1.47:1), un foco visible de 3:1 o más y un placeholder de 4.5:1 o más (hoy `gray-400`, 2.60:1) (`incidentes/nuevo/page.tsx:167, 185`).
 - UX-4 y UX-6: el error (`:203`, `red-600` sobre `red-50`, 4.36:1) y el texto en verde (`:118`, `green-600` sobre blanco, 3.22:1) se leen; en la lista, el texto chico de `incidentes/page.tsx:215` sube de tamaño (UX-10).
 
-## HU-22 · El inicio se lee en el móvil
+## ✅ HU-22 · El inicio se lee en el móvil
 Como **vecino** quiero **que el inicio tenga un título y que sus botones y textos se lean bien** para **orientarme apenas abro la app**.
 - UX-14: en el móvil, el inicio tiene un `h1` (hoy "¡Hola, {nombre}!" está en `hidden sm:block`, `inicio/page.tsx:294-296`). Puede quedar oculto a la vista y visible para el lector de pantalla.
 - UX-3: el botón de "Invitá a un vecino" llega a 4.5:1: blanco sobre `green-500` da 2.22:1 y su texto (18 px) no cuenta como grande (`src/components/crecimiento/InvitarVecino.tsx:137`).
@@ -297,3 +297,4 @@ Como **admin o vecino** quiero **leer los estados en verde, ámbar y gris de las
 - 2026-12-02 · (HU-19, seguridad, hardening) el SOS de `/panico` no cancela el hold con `pointercancel` ni cuando la pestaña pasa a oculta (`visibilitychange`): con mouse en Safari (no enfoca el botón) y cambio de pestaña con el teclado, no llega `blur` ni `pointerup` y el temporizador podría disparar. Además, el callback del temporizador (`BotonSOS.tsx:111-155`) no vuelve a comprobar `sending`/`alerta` al disparar; hoy todo corte limpia el temporizador.
 - 2026-12-03 · (HU-21) `vitest.config.ts` da un aviso al arrancar: se carga como CommonJS siendo ESM; se evitaría renombrándolo a `.mts`/`.mjs` o con `"type": "module"` en `package.json`.
 - 2026-12-03 · (HU-21) las tarjetas de la lista de `/incidentes` siguen con metadatos en `text-xs text-gray-500` (`incidentes/page.tsx`); quedaron fuera de alcance de HU-21 (solo el conteo de la lista pasó a `text-sm text-gray-700`).
+- 2026-12-03 · (HU-22) el botón "Copiar mi link" de la tarjeta de invitar (`InvitarVecino.tsx`, junto a "Invitar por WhatsApp") no tiene anillo de foco propio (`focus-visible:ring-*`): con Tab depende del contorno del navegador sobre el degradado azul.

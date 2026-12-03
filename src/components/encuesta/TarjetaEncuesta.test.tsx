@@ -436,4 +436,46 @@ describe("TarjetaEncuesta", () => {
     await vi.waitFor(() => expect(screen.queryByText("Encuesta")).toBeNull());
     expect(screen.queryByRole("button", { name: "Responder" })).toBeNull();
   });
+
+  describe("I-228 · el anillo de foco se ve sobre el fondo", () => {
+    const casos: [string, () => HTMLElement][] = [
+      [
+        "botón principal Responder",
+        () => screen.getByRole("button", { name: "Responder" }),
+      ],
+      [
+        "botón secundario Ahora no",
+        () => screen.getByRole("button", { name: "Ahora no" }),
+      ],
+      [
+        "carita de la pregunta 1",
+        () => {
+          fireEvent.click(screen.getByRole("button", { name: "Responder" }));
+          return screen.getByRole("button", { name: "Carita 1" });
+        },
+      ],
+    ];
+
+    it.each(casos)("%s", (_nombre, obtener) => {
+      render(<TarjetaEncuesta />);
+      const boton = obtener();
+      expect(boton.classList.contains("focus-visible:ring-blue-600")).toBe(
+        true,
+      );
+      expect(boton.classList.contains("focus-visible:ring-blue-300")).toBe(
+        false,
+      );
+    });
+  });
+
+  it("I-229 · el textarea de texto libre tiene el anillo de foco azul oscuro", () => {
+    render(<TarjetaEncuesta />);
+    fireEvent.click(screen.getByRole("button", { name: "Responder" }));
+    fireEvent.click(screen.getByRole("button", { name: "Carita 4" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sí" }));
+    fireEvent.click(screen.getByRole("button", { name: "9" }));
+    const campo = screen.getByRole("textbox");
+    expect(campo.classList.contains("focus:ring-blue-600")).toBe(true);
+    expect(campo.classList.contains("focus:ring-blue-200")).toBe(false);
+  });
 });

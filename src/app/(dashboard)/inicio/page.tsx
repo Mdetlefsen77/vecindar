@@ -290,12 +290,12 @@ export default async function InicioPage() {
 
   return (
     <div className="px-3 py-3 sm:px-4 sm:py-4 md:px-6 md:py-6 space-y-3 sm:space-y-4 max-w-7xl mx-auto">
-      {/* Saludo — visible en tablet+, compacto en mobile */}
-      <div className="hidden sm:block">
-        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
+      {/* Saludo — visible en tablet+, solo para lector de pantalla en mobile */}
+      <div>
+        <h1 className="sr-only sm:not-sr-only text-xl sm:text-2xl font-bold text-gray-900">
           ¡Hola, {nombre}!
         </h1>
-        <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
+        <p className="hidden sm:block text-gray-500 text-sm mt-0.5">
           {new Date().toLocaleDateString("es-AR", {
             weekday: "long",
             day: "numeric",
@@ -378,7 +378,7 @@ export default async function InicioPage() {
       {/* ─── SOS: franja de todo el ancho, el único bloque rojo ──────── */}
       <Link
         href="/panico"
-        className="flex items-center gap-4 rounded-2xl bg-red-600 hover:bg-red-700 active:scale-[0.99] transition-all text-white px-4 py-4 min-h-[160px] shadow-[0_6px_18px_rgba(220,38,38,0.35)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-300"
+        className="flex items-center gap-4 rounded-2xl bg-red-600 hover:bg-red-700 active:scale-[0.99] transition-all text-white px-4 py-4 min-h-[160px] shadow-[0_6px_18px_rgba(220,38,38,0.35)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-700"
       >
         <span className="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 border-white/80 flex items-center justify-center flex-shrink-0 text-2xl sm:text-3xl font-black tracking-wider">
           SOS
@@ -450,7 +450,7 @@ export default async function InicioPage() {
           </Link>
         </div>
         {avisos.length === 0 ? (
-          <p className="px-4 sm:px-5 pb-3 text-sm text-gray-500">
+          <p className="px-4 sm:px-5 pb-3 text-sm text-gray-700">
             Sin avisos por ahora. ¿Viste algo que los vecinos tengan que saber?
           </p>
         ) : (
