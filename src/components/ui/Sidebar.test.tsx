@@ -33,4 +33,12 @@ describe("Sidebar", () => {
       expect(dentro.queryByText(rol)).toBeNull();
     },
   );
+
+  it("I-239 el botón Salir es gris oscuro, se pone azul al pasar y no usa rojo", () => {
+    render(<Sidebar userName="Ana" userEmail="ana@x.com" userRole="VECINO" />);
+    const salir = screen.getByRole("button", { name: /Salir/ });
+    expect(salir.classList.contains("text-gray-700")).toBe(true);
+    expect(salir.classList.contains("hover:text-blue-600")).toBe(true);
+    expect([...salir.classList].some((c) => c.includes("red-"))).toBe(false);
+  });
 });

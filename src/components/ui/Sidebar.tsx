@@ -310,7 +310,7 @@ export default function Sidebar({
           </span>
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}
-            className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-red-600 transition-colors py-1"
+            className="flex items-center gap-1.5 text-sm text-gray-700 hover:text-blue-600 transition-colors py-1"
           >
             <LogoutIcon />
             Salir
