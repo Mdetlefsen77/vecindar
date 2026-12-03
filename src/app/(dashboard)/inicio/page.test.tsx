@@ -189,4 +189,16 @@ describe("/inicio · título", () => {
     expect(sos!.classList.contains("focus-visible:ring-red-700")).toBe(true);
     expect(sos!.classList.contains("focus-visible:ring-red-300")).toBe(false);
   });
+
+  it("I-230 la fecha del saludo (el p tras el h1) tiene text-sm y no text-xs", async () => {
+    const cont = document.createElement("div");
+    cont.innerHTML = renderToStaticMarkup(await InicioPage());
+
+    const h1 = cont.querySelector("h1");
+    expect(h1).not.toBeNull();
+    const fecha = h1!.nextElementSibling;
+    expect(fecha?.tagName).toBe("P");
+    expect(fecha!.classList.contains("text-sm")).toBe(true);
+    expect(fecha!.classList.contains("text-xs")).toBe(false);
+  });
 });

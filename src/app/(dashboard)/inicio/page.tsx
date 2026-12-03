@@ -295,7 +295,7 @@ export default async function InicioPage() {
         <h1 className="sr-only sm:not-sr-only text-xl sm:text-2xl font-bold text-gray-900">
           ¡Hola, {nombre}!
         </h1>
-        <p className="hidden sm:block text-gray-500 text-xs sm:text-sm mt-0.5">
+        <p className="hidden sm:block text-gray-500 text-sm mt-0.5">
           {new Date().toLocaleDateString("es-AR", {
             weekday: "long",
             day: "numeric",
