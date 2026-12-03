@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -54,5 +60,29 @@ describe("NuevoIncidentePage", () => {
     expect(boton).toContain("bg-orange-700");
     expect(boton).toContain("hover:bg-orange-800");
     expect(boton.filter((c) => c.includes("red-"))).toEqual([]);
+  });
+
+  it("I-217 los botones de tipo están en un grupo con aria-pressed según el elegido", () => {
+    render(<NuevoIncidentePage />);
+    const grupo = screen.getByRole("group", { name: "Tipo de incidente" });
+    const botones = within(grupo).getAllByRole("button");
+    expect(botones).toHaveLength(5);
+    const pressed = () =>
+      Object.fromEntries(
+        botones.map((b) => [b.textContent, b.getAttribute("aria-pressed")]),
+      );
+
+    const antes = pressed();
+    expect(antes["🔴 Robo"]).toBe("true");
+    expect(Object.values(antes).filter((v) => v === "false")).toHaveLength(4);
+
+    fireEvent.click(
+      within(grupo).getByRole("button", { name: "🟡 Sospechoso" }),
+    );
+
+    const despues = pressed();
+    expect(despues["🟡 Sospechoso"]).toBe("true");
+    expect(despues["🔴 Robo"]).toBe("false");
+    expect(Object.values(despues).filter((v) => v === "false")).toHaveLength(4);
   });
 });

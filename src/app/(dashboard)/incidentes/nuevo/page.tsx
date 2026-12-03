@@ -127,16 +127,17 @@ export default function NuevoIncidentePage() {
 
         {/* Tipo */}
         <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-5">
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+          <fieldset>
+            <legend className="block text-sm font-semibold text-gray-700 mb-1.5">
               Tipo de incidente
-            </label>
+            </legend>
             <div className="grid grid-cols-2 gap-2">
               {TIPOS.map((t) => (
                 <button
                   key={t.value}
                   type="button"
                   onClick={() => setTipo(t.value)}
+                  aria-pressed={tipo === t.value}
                   className={`px-3 py-2 rounded-lg text-sm font-medium border transition-colors text-left ${
                     tipo === t.value
                       ? "bg-orange-50 border-orange-700 text-orange-800"
@@ -147,7 +148,7 @@ export default function NuevoIncidentePage() {
                 </button>
               ))}
             </div>
-          </div>
+          </fieldset>
 
           {/* Referencia textual */}
           <div>
