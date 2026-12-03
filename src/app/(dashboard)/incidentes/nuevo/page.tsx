@@ -140,7 +140,7 @@ export default function NuevoIncidentePage() {
                   className={`px-3 py-2 rounded-lg text-sm font-medium border transition-colors text-left ${
                     tipo === t.value
                       ? "bg-orange-50 border-orange-700 text-orange-800"
-                      : "bg-white border-gray-200 text-gray-700 hover:border-red-300"
+                      : "bg-white border-gray-200 text-gray-700 hover:border-orange-600"
                   }`}
                 >
                   {t.label}

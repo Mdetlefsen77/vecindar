@@ -38,4 +38,12 @@ describe("NuevoIncidentePage", () => {
     const roboAhora = clases("🔴 Robo");
     for (const c of elegido) expect(roboAhora).not.toContain(c);
   });
+
+  it("I-215 un tipo sin elegir se resalta en naranja al pasar el mouse, no en rojo", () => {
+    render(<NuevoIncidentePage />);
+
+    const sospechoso = clases("🟡 Sospechoso");
+    expect(sospechoso).toContain("hover:border-orange-600");
+    expect(sospechoso).not.toContain("hover:border-red-300");
+  });
 });
