@@ -9,7 +9,7 @@ const BOTON_PRINCIPAL = `${BASE} w-full bg-blue-600 hover:bg-blue-700 text-white
 const BOTON_SECUNDARIO = `${BASE} w-full border border-gray-300 bg-white text-gray-800 hover:bg-gray-50`;
 const OPCION = `${BASE} border border-gray-200 bg-gray-50 text-gray-900 hover:bg-blue-50 hover:border-blue-300`;
 const TEXTAREA =
-  "w-full min-h-[120px] rounded-2xl border border-gray-300 p-3 text-lg focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-200";
+  "w-full min-h-[120px] rounded-2xl border border-gray-300 p-3 text-lg focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-600";
 const PREGUNTA = "text-xl font-bold text-gray-900";
 const TARJETA =
   "rounded-2xl bg-white border border-gray-100 shadow-sm p-5 space-y-4";

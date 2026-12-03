@@ -467,4 +467,15 @@ describe("TarjetaEncuesta", () => {
       );
     });
   });
+
+  it("I-229 · el textarea de texto libre tiene el anillo de foco azul oscuro", () => {
+    render(<TarjetaEncuesta />);
+    fireEvent.click(screen.getByRole("button", { name: "Responder" }));
+    fireEvent.click(screen.getByRole("button", { name: "Carita 4" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sí" }));
+    fireEvent.click(screen.getByRole("button", { name: "9" }));
+    const campo = screen.getByRole("textbox");
+    expect(campo.classList.contains("focus:ring-blue-600")).toBe(true);
+    expect(campo.classList.contains("focus:ring-blue-200")).toBe(false);
+  });
 });
