@@ -139,7 +139,7 @@ export default function NuevoIncidentePage() {
                   onClick={() => setTipo(t.value)}
                   className={`px-3 py-2 rounded-lg text-sm font-medium border transition-colors text-left ${
                     tipo === t.value
-                      ? "bg-red-600 border-red-600 text-white"
+                      ? "bg-orange-50 border-orange-700 text-orange-800"
                       : "bg-white border-gray-200 text-gray-700 hover:border-red-300"
                   }`}
                 >
