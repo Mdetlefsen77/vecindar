@@ -85,4 +85,11 @@ describe("NuevoIncidentePage", () => {
     expect(despues["🔴 Robo"]).toBe("false");
     expect(Object.values(despues).filter((v) => v === "false")).toHaveLength(4);
   });
+
+  it("I-218 el mapa está en un grupo cuyo nombre empieza con Ubicación", () => {
+    render(<NuevoIncidentePage />);
+
+    const grupo = screen.getByRole("group", { name: /^Ubicación/ });
+    expect(within(grupo).getByTestId("selector-ubicacion")).toBeTruthy();
+  });
 });

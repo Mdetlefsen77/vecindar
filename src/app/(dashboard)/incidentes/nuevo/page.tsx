@@ -103,13 +103,13 @@ export default function NuevoIncidentePage() {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Mapa para marcar ubicación */}
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+        <fieldset>
+          <legend className="block text-sm font-semibold text-gray-700 mb-1.5">
             Ubicación <span className="text-red-500">*</span>
             <span className="font-normal text-gray-500 ml-1">
               — tocá el mapa para marcar
             </span>
-          </label>
+          </legend>
           <SelectorUbicacion
             marcado={coordenadas !== null}
             onChange={setCoordenadas}
@@ -123,7 +123,7 @@ export default function NuevoIncidentePage() {
               Aún no marcaste la ubicación
             </p>
           )}
-        </div>
+        </fieldset>
 
         {/* Tipo */}
         <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-5">
