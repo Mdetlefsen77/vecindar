@@ -4,7 +4,7 @@ import { useState } from "react";
 import { OPCIONES_SE_LEE, PREGUNTAS_ENCUESTA } from "@/lib/encuesta";
 
 const BASE =
-  "rounded-2xl min-h-[60px] px-4 py-3 text-lg font-bold transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300";
+  "rounded-2xl min-h-[60px] px-4 py-3 text-lg font-bold transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-600";
 const BOTON_PRINCIPAL = `${BASE} w-full bg-blue-600 hover:bg-blue-700 text-white`;
 const BOTON_SECUNDARIO = `${BASE} w-full border border-gray-300 bg-white text-gray-800 hover:bg-gray-50`;
 const OPCION = `${BASE} border border-gray-200 bg-gray-50 text-gray-900 hover:bg-blue-50 hover:border-blue-300`;
