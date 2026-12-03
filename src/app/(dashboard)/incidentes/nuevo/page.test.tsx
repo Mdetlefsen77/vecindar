@@ -46,4 +46,13 @@ describe("NuevoIncidentePage", () => {
     expect(sospechoso).toContain("hover:border-orange-600");
     expect(sospechoso).not.toContain("hover:border-red-300");
   });
+
+  it("I-216 el botón Reportar incidente va en naranja y ninguna clase en rojo", () => {
+    render(<NuevoIncidentePage />);
+
+    const boton = clases("Reportar incidente");
+    expect(boton).toContain("bg-orange-700");
+    expect(boton).toContain("hover:bg-orange-800");
+    expect(boton.filter((c) => c.includes("red-"))).toEqual([]);
+  });
 });
