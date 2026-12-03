@@ -107,4 +107,14 @@ describe("NuevoIncidentePage", () => {
       expect(campo).toContain("focus:ring-orange-600");
     },
   );
+
+  it("I-220 el error de descripción vacía se lee en text-red-700", () => {
+    render(<NuevoIncidentePage />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Reportar incidente" }));
+
+    const alerta = screen.getByRole("alert");
+    expect(alerta.textContent).toBe("La descripción es obligatoria.");
+    expect(Array.from(alerta.classList)).toContain("text-red-700");
+  });
 });

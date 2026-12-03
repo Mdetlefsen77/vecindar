@@ -201,7 +201,7 @@ export default function NuevoIncidentePage() {
         {error && (
           <p
             role="alert"
-            className="text-sm text-red-600 bg-red-50 rounded-lg px-4 py-2.5"
+            className="text-sm text-red-700 bg-red-50 rounded-lg px-4 py-2.5"
           >
             {error}
           </p>
