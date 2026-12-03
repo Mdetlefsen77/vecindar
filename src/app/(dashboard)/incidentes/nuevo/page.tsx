@@ -115,7 +115,7 @@ export default function NuevoIncidentePage() {
             onChange={setCoordenadas}
           />
           {coordenadas ? (
-            <p className="text-xs text-green-600 mt-1 font-medium">
+            <p className="text-sm text-green-700 mt-1 font-medium">
               ✓ Ubicación marcada — podés arrastrar el pin para ajustar
             </p>
           ) : (

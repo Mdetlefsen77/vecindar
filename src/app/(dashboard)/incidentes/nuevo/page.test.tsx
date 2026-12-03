@@ -12,7 +12,20 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock("./SelectorUbicacionLazy", () => ({
-  default: () => <div data-testid="selector-ubicacion" />,
+  default: ({
+    onChange,
+  }: {
+    onChange: (c: { lat: number; lng: number }) => void;
+  }) => (
+    <div data-testid="selector-ubicacion">
+      <button
+        type="button"
+        onClick={() => onChange({ lat: -31.4, lng: -64.2 })}
+      >
+        marcar
+      </button>
+    </div>
+  ),
 }));
 vi.mock("@/components/forms/ImageUpload", () => ({
   default: () => <div data-testid="image-upload" />,
@@ -116,5 +129,16 @@ describe("NuevoIncidentePage", () => {
     const alerta = screen.getByRole("alert");
     expect(alerta.textContent).toBe("La descripción es obligatoria.");
     expect(Array.from(alerta.classList)).toContain("text-red-700");
+  });
+
+  it("I-221 la ubicación marcada se lee en text-sm text-green-700", () => {
+    render(<NuevoIncidentePage />);
+
+    fireEvent.click(screen.getByRole("button", { name: "marcar" }));
+
+    const mensaje = screen.getByText(/✓ Ubicación marcada/);
+    const clasesMensaje = Array.from(mensaje.classList);
+    expect(clasesMensaje).toContain("text-sm");
+    expect(clasesMensaje).toContain("text-green-700");
   });
 });
