@@ -58,7 +58,7 @@ function FilaCopiable({ label, valor }: { label: string; valor: string }) {
           onClick={copiar}
           aria-label={copiado ? `${label} copiado` : `Copiar ${label}`}
           title={copiado ? "¡Copiado!" : "Copiar"}
-          className={`shrink-0 min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+          className={`shrink-0 min-w-[48px] min-h-[48px] inline-flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
             copiado
               ? "text-green-600 bg-green-50"
               : "text-gray-500 hover:text-blue-600 hover:bg-blue-50"
