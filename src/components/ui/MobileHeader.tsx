@@ -135,7 +135,7 @@ export default function MobileHeader({
           aria-expanded={abierto}
           aria-controls={panelId}
           onClick={() => setAbierto((v) => !v)}
-          className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+          className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
         >
           <span className="text-blue-700 font-semibold text-base">
             {userName.charAt(0).toUpperCase()}
