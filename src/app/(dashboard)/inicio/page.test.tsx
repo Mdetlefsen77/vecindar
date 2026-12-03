@@ -201,4 +201,16 @@ describe("/inicio · título", () => {
     expect(fecha!.classList.contains("text-sm")).toBe(true);
     expect(fecha!.classList.contains("text-xs")).toBe(false);
   });
+
+  it("I-231 sin avisos activos, 'Sin avisos por ahora' tiene text-gray-700 y no text-gray-500", async () => {
+    const cont = document.createElement("div");
+    cont.innerHTML = renderToStaticMarkup(await InicioPage());
+
+    const vacio = Array.from(cont.querySelectorAll("p")).find((p) =>
+      p.textContent?.includes("Sin avisos por ahora"),
+    );
+    expect(vacio).toBeDefined();
+    expect(vacio!.classList.contains("text-gray-700")).toBe(true);
+    expect(vacio!.classList.contains("text-gray-500")).toBe(false);
+  });
 });

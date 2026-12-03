@@ -450,7 +450,7 @@ export default async function InicioPage() {
           </Link>
         </div>
         {avisos.length === 0 ? (
-          <p className="px-4 sm:px-5 pb-3 text-sm text-gray-500">
+          <p className="px-4 sm:px-5 pb-3 text-sm text-gray-700">
             Sin avisos por ahora. ¿Viste algo que los vecinos tengan que saber?
           </p>
         ) : (
