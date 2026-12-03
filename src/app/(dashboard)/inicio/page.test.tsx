@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -160,5 +161,22 @@ describe("/inicio · tarjeta de la encuesta", () => {
   it("I-180 no se ve si el usuario de la sesión ya no existe", async () => {
     vi.mocked(prisma.usuario.findUnique).mockResolvedValue(null);
     expect(renderToStaticMarkup(await InicioPage())).not.toContain(TEXTO);
+  });
+});
+
+describe("/inicio · título", () => {
+  it('I-224 hay un h1 "¡Hola, Ana!" sr-only sm:not-sr-only y ningún ancestro hidden', async () => {
+    const cont = document.createElement("div");
+    cont.innerHTML = renderToStaticMarkup(await InicioPage());
+
+    const h1 = [...cont.querySelectorAll("h1")].find(
+      (el) => el.textContent === "¡Hola, Ana!",
+    );
+    expect(h1).toBeDefined();
+    expect(h1!.classList.contains("sr-only")).toBe(true);
+    expect(h1!.classList.contains("sm:not-sr-only")).toBe(true);
+    for (let a = h1!.parentElement; a; a = a.parentElement) {
+      expect(a.classList.contains("hidden")).toBe(false);
+    }
   });
 });
