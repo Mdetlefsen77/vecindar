@@ -208,6 +208,18 @@ describe("/inicio · textos chicos", () => {
     expect(fecha!.classList.contains("text-xs")).toBe(false);
   });
 
+  it("I-232 la fecha del saludo (el p tras el h1) tiene hidden y sm:block, así sigue oculta en el móvil", async () => {
+    const cont = document.createElement("div");
+    cont.innerHTML = renderToStaticMarkup(await InicioPage());
+
+    const h1 = cont.querySelector("h1");
+    expect(h1).not.toBeNull();
+    const fecha = h1!.nextElementSibling;
+    expect(fecha?.tagName).toBe("P");
+    expect(fecha!.classList.contains("hidden")).toBe(true);
+    expect(fecha!.classList.contains("sm:block")).toBe(true);
+  });
+
   it("I-231 sin avisos activos, 'Sin avisos por ahora' tiene text-gray-700 y no text-gray-500", async () => {
     const cont = document.createElement("div");
     cont.innerHTML = renderToStaticMarkup(await InicioPage());
