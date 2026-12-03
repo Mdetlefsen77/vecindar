@@ -179,17 +179,23 @@ describe("/inicio · título", () => {
       expect(a.classList.contains("hidden")).toBe(false);
     }
   });
+});
 
+describe("/inicio · SOS", () => {
   it("I-227 el enlace del SOS tiene focus-visible:ring-red-700 y no ring-red-300", async () => {
     const cont = document.createElement("div");
     cont.innerHTML = renderToStaticMarkup(await InicioPage());
 
-    const sos = cont.querySelector('a[href="/panico"]');
-    expect(sos).not.toBeNull();
+    const sos = Array.from(cont.querySelectorAll('a[href="/panico"]')).find(
+      (a) => a.textContent?.includes("Botón de pánico"),
+    );
+    expect(sos).toBeDefined();
     expect(sos!.classList.contains("focus-visible:ring-red-700")).toBe(true);
     expect(sos!.classList.contains("focus-visible:ring-red-300")).toBe(false);
   });
+});
 
+describe("/inicio · textos chicos", () => {
   it("I-230 la fecha del saludo (el p tras el h1) tiene text-sm y no text-xs", async () => {
     const cont = document.createElement("div");
     cont.innerHTML = renderToStaticMarkup(await InicioPage());
