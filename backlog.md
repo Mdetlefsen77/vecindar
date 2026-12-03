@@ -182,7 +182,7 @@ Como **vecino o guardia** quiero **leer sin esfuerzo el estado de una alerta y q
 - UX-4: el error de las acciones de la alerta se lee: `red-600` sobre `red-50` da 4.36:1 (`panico/AccionesAlerta.tsx:68`).
 - UX-10: los textos chicos del panel de la alerta activa suben de tamaño: la descripción del estado (`text-gray-500 text-sm`) y "Enviada a las…" (`text-xs text-gray-500`) (`panico/BotonSOS.tsx:212, 232`). _Movido desde HU-19._
 
-## HU-21 · Reportar un incidente no se confunde con el SOS
+## ✅ HU-21 · Reportar un incidente no se confunde con el SOS
 Como **vecino** quiero **que el formulario de incidente use el color de su sección y se pueda completar con cualquier método** para **no confundirlo con una emergencia y reportar sin trabas**.
 - UX-7: el formulario de `incidentes/nuevo` deja el rojo: el tipo elegido, el hover, el foco y el botón de enviar usan el naranja de la sección (`secciones.ts:43-48`), como su botón "Reportar" (`bg-orange-700`, `incidentes/page.tsx:180`). Hoy usa `bg-red-600`, `hover:border-red-300` y `ring-red-300` (`incidentes/nuevo/page.tsx:142, 143, 167, 185, 212`).
 - UX-15: "Ubicación" y "Tipo de incidente" son etiquetas de verdad (`fieldset`/`legend` o `label` asociado), y cada botón de tipo dice si está elegido (`aria-pressed`) además del color, como `avisos/nuevo/page.tsx:72-90` (`incidentes/nuevo/page.tsx:107, 131, 136-147`).
@@ -295,3 +295,5 @@ Como **admin o vecino** quiero **leer los estados en verde, ámbar y gris de las
 - 2026-12-02 · (HU-19, seguridad, fuera del barrido) `POST /api/panico` comprueba la alerta activa (`findFirst`, `src/app/api/panico/route.ts:60-82`) y después la crea (`:94`) sin transacción ni restricción única: dos POST casi juntos del mismo vecino (dos pestañas, el SOS del Inicio y el de `/panico`) pueden crear dos alertas y mandar dos push.
 - 2026-12-02 · (HU-19, seguridad, fuera del barrido) `src/app/api/panico/route.ts:84` hace `await req.json()` sin `.catch`: un cuerpo inválido da 500 en vez de 400; además valida con `safeParse` y 400 a mano en vez de `respuestaValidacion`.
 - 2026-12-02 · (HU-19, seguridad, hardening) el SOS de `/panico` no cancela el hold con `pointercancel` ni cuando la pestaña pasa a oculta (`visibilitychange`): con mouse en Safari (no enfoca el botón) y cambio de pestaña con el teclado, no llega `blur` ni `pointerup` y el temporizador podría disparar. Además, el callback del temporizador (`BotonSOS.tsx:111-155`) no vuelve a comprobar `sending`/`alerta` al disparar; hoy todo corte limpia el temporizador.
+- 2026-12-03 · (HU-21) `vitest.config.ts` da un aviso al arrancar: se carga como CommonJS siendo ESM; se evitaría renombrándolo a `.mts`/`.mjs` o con `"type": "module"` en `package.json`.
+- 2026-12-03 · (HU-21) las tarjetas de la lista de `/incidentes` siguen con metadatos en `text-xs text-gray-500` (`incidentes/page.tsx`); quedaron fuera de alcance de HU-21 (solo el conteo de la lista pasó a `text-sm text-gray-700`).

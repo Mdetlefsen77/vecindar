@@ -103,19 +103,19 @@ export default function NuevoIncidentePage() {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Mapa para marcar ubicación */}
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+        <fieldset>
+          <legend className="block text-sm font-semibold text-gray-700 mb-1.5">
             Ubicación <span className="text-red-500">*</span>
             <span className="font-normal text-gray-500 ml-1">
               — tocá el mapa para marcar
             </span>
-          </label>
+          </legend>
           <SelectorUbicacion
             marcado={coordenadas !== null}
             onChange={setCoordenadas}
           />
           {coordenadas ? (
-            <p className="text-xs text-green-600 mt-1 font-medium">
+            <p className="text-sm text-green-700 mt-1 font-medium">
               ✓ Ubicación marcada — podés arrastrar el pin para ajustar
             </p>
           ) : (
@@ -123,31 +123,32 @@ export default function NuevoIncidentePage() {
               Aún no marcaste la ubicación
             </p>
           )}
-        </div>
+        </fieldset>
 
         {/* Tipo */}
         <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-5">
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+          <fieldset>
+            <legend className="block text-sm font-semibold text-gray-700 mb-1.5">
               Tipo de incidente
-            </label>
+            </legend>
             <div className="grid grid-cols-2 gap-2">
               {TIPOS.map((t) => (
                 <button
                   key={t.value}
                   type="button"
                   onClick={() => setTipo(t.value)}
+                  aria-pressed={tipo === t.value}
                   className={`px-3 py-2 rounded-lg text-sm font-medium border transition-colors text-left ${
                     tipo === t.value
-                      ? "bg-red-600 border-red-600 text-white"
-                      : "bg-white border-gray-200 text-gray-700 hover:border-red-300"
+                      ? "bg-orange-50 border-orange-700 text-orange-800"
+                      : "bg-white border-gray-200 text-gray-700 hover:border-orange-600"
                   }`}
                 >
                   {t.label}
                 </button>
               ))}
             </div>
-          </div>
+          </fieldset>
 
           {/* Referencia textual */}
           <div>
@@ -164,7 +165,7 @@ export default function NuevoIncidentePage() {
               value={ubicacionText}
               onChange={(e) => setUbicacionText(e.target.value)}
               placeholder="Ej: Esquina calle Ñ y calle K"
-              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-300"
+              className="w-full border border-gray-500 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-600"
             />
           </div>
 
@@ -182,7 +183,7 @@ export default function NuevoIncidentePage() {
               onChange={(e) => setDescripcion(e.target.value)}
               placeholder="Describí lo que observaste con el mayor detalle posible..."
               rows={4}
-              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-300 resize-none"
+              className="w-full border border-gray-500 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-600 resize-none"
             />
           </div>
           {/* Fotos adjuntas */}
@@ -200,7 +201,7 @@ export default function NuevoIncidentePage() {
         {error && (
           <p
             role="alert"
-            className="text-sm text-red-600 bg-red-50 rounded-lg px-4 py-2.5"
+            className="text-sm text-red-700 bg-red-50 rounded-lg px-4 py-2.5"
           >
             {error}
           </p>
@@ -209,7 +210,7 @@ export default function NuevoIncidentePage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-semibold py-3 rounded-lg transition-colors"
+          className="w-full bg-orange-700 hover:bg-orange-800 disabled:opacity-60 text-white font-semibold py-3 rounded-lg transition-colors"
         >
           {loading ? "Enviando..." : "Reportar incidente"}
         </button>
