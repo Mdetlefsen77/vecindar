@@ -212,7 +212,7 @@ export default async function IncidentesPage({
       />
 
       {/* Conteo */}
-      <p className="text-xs text-gray-500 mb-3">
+      <p className="text-sm text-gray-700 mb-3">
         {incidentes.length} incidente{incidentes.length !== 1 ? "s" : ""} en los
         últimos {diasNum} días
       </p>
