@@ -298,3 +298,4 @@ Como **admin o vecino** quiero **leer los estados en verde, ámbar y gris de las
 - 2026-12-03 · (HU-21) `vitest.config.ts` da un aviso al arrancar: se carga como CommonJS siendo ESM; se evitaría renombrándolo a `.mts`/`.mjs` o con `"type": "module"` en `package.json`.
 - 2026-12-03 · (HU-21) las tarjetas de la lista de `/incidentes` siguen con metadatos en `text-xs text-gray-500` (`incidentes/page.tsx`); quedaron fuera de alcance de HU-21 (solo el conteo de la lista pasó a `text-sm text-gray-700`).
 - 2026-12-03 · (HU-22) el botón "Copiar mi link" de la tarjeta de invitar (`InvitarVecino.tsx`, junto a "Invitar por WhatsApp") no tiene anillo de foco propio (`focus-visible:ring-*`): con Tab depende del contorno del navegador sobre el degradado azul.
+- 2026-12-03 · (HU-23) `src/components/ui/Sidebar.tsx` no pasa `npx prettier --check` desde antes de HU-23 (línea larga del `className` de un ícono); no se reformateó para no mezclarlo con la historia.

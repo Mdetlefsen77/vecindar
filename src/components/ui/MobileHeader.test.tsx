@@ -46,4 +46,19 @@ describe("MobileHeader", () => {
       expect(screen.queryByText(rol)).toBeNull();
     },
   );
+
+  it("I-238 con el menú abierto, 'Salir' es text-gray-700 con hover:text-blue-600 y sin clases red-*", () => {
+    render(
+      <MobileHeader userName="Ana" userEmail="ana@x.com" userRole="VECINO" />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Abrir menú de cuenta" }),
+    );
+    const salir = screen.getByRole("button", { name: "Salir" });
+    expect(salir.classList.contains("text-gray-700")).toBe(true);
+    expect(salir.classList.contains("hover:text-blue-600")).toBe(true);
+    expect(Array.from(salir.classList).some((c) => c.includes("red-"))).toBe(
+      false,
+    );
+  });
 });

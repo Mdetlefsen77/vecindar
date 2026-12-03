@@ -186,7 +186,7 @@ export default function MobileHeader({
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/login" })}
-              className={ITEM_CLASS.replaceAll("text-blue-600", "text-red-600")}
+              className={ITEM_CLASS}
             >
               <LogoutIcon />
               Salir
