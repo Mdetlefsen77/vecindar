@@ -182,7 +182,7 @@ Como **vecino o guardia** quiero **leer sin esfuerzo el estado de una alerta y q
 - UX-4: el error de las acciones de la alerta se lee: `red-600` sobre `red-50` da 4.36:1 (`panico/AccionesAlerta.tsx:68`).
 - UX-10: los textos chicos del panel de la alerta activa suben de tamaño: la descripción del estado (`text-gray-500 text-sm`) y "Enviada a las…" (`text-xs text-gray-500`) (`panico/BotonSOS.tsx:212, 232`). _Movido desde HU-19._
 
-## HU-21 · Reportar un incidente no se confunde con el SOS
+## ✅ HU-21 · Reportar un incidente no se confunde con el SOS
 Como **vecino** quiero **que el formulario de incidente use el color de su sección y se pueda completar con cualquier método** para **no confundirlo con una emergencia y reportar sin trabas**.
 - UX-7: el formulario de `incidentes/nuevo` deja el rojo: el tipo elegido, el hover, el foco y el botón de enviar usan el naranja de la sección (`secciones.ts:43-48`), como su botón "Reportar" (`bg-orange-700`, `incidentes/page.tsx:180`). Hoy usa `bg-red-600`, `hover:border-red-300` y `ring-red-300` (`incidentes/nuevo/page.tsx:142, 143, 167, 185, 212`).
 - UX-15: "Ubicación" y "Tipo de incidente" son etiquetas de verdad (`fieldset`/`legend` o `label` asociado), y cada botón de tipo dice si está elegido (`aria-pressed`) además del color, como `avisos/nuevo/page.tsx:72-90` (`incidentes/nuevo/page.tsx:107, 131, 136-147`).
