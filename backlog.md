@@ -196,7 +196,7 @@ Como **vecino** quiero **que el inicio tenga un título y que sus botones y text
 - UX-9: los anillos de foco del inicio y de la tarjeta de la encuesta llegan a 3:1 (hoy `ring-blue-300`/`ring-blue-200`, entre 1.42 y 1.81:1) (`src/components/encuesta/TarjetaEncuesta.tsx:7, 12`, `InvitarVecino.tsx:137`, `inicio/page.tsx:381`).
 - UX-10: los textos chicos del inicio suben de tamaño (`inicio/page.tsx:298, 453`).
 
-## HU-23 · El menú de cuenta se toca fácil y habla claro
+## ✅ HU-23 · El menú de cuenta se toca fácil y habla claro
 Como **vecino** quiero **llegar a "Mi suscripción" y "Salir" con un botón grande y ver mi rol con palabras** para **no errarle al tocar ni leer códigos**.
 - UX-11: el botón del menú de cuenta en el móvil mide 48×48 px o más (hoy `w-9 h-9`, 36 px, `src/components/ui/MobileHeader.tsx:138`); los botones de los datos de pago también (hoy 40 px, `src/components/cobranza/DatosPago.tsx:61`).
 - UX-17: el rol se muestra con una etiqueta legible ("Vecino", "Guardia", "Administración"…) y no como el enum (`VECINO`, `SEGURIDAD`, `ADMIN`) (`MobileHeader.tsx:155-157`).
