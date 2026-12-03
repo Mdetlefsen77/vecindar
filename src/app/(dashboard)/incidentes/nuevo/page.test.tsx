@@ -92,4 +92,19 @@ describe("NuevoIncidentePage", () => {
     const grupo = screen.getByRole("group", { name: /^Ubicación/ });
     expect(within(grupo).getByTestId("selector-ubicacion")).toBeTruthy();
   });
+
+  it.each([
+    ["Referencia de ubicación", /^Referencia de ubicación/],
+    ["Descripción", /^Descripción/],
+  ])(
+    "I-219 el campo %s tiene borde, placeholder y foco legibles",
+    (_n, nombre) => {
+      render(<NuevoIncidentePage />);
+
+      const campo = Array.from(screen.getByLabelText(nombre).classList);
+      expect(campo).toContain("border-gray-500");
+      expect(campo).toContain("placeholder-gray-500");
+      expect(campo).toContain("focus:ring-orange-600");
+    },
+  );
 });

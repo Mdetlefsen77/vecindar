@@ -165,7 +165,7 @@ export default function NuevoIncidentePage() {
               value={ubicacionText}
               onChange={(e) => setUbicacionText(e.target.value)}
               placeholder="Ej: Esquina calle Ñ y calle K"
-              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-300"
+              className="w-full border border-gray-500 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-600"
             />
           </div>
 
@@ -183,7 +183,7 @@ export default function NuevoIncidentePage() {
               onChange={(e) => setDescripcion(e.target.value)}
               placeholder="Describí lo que observaste con el mayor detalle posible..."
               rows={4}
-              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-300 resize-none"
+              className="w-full border border-gray-500 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-600 resize-none"
             />
           </div>
           {/* Fotos adjuntas */}
