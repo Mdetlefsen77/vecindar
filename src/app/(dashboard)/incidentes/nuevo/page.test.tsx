@@ -66,6 +66,13 @@ describe("NuevoIncidentePage", () => {
     expect(sospechoso).not.toContain("hover:border-red-300");
   });
 
+  it("I-223 un tipo sin elegir no tiene ninguna clase red-*", () => {
+    render(<NuevoIncidentePage />);
+
+    const sospechoso = clases("🟡 Sospechoso");
+    expect(sospechoso.filter((c) => c.includes("red-"))).toEqual([]);
+  });
+
   it("I-216 el botón Reportar incidente va en naranja y ninguna clase en rojo", () => {
     render(<NuevoIncidentePage />);
 
