@@ -179,6 +179,17 @@ describe("/inicio · título", () => {
       expect(a.classList.contains("hidden")).toBe(false);
     }
   });
+
+  it('I-233 el propio h1 "¡Hola, Ana!" no tiene la clase hidden', async () => {
+    const cont = document.createElement("div");
+    cont.innerHTML = renderToStaticMarkup(await InicioPage());
+
+    const h1 = [...cont.querySelectorAll("h1")].find(
+      (el) => el.textContent === "¡Hola, Ana!",
+    );
+    expect(h1).toBeDefined();
+    expect(h1!.classList.contains("hidden")).toBe(false);
+  });
 });
 
 describe("/inicio · SOS", () => {
