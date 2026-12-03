@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { signOut } from "next-auth/react";
 import PushNotificationToggle from "./PushNotificationToggle";
+import { ETIQUETA_ROL } from "@/lib/usuarios";
 import { esGestor, GESTORES_REPORTES } from "@/lib/permisos";
 
 const LogoutIcon = () => (
@@ -153,7 +154,7 @@ export default function MobileHeader({
             </p>
             <p className="text-sm text-gray-600 truncate">{userEmail}</p>
             <span className="inline-block mt-2 text-sm font-medium px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full border border-blue-100">
-              {userRole}
+              {ETIQUETA_ROL[userRole]}
             </span>
             <div className="mt-3">
               <PushNotificationToggle />

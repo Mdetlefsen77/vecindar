@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next-auth/react", () => ({ signOut: vi.fn() }));
@@ -26,4 +26,24 @@ describe("MobileHeader", () => {
     expect(boton.classList.contains("w-9")).toBe(false);
     expect(boton.classList.contains("h-9")).toBe(false);
   });
+
+  it.each([
+    ["VECINO", "Vecino"],
+    ["REFERENTE_MANZANA", "Referente de manzana"],
+    ["SEGURIDAD", "Guardia"],
+    ["TESORERO", "Tesorería"],
+    ["ADMIN", "Administración"],
+  ])(
+    "I-236 con el menú abierto, %s se ve como '%s' y no como el enum",
+    (rol, etiqueta) => {
+      render(
+        <MobileHeader userName="Ana" userEmail="ana@x.com" userRole={rol} />,
+      );
+      fireEvent.click(
+        screen.getByRole("button", { name: "Abrir menú de cuenta" }),
+      );
+      expect(screen.getByText(etiqueta)).toBeTruthy();
+      expect(screen.queryByText(rol)).toBeNull();
+    },
+  );
 });

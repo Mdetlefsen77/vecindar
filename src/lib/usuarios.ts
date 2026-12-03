@@ -8,3 +8,12 @@ export function nombreCompleto(u: {
 }): string {
   return u.apellido ? `${u.nombre} ${u.apellido}` : u.nombre;
 }
+
+/** Rol de la sesión en lenguaje del vecino (nunca el enum). */
+export const ETIQUETA_ROL: Record<string, string> = {
+  VECINO: "Vecino",
+  REFERENTE_MANZANA: "Referente de manzana",
+  SEGURIDAD: "Guardia",
+  TESORERO: "Tesorería",
+  ADMIN: "Administración",
+};
