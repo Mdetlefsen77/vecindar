@@ -6,6 +6,7 @@ import { signOut } from "next-auth/react";
 import PushNotificationToggle from "./PushNotificationToggle";
 import IconoSeccion from "./IconoSeccion";
 import { SECCIONES, type Seccion } from "@/lib/secciones";
+import { ETIQUETA_ROL } from "@/lib/usuarios";
 
 interface NavItem {
   href: string;
@@ -305,7 +306,7 @@ export default function Sidebar({
         </div>
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full border border-blue-100">
-            {userRole}
+            {ETIQUETA_ROL[userRole]}
           </span>
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}
