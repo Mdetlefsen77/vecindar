@@ -8,6 +8,7 @@ const css = readFileSync(join(__dirname, "globals.css"), "utf8");
 // y el CSS que queda fuera de toda `@layer`.
 function separarCapas(texto: string) {
   const capas: string[] = [];
+  const nombres: string[] = [];
   let fuera = "";
   let i = 0;
   while (i < texto.length) {
@@ -32,9 +33,10 @@ function separarCapas(texto: string) {
       j++;
     }
     capas.push(texto.slice(abre + 1, j - 1));
+    nombres.push(texto.slice(inicio + 6, abre).trim());
     i = j;
   }
-  return { capas, fuera };
+  return { capas, nombres, fuera };
 }
 
 describe("globals.css", () => {
@@ -46,5 +48,13 @@ describe("globals.css", () => {
     expect(capas.some((c) => regla.test(c))).toBe(true);
     expect(fuera).not.toMatch(/::placeholder/);
     expect(fuera).not.toMatch(/#9ca3af/i);
+  });
+
+  it("I-249 la regla del placeholder está en la capa llamada base y no en otra", () => {
+    const { capas, nombres } = separarCapas(css);
+    const regla = /input::placeholder,\s*textarea::placeholder\s*\{/;
+    const donde = nombres.filter((_, i) => regla.test(capas[i]));
+
+    expect(donde).toEqual(["base"]);
   });
 });
