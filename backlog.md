@@ -208,7 +208,7 @@ Como **vecino nuevo** quiero **que el registro se vea como el login y que el tel
 - UX-13: el registro tiene un `h1` y sus campos y botón tienen el estilo del login (`rounded-xl`, `min-h-[44px]` o más, `text-base`, `bg-brand`), no `rounded-md sm:text-sm` (`registro/page.tsx:157-160, 205, 344`). UX-11: los botones de `registro/page.tsx:344, 395` llegan a 48 px.
 - UX-8 y UX-16: en el login y el registro, el borde de los campos llega a 3:1 y el placeholder a 4.5:1 (`login/page.tsx:106, 126`, `registro/page.tsx:205…335`; el color global del placeholder está en `src/app/globals.css:126-129`, `#9ca3af`, 2.54:1).
 
-## HU-25 · Publicar un aviso o un pedido se ve y se lee
+## ✅ HU-25 · Publicar un aviso o un pedido se ve y se lee
 Como **vecino** quiero **ver dónde escribir, dónde estoy parado y qué salió mal en los formularios de avisos y pedidos** para **publicar sin ayuda**.
 - UX-8, UX-9 y UX-16: en `avisos/nuevo` y `requerimientos/nuevo` y en el comentario de un pedido, el borde de los campos llega a 3:1, el foco a 3:1 y el placeholder a 4.5:1 (`avisos/nuevo/page.tsx:54`, `requerimientos/nuevo/page.tsx:141, 159`, `requerimientos/[id]/ComentarioForm.tsx:55`).
 - UX-4: los errores se leen: `red-600` sobre `red-50` da 4.36:1 (`avisos/nuevo/page.tsx:151`, `requerimientos/nuevo/page.tsx:175`).
