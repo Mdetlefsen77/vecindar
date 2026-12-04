@@ -198,6 +198,7 @@ function RegistroForm() {
               </label>
               <input
                 id="nombre"
+                autoComplete="given-name"
                 type="text"
                 required
                 value={nombre}
@@ -217,6 +218,7 @@ function RegistroForm() {
               </label>
               <input
                 id="apellido"
+                autoComplete="family-name"
                 type="text"
                 required
                 value={apellido}
@@ -236,6 +238,7 @@ function RegistroForm() {
               </label>
               <input
                 id="email"
+                autoComplete="email"
                 type="email"
                 required
                 value={email}
@@ -256,6 +259,7 @@ function RegistroForm() {
               </label>
               <input
                 id="telefono"
+                autoComplete="tel"
                 type="tel"
                 value={telefono}
                 onChange={(e) => setTelefono(e.target.value)}
@@ -309,6 +313,7 @@ function RegistroForm() {
               </label>
               <input
                 id="password"
+                autoComplete="new-password"
                 type="password"
                 required
                 value={password}
@@ -328,6 +333,7 @@ function RegistroForm() {
               </label>
               <input
                 id="confirmarPassword"
+                autoComplete="new-password"
                 type="password"
                 required
                 value={confirmarPassword}

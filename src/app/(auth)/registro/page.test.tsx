@@ -37,3 +37,24 @@ describe("registro · link a iniciar sesión", () => {
     );
   });
 });
+
+describe("registro · autocompletado", () => {
+  it.each([
+    ["Nombre", /^Nombre/, "given-name"],
+    ["Apellido", /^Apellido/, "family-name"],
+    ["Email", /^Email/, "email"],
+    ["Teléfono", /^Teléfono/, "tel"],
+    ["Contraseña", /^Contraseña/, "new-password"],
+    ["Confirmar contraseña", /^Confirmar contraseña/, "new-password"],
+  ])("I-240 · %s tiene su autoComplete", (_nombre, label, esperado) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ json: async () => ({ lotes: [] }) })),
+    );
+    query = "";
+    render(<RegistroPage />);
+    expect(screen.getByLabelText(label).getAttribute("autocomplete")).toBe(
+      esperado,
+    );
+  });
+});
