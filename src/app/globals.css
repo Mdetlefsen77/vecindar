@@ -129,9 +129,11 @@ select {
   background-color: #ffffff;
 }
 
-input::placeholder,
-textarea::placeholder {
-  color: #9ca3af;
+@layer base {
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-500);
+  }
 }
 
 /* ── Impresión de reportes (docs/proposal-reportes.md §10) ──────────────── */

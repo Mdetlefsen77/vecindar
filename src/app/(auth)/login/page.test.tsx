@@ -33,6 +33,21 @@ async function enviar(q: string) {
   await vi.waitFor(() => expect(push).toHaveBeenCalled());
 }
 
+describe("login · borde y placeholder de los campos", () => {
+  it.each(["Email", "Contraseña"])(
+    "I-248 · %s tiene border-gray-500 y placeholder-gray-500",
+    (etiqueta) => {
+      query = "";
+      render(<LoginPage />);
+      const clases = screen.getByLabelText(etiqueta).className.split(/\s+/);
+      expect(clases).toContain("border-gray-500");
+      expect(clases).toContain("placeholder-gray-500");
+      expect(clases).not.toContain("border-gray-300");
+      expect(clases).not.toContain("placeholder-gray-400");
+    },
+  );
+});
+
 describe("login · destino tras iniciar sesión", () => {
   it("I-131 · un callbackUrl externo va a /inicio", async () => {
     await enviar("callbackUrl=" + encodeURIComponent("https://otro.sitio"));

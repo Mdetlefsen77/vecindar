@@ -157,9 +157,9 @@ function RegistroForm() {
         <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-xl shadow-lg">
           {/* Header */}
           <div>
-            <h2 className="text-center text-4xl font-extrabold text-gray-900">
+            <h1 className="text-center text-4xl font-extrabold text-gray-900">
               Vecindar Univ 3
-            </h2>
+            </h1>
             <p className="mt-2 text-center text-sm text-gray-600">
               Registrate para unirte a tu barrio
             </p>
@@ -198,11 +198,12 @@ function RegistroForm() {
               </label>
               <input
                 id="nombre"
+                autoComplete="given-name"
                 type="text"
                 required
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
                 placeholder="Juan"
               />
             </div>
@@ -217,11 +218,12 @@ function RegistroForm() {
               </label>
               <input
                 id="apellido"
+                autoComplete="family-name"
                 type="text"
                 required
                 value={apellido}
                 onChange={(e) => setApellido(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
                 placeholder="García"
               />
             </div>
@@ -236,11 +238,13 @@ function RegistroForm() {
               </label>
               <input
                 id="email"
+                autoComplete="email"
+                inputMode="email"
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
                 placeholder="tu@email.com"
               />
             </div>
@@ -256,10 +260,11 @@ function RegistroForm() {
               </label>
               <input
                 id="telefono"
+                autoComplete="tel"
                 type="tel"
                 value={telefono}
                 onChange={(e) => setTelefono(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
                 placeholder="+54 351 000-0000"
               />
             </div>
@@ -286,7 +291,7 @@ function RegistroForm() {
                   required
                   value={loteId}
                   onChange={(e) => setLoteId(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white"
+                  className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500 bg-white"
                 >
                   <option value="">Seleccioná tu lote...</option>
                   {lotes.map((lote) => (
@@ -309,11 +314,12 @@ function RegistroForm() {
               </label>
               <input
                 id="password"
+                autoComplete="new-password"
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
                 placeholder="Mínimo 6 caracteres"
               />
             </div>
@@ -328,11 +334,12 @@ function RegistroForm() {
               </label>
               <input
                 id="confirmarPassword"
+                autoComplete="new-password"
                 type="password"
                 required
                 value={confirmarPassword}
                 onChange={(e) => setConfirmarPassword(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
                 placeholder="Repetí tu contraseña"
               />
             </div>
@@ -341,7 +348,7 @@ function RegistroForm() {
             <button
               type="submit"
               disabled={loading || loadingLotes || lotes.length === 0}
-              className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full flex justify-center py-2.5 px-4 min-h-[48px] border border-transparent rounded-xl text-sm font-medium text-white bg-brand hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {loading ? "Registrando..." : "Solicitar registro"}
             </button>
@@ -392,7 +399,7 @@ function RegistroForm() {
             </Description>
             <button
               onClick={() => router.push(hrefLogin)}
-              className="w-full py-2.5 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium"
+              className="w-full py-2.5 px-4 min-h-[48px] bg-brand text-white rounded-xl hover:bg-blue-700 transition-colors font-medium"
             >
               Volver al inicio de sesión
             </button>

@@ -202,7 +202,7 @@ Como **vecino** quiero **llegar a "Mi suscripción" y "Salir" con un botón gran
 - UX-17: el rol se muestra con una etiqueta legible ("Vecino", "Guardia", "Administración"…) y no como el enum (`VECINO`, `SEGURIDAD`, `ADMIN`) (`MobileHeader.tsx:155-157`).
 - UX-19: "Salir" no se pinta de rojo, ni al pasar el mouse (`MobileHeader.tsx:188`, `src/components/ui/Sidebar.tsx:312`).
 
-## HU-24 · Entrar y registrarse se completa fácil
+## ✅ HU-24 · Entrar y registrarse se completa fácil
 Como **vecino nuevo** quiero **que el registro se vea como el login y que el teléfono me ayude a completarlo** para **crear mi cuenta sin trabarme**.
 - UX-12: los campos del registro tienen `autoComplete` (`given-name`, `family-name`, `email`, `tel` y `new-password` en las dos contraseñas) y el email abre el teclado de email (`inputMode="email"`), como el login (`src/app/(auth)/registro/page.tsx:199, 218, 237, 258, 310, 329`).
 - UX-13: el registro tiene un `h1` y sus campos y botón tienen el estilo del login (`rounded-xl`, `min-h-[44px]` o más, `text-base`, `bg-brand`), no `rounded-md sm:text-sm` (`registro/page.tsx:157-160, 205, 344`). UX-11: los botones de `registro/page.tsx:344, 395` llegan a 48 px.
@@ -299,3 +299,8 @@ Como **admin o vecino** quiero **leer los estados en verde, ámbar y gris de las
 - 2026-12-03 · (HU-21) las tarjetas de la lista de `/incidentes` siguen con metadatos en `text-xs text-gray-500` (`incidentes/page.tsx`); quedaron fuera de alcance de HU-21 (solo el conteo de la lista pasó a `text-sm text-gray-700`).
 - 2026-12-03 · (HU-22) el botón "Copiar mi link" de la tarjeta de invitar (`InvitarVecino.tsx`, junto a "Invitar por WhatsApp") no tiene anillo de foco propio (`focus-visible:ring-*`): con Tab depende del contorno del navegador sobre el degradado azul.
 - 2026-12-03 · (HU-23) `src/components/ui/Sidebar.tsx` no pasa `npx prettier --check` desde antes de HU-23 (línea larga del `className` de un ícono); no se reformateó para no mezclarlo con la historia.
+- 2026-12-03 · (HU-24) en `src/app/globals.css:120-124` la regla `input, textarea, select { color: #171717; background-color: #ffffff }` está fuera de toda `@layer`: en Tailwind 4 le gana a cualquier utilidad `text-*`/`bg-*` puesta en un campo (por ejemplo `bg-gray-50`). HU-24 solo movió la del placeholder a `@layer base`.
+- 2026-12-03 · (HU-24) en `src/app/globals.css` la regla `input:focus-visible, select:focus-visible, … { outline: 2px solid var(--brand-500); outline-offset: 2px; border-radius: 4px }` está fuera de toda `@layer`: al enfocar, el campo pierde su `rounded-*` y la regla le gana a `focus:outline-none` (pasa en el login y en el registro).
+- 2026-12-03 · (HU-24) `src/app/(auth)/login/page.tsx` no pasa `npx prettier --check` desde antes de HU-24; no se reformateó para no mezclarlo con la historia.
+- 2026-12-03 · (HU-24, seguridad, fuera del barrido) `src/app/(auth)/registro/page.tsx:141` muestra tal cual el `data.error` de `POST /api/usuarios`, y el servidor responde 409 "Ya existe una cuenta con ese email." (`src/app/api/usuarios/route.ts:213-216`): un visitante sin sesión puede averiguar qué emails tienen cuenta (confirmado en el barrido de 5eaf0ae; límite de 5 intentos por minuto por IP).
+- 2026-12-03 · (HU-24, seguridad, fuera del barrido) la contraseña del registro pide solo 6 caracteres como mínimo (`registro/page.tsx:112`, `src/app/api/usuarios/route.ts:104`).
