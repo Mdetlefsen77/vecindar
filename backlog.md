@@ -215,7 +215,7 @@ Como **vecino** quiero **ver dónde escribir, dónde estoy parado y qué salió 
 - UX-11: "+ Nuevo pedido" tiene el tamaño de los demás botones principales (hoy `py-2 text-sm`, unos 36 px, `requerimientos/page.tsx:137`).
 - UX-10: las etiquetas de las fotos no quedan en 11 px (`src/components/forms/ImageUpload.tsx:148, 156`).
 
-## HU-26 · Las pantallas de mascotas se leen
+## ✅ HU-26 · Las pantallas de mascotas se leen
 Como **vecino** quiero **leer los estados y los errores de las mascotas y tocar sus botones sin errarle** para **ayudar a encontrarlas**.
 - UX-8, UX-16 y UX-4: en `mascotas/nuevo`, el borde de los campos llega a 3:1, el placeholder a 4.5:1 y el error se lee (`mascotas/nuevo/page.tsx:119…165, 179`).
 - UX-4 y UX-5: el error de las acciones y el texto en azul claro del detalle se leen (`mascotas/[id]/AccionesMascota.tsx:49`; `mascotas/[id]/page.tsx:144`, `blue-400` sobre `blue-50`, 2.42:1).
@@ -306,3 +306,4 @@ Como **admin o vecino** quiero **leer los estados en verde, ámbar y gris de las
 - 2026-12-03 · (HU-24, seguridad, fuera del barrido) la contraseña del registro pide solo 6 caracteres como mínimo (`registro/page.tsx:112`, `src/app/api/usuarios/route.ts:104`).
 - 2026-12-03 · (HU-25) `src/app/(dashboard)/avisos/nuevo/page.tsx` y `src/app/(dashboard)/requerimientos/nuevo/page.tsx` no pasan `npx prettier --check` desde antes de HU-25; no se reformateó para no mezclarlo con la historia.
 - 2026-12-04 · (HU-26) `src/app/(dashboard)/mascotas/nuevo/page.tsx` no pasa `npx prettier --check` desde antes de HU-26; no se reformateó para no mezclarlo con la historia.
+- 2026-12-04 · (HU-26) Las etiquetas de `src/app/(dashboard)/mascotas/nuevo/page.tsx` (Nombre, Descripción, Zona, Contacto) no tienen `htmlFor` ni envuelven su campo: un lector de pantalla no asocia cada etiqueta con su campo. No lo nombra el relevamiento.
