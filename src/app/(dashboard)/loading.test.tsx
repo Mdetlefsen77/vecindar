@@ -51,6 +51,15 @@ describe("loading del panel", () => {
     expect(clases).toContain("border-t-transparent");
   });
 
+  it("I-269 el azul de la marca va en el borde del círculo (border-brand), no en el fondo", () => {
+    const html = renderToStaticMarkup(createElement(Loading));
+    const tags = [...html.matchAll(/<[a-z0-9]+\s[^>]*>/g)].map((x) => x[0]);
+    const circulo = tags.find((t) => t.includes("animate-spin"));
+    expect(circulo).toBeDefined();
+    const clases = circulo!.match(/class="([^"]*)"/)?.[1].split(/\s+/) ?? [];
+    expect(clases).toContain("border-brand");
+  });
+
   it("I-267 ninguna clase del estado de carga contiene red- (el rojo es solo para emergencias)", () => {
     const html = renderToStaticMarkup(createElement(Loading));
     const clases = [...html.matchAll(/class="([^"]*)"/g)].flatMap((x) =>
