@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
@@ -33,4 +33,15 @@ describe("mascotas/nuevo", () => {
       expect(clases.some((c) => c.startsWith("placeholder-"))).toBe(false);
     },
   );
+
+  it("I-259 el error de campos obligatorios es un alert en text-red-700", () => {
+    render(<NuevaMascotaPage />);
+    fireEvent.click(screen.getByRole("button", { name: /Publicar alerta/ }));
+    const alerta = screen.getByRole("alert");
+    expect(alerta.textContent).toBe(
+      "Descripción, zona y contacto son obligatorios.",
+    );
+    expect(alerta.classList).toContain("text-red-700");
+    expect(alerta.classList).not.toContain("text-red-600");
+  });
 });
