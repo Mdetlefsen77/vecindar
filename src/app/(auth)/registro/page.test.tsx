@@ -80,3 +80,39 @@ describe("registro · título", () => {
     ).toBeTruthy();
   });
 });
+
+describe("registro · campos grandes", () => {
+  it.each([
+    ["Nombre", /^Nombre/],
+    ["Apellido", /^Apellido/],
+    ["Email", /^Email/],
+    ["Teléfono", /^Teléfono/],
+    ["Contraseña", /^Contraseña/],
+    ["Confirmar contraseña", /^Confirmar contraseña/],
+    ["Lote", /^Tu lote/],
+  ])("I-243 · %s tiene el estilo de campo grande", async (_nombre, label) => {
+    stubLotes([
+      {
+        id: 1,
+        numero: "7",
+        calleFrente: "Calle 1",
+        manzana: { numero: "3", zona: "Norte" },
+      },
+    ]);
+    query = "";
+    render(<RegistroPage />);
+    const campo = await screen.findByLabelText(label);
+    const clases = campo.className.split(/\s+/);
+    for (const c of [
+      "rounded-xl",
+      "min-h-[44px]",
+      "text-base",
+      "border-gray-500",
+      "focus:ring-brand",
+    ]) {
+      expect(clases).toContain(c);
+    }
+    expect(clases).not.toContain("rounded-md");
+    expect(clases).not.toContain("sm:text-sm");
+  });
+});
