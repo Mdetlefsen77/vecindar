@@ -12,4 +12,17 @@ describe("loading del panel", () => {
     expect(m).not.toBeNull();
     expect(m![2].replace(/<[^>]*>/g, "").trim()).toBe("Cargando…");
   });
+
+  it("I-265 el texto Cargando… es legible (text-base, text-gray-700) y nada del marcado es sr-only", () => {
+    const html = renderToStaticMarkup(createElement(Loading));
+    const m = html.match(/<([a-z0-9]+)([^>]*)>\s*Cargando…\s*<\/\1>/);
+    expect(m).not.toBeNull();
+    const clases = m![2].match(/class="([^"]*)"/)?.[1].split(/\s+/) ?? [];
+    expect(clases).toContain("text-base");
+    expect(clases).toContain("text-gray-700");
+    const todas = [...html.matchAll(/class="([^"]*)"/g)].flatMap((x) =>
+      x[1].split(/\s+/),
+    );
+    expect(todas).not.toContain("sr-only");
+  });
 });
