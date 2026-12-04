@@ -37,4 +37,13 @@ describe("loading del panel", () => {
     expect(clases.some((c) => c.endsWith("-brand"))).toBe(true);
     expect(circulo).toContain('aria-hidden="true"');
   });
+
+  it("I-267 ninguna clase del estado de carga contiene red- (el rojo es solo para emergencias)", () => {
+    const html = renderToStaticMarkup(createElement(Loading));
+    const clases = [...html.matchAll(/class="([^"]*)"/g)].flatMap((x) =>
+      x[1].split(/\s+/),
+    );
+    expect(clases.length).toBeGreaterThan(0);
+    expect(clases.filter((c) => c.includes("red-"))).toEqual([]);
+  });
 });
