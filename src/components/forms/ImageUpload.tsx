@@ -145,7 +145,7 @@ export default function ImageUpload(props: Props) {
               </button>
               {conPortada &&
                 (i === 0 ? (
-                  <span className="absolute bottom-0 inset-x-0 bg-blue-600 text-white text-[11px] font-semibold text-center py-0.5">
+                  <span className="absolute bottom-0 inset-x-0 bg-blue-600 text-white text-sm font-semibold text-center py-0.5">
                     Portada
                   </span>
                 ) : (
@@ -153,7 +153,7 @@ export default function ImageUpload(props: Props) {
                     type="button"
                     onClick={() => hacerPortada(i)}
                     aria-label={`Usar la foto ${i + 1} de portada`}
-                    className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[11px] font-semibold text-center py-1"
+                    className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-sm font-semibold text-center py-1"
                   >
                     ★ Portada
                   </button>

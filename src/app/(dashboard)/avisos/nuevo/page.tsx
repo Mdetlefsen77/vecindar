@@ -51,7 +51,7 @@ export default function NuevoAvisoPage() {
   }
 
   const campo =
-    "mt-1.5 block w-full border border-gray-300 rounded-xl px-3 py-2.5 text-base text-gray-900 bg-white";
+    "mt-1.5 block w-full border border-gray-500 rounded-xl px-3 py-2.5 text-base text-gray-900 bg-white focus:ring-2 focus:ring-brand";
 
   return (
     <div className="max-w-xl mx-auto px-4 py-6 space-y-5">
@@ -148,7 +148,7 @@ export default function NuevoAvisoPage() {
         </fieldset>
 
         {error && (
-          <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-4 py-2.5">
+          <p role="alert" className="text-sm text-red-700 bg-red-50 rounded-lg px-4 py-2.5">
             {error}
           </p>
         )}
