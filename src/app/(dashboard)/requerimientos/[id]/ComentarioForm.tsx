@@ -55,7 +55,7 @@ export default function ComentarioForm({
         className="w-full text-sm border border-gray-500 rounded-lg px-3 py-2.5 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-brand resize-none"
       />
       {error && (
-        <p role="alert" className="text-xs text-red-600 mt-1">
+        <p role="alert" className="text-sm text-red-700 mt-1">
           {error}
         </p>
       )}
