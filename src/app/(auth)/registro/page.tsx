@@ -399,7 +399,7 @@ function RegistroForm() {
             </Description>
             <button
               onClick={() => router.push(hrefLogin)}
-              className="w-full py-2.5 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium"
+              className="w-full py-2.5 px-4 min-h-[48px] bg-brand text-white rounded-xl hover:bg-blue-700 transition-colors font-medium"
             >
               Volver al inicio de sesión
             </button>

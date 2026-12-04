@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 let query = "";
 
@@ -125,6 +125,65 @@ describe("registro · botón de envío", () => {
     const clases = screen
       .getByRole("button", { name: "Solicitar registro" })
       .className.split(/\s+/);
+    for (const c of ["bg-brand", "rounded-xl", "min-h-[48px]"]) {
+      expect(clases).toContain(c);
+    }
+    expect(clases).not.toContain("bg-blue-600");
+  });
+});
+
+describe("registro · envío completo", () => {
+  it("I-245 · el POST lleva los seis datos y el botón del diálogo de éxito es grande", async () => {
+    const fetchMock = vi.fn(async (url: string) =>
+      url.startsWith("/api/lotes")
+        ? {
+            ok: true,
+            json: async () => ({
+              lotes: [
+                {
+                  id: 1,
+                  numero: "7",
+                  calleFrente: "Calle 1",
+                  manzana: { numero: "3", zona: "Norte" },
+                },
+              ],
+            }),
+          }
+        : { ok: true, status: 201, json: async () => ({}) },
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    query = "";
+    render(<RegistroPage />);
+
+    const escribir = async (label: RegExp, value: string) =>
+      fireEvent.change(await screen.findByLabelText(label), {
+        target: { value },
+      });
+    await escribir(/^Nombre/, "Ana");
+    await escribir(/^Apellido/, "Pérez");
+    await escribir(/^Email/, "ana@mail.com");
+    await escribir(/^Teléfono/, "351 555-1234");
+    await escribir(/^Contraseña/, "secreto1");
+    await escribir(/^Confirmar contraseña/, "secreto1");
+    await escribir(/^Tu lote/, "1");
+    fireEvent.click(screen.getByRole("button", { name: "Solicitar registro" }));
+
+    const volver = await screen.findByRole("button", {
+      name: "Volver al inicio de sesión",
+    });
+    const post = fetchMock.mock.calls.find(
+      (c) => c[0] === "/api/usuarios",
+    ) as unknown as [string, { method: string; body: string }];
+    expect(post[1].method).toBe("POST");
+    expect(JSON.parse(post[1].body)).toEqual({
+      nombre: "Ana",
+      apellido: "Pérez",
+      email: "ana@mail.com",
+      password: "secreto1",
+      telefono: "351 555-1234",
+      loteId: "1",
+    });
+    const clases = volver.className.split(/\s+/);
     for (const c of ["bg-brand", "rounded-xl", "min-h-[48px]"]) {
       expect(clases).toContain(c);
     }
