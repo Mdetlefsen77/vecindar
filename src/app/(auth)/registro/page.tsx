@@ -239,6 +239,7 @@ function RegistroForm() {
               <input
                 id="email"
                 autoComplete="email"
+                inputMode="email"
                 type="email"
                 required
                 value={email}

@@ -57,4 +57,16 @@ describe("registro · autocompletado", () => {
       esperado,
     );
   });
+
+  it("I-241 · Email tiene inputMode email", () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ json: async () => ({ lotes: [] }) })),
+    );
+    query = "";
+    render(<RegistroPage />);
+    expect(screen.getByLabelText(/^Email/).getAttribute("inputmode")).toBe(
+      "email",
+    );
+  });
 });
