@@ -46,7 +46,10 @@ export default function AccionesMascota({
       <h3 className="font-semibold text-gray-800 text-sm">Acciones</h3>
 
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+        <p
+          role="alert"
+          className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+        >
           {error}
         </p>
       )}
