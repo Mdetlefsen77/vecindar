@@ -117,6 +117,25 @@ describe("registro · campos grandes", () => {
   });
 });
 
+describe("registro · placeholder legible", () => {
+  it.each([
+    ["Nombre", /^Nombre/],
+    ["Apellido", /^Apellido/],
+    ["Email", /^Email/],
+    ["Teléfono", /^Teléfono/],
+    ["Contraseña", /^Contraseña/],
+    ["Confirmar contraseña", /^Confirmar contraseña/],
+  ])("I-247 · %s tiene placeholder-gray-500", async (_nombre, label) => {
+    stubLotes();
+    query = "";
+    render(<RegistroPage />);
+    const campo = await screen.findByLabelText(label);
+    const clases = campo.className.split(/\s+/);
+    expect(clases).toContain("placeholder-gray-500");
+    expect(clases).not.toContain("placeholder-gray-400");
+  });
+});
+
 describe("registro · botón de envío", () => {
   it("I-244 · Solicitar registro tiene el estilo de botón grande", () => {
     stubLotes();

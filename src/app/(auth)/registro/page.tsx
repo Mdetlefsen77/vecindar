@@ -203,7 +203,7 @@ function RegistroForm() {
                 required
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
+                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
                 placeholder="Juan"
               />
             </div>
@@ -223,7 +223,7 @@ function RegistroForm() {
                 required
                 value={apellido}
                 onChange={(e) => setApellido(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
+                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
                 placeholder="García"
               />
             </div>
@@ -244,7 +244,7 @@ function RegistroForm() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
+                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
                 placeholder="tu@email.com"
               />
             </div>
@@ -264,7 +264,7 @@ function RegistroForm() {
                 type="tel"
                 value={telefono}
                 onChange={(e) => setTelefono(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
+                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
                 placeholder="+54 351 000-0000"
               />
             </div>
@@ -319,7 +319,7 @@ function RegistroForm() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
+                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
                 placeholder="Mínimo 6 caracteres"
               />
             </div>
@@ -339,7 +339,7 @@ function RegistroForm() {
                 required
                 value={confirmarPassword}
                 onChange={(e) => setConfirmarPassword(e.target.value)}
-                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
+                className="w-full px-3 py-2 min-h-[44px] text-base border border-gray-500 rounded-xl placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand focus:border-blue-500"
                 placeholder="Repetí tu contraseña"
               />
             </div>
