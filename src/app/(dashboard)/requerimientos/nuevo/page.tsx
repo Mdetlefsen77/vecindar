@@ -138,7 +138,7 @@ export default function NuevoRequerimientoPage() {
             onChange={(e) => setTitulo(e.target.value)}
             placeholder="Ej: Luminaria apagada en calle Ñ"
             maxLength={100}
-            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-300"
+            className="w-full border border-gray-500 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-brand"
           />
         </div>
 
@@ -156,7 +156,7 @@ export default function NuevoRequerimientoPage() {
             onChange={(e) => setDescripcion(e.target.value)}
             placeholder="Describí el problema con el mayor detalle posible..."
             rows={5}
-            className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-300 resize-none"
+            className="w-full border border-gray-500 rounded-lg px-4 py-2.5 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-brand resize-none"
           />
         </div>
 
