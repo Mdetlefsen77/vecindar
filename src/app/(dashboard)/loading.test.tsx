@@ -38,6 +38,19 @@ describe("loading del panel", () => {
     expect(circulo).toContain('aria-hidden="true"');
   });
 
+  it("I-268 el círculo tiene forma de círculo con un lado transparente (h-6, w-6, rounded-full, border-4, border-t-transparent)", () => {
+    const html = renderToStaticMarkup(createElement(Loading));
+    const tags = [...html.matchAll(/<[a-z0-9]+\s[^>]*>/g)].map((x) => x[0]);
+    const circulo = tags.find((t) => t.includes("animate-spin"));
+    expect(circulo).toBeDefined();
+    const clases = circulo!.match(/class="([^"]*)"/)?.[1].split(/\s+/) ?? [];
+    expect(clases).toContain("h-6");
+    expect(clases).toContain("w-6");
+    expect(clases).toContain("rounded-full");
+    expect(clases).toContain("border-4");
+    expect(clases).toContain("border-t-transparent");
+  });
+
   it("I-267 ninguna clase del estado de carga contiene red- (el rojo es solo para emergencias)", () => {
     const html = renderToStaticMarkup(createElement(Loading));
     const clases = [...html.matchAll(/class="([^"]*)"/g)].flatMap((x) =>
