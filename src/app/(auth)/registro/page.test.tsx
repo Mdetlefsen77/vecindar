@@ -70,3 +70,17 @@ describe("registro · autocompletado", () => {
     );
   });
 });
+
+describe("registro · título", () => {
+  it("I-242 · el título es un h1 'Vecindar Univ 3'", () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ json: async () => ({ lotes: [] }) })),
+    );
+    query = "";
+    render(<RegistroPage />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Vecindar Univ 3" }),
+    ).toBeTruthy();
+  });
+});

@@ -157,9 +157,9 @@ function RegistroForm() {
         <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-xl shadow-lg">
           {/* Header */}
           <div>
-            <h2 className="text-center text-4xl font-extrabold text-gray-900">
+            <h1 className="text-center text-4xl font-extrabold text-gray-900">
               Vecindar Univ 3
-            </h2>
+            </h1>
             <p className="mt-2 text-center text-sm text-gray-600">
               Registrate para unirte a tu barrio
             </p>
