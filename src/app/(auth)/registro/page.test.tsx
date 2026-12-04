@@ -116,3 +116,18 @@ describe("registro · campos grandes", () => {
     expect(clases).not.toContain("sm:text-sm");
   });
 });
+
+describe("registro · botón de envío", () => {
+  it("I-244 · Solicitar registro tiene el estilo de botón grande", () => {
+    stubLotes();
+    query = "";
+    render(<RegistroPage />);
+    const clases = screen
+      .getByRole("button", { name: "Solicitar registro" })
+      .className.split(/\s+/);
+    for (const c of ["bg-brand", "rounded-xl", "min-h-[48px]"]) {
+      expect(clases).toContain(c);
+    }
+    expect(clases).not.toContain("bg-blue-600");
+  });
+});
