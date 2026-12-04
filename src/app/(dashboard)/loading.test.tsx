@@ -25,4 +25,16 @@ describe("loading del panel", () => {
     );
     expect(todas).not.toContain("sr-only");
   });
+
+  it("I-266 el círculo gira (animate-spin), respeta motion-reduce, usa el azul de la marca y está oculto a lectores", () => {
+    const html = renderToStaticMarkup(createElement(Loading));
+    const tags = [...html.matchAll(/<[a-z0-9]+\s[^>]*>/g)].map((x) => x[0]);
+    const circulo = tags.find((t) => t.includes("animate-spin"));
+    expect(circulo).toBeDefined();
+    const clases = circulo!.match(/class="([^"]*)"/)?.[1].split(/\s+/) ?? [];
+    expect(clases).toContain("animate-spin");
+    expect(clases).toContain("motion-reduce:animate-none");
+    expect(clases.some((c) => c.endsWith("-brand"))).toBe(true);
+    expect(circulo).toContain('aria-hidden="true"');
+  });
 });
