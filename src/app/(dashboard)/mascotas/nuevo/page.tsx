@@ -116,7 +116,7 @@ export default function NuevaMascotaPage() {
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             placeholder="ej: Firulais, Luna..."
-            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-500 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand"
           />
         </div>
 
@@ -134,7 +134,7 @@ export default function NuevaMascotaPage() {
                 ? "Raza, color, tamaño, collar, señas particulares..."
                 : "Describe la mascota que encontraste: raza, color, collar..."
             }
-            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+            className="w-full border border-gray-500 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand resize-none"
           />
         </div>
 
@@ -148,7 +148,7 @@ export default function NuevaMascotaPage() {
             value={zona}
             onChange={(e) => setZona(e.target.value)}
             placeholder="ej: Cerca de la entrada, Manzana 5, Sector Sur..."
-            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-500 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand"
           />
         </div>
 
@@ -162,7 +162,7 @@ export default function NuevaMascotaPage() {
             value={contacto}
             onChange={(e) => setContacto(e.target.value)}
             placeholder="Teléfono, WhatsApp o cómo contactarte..."
-            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full border border-gray-500 rounded-lg px-3 py-2.5 text-sm text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand"
           />
         </div>
 
@@ -176,7 +176,7 @@ export default function NuevaMascotaPage() {
         </div>
 
         {error && (
-          <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+          <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
             {error}
           </p>
         )}

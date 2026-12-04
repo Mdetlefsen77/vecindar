@@ -141,7 +141,7 @@ export default async function DetalleMascotaPage({ params }: Params) {
         <div className="flex items-start gap-2 p-4 rounded-xl bg-blue-50 border border-blue-100">
           <span className="text-xl">📞</span>
           <div>
-            <p className="text-xs font-semibold text-blue-400 uppercase tracking-wide">
+            <p className="text-xs font-semibold text-blue-700 uppercase tracking-wide">
               Contacto
             </p>
             <p className="text-sm text-blue-800 font-medium mt-0.5">

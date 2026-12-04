@@ -69,7 +69,7 @@ export default async function MascotasPage({
           <p className="text-sm text-gray-500 mt-0.5">
             {mascotas.length} alerta{mascotas.length !== 1 ? "s" : ""}
             {abiertas > 0 && (
-              <span className="ml-2 text-orange-600 font-medium">
+              <span className="ml-2 text-orange-700 font-medium">
                 · {abiertas} buscando
               </span>
             )}
@@ -77,7 +77,7 @@ export default async function MascotasPage({
         </div>
         <Link
           href="/mascotas/nuevo"
-          className="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors"
+          className="inline-flex items-center px-4 py-2 min-h-[48px] rounded-xl bg-blue-600 text-white text-base font-semibold hover:bg-blue-700 transition-colors"
         >
           + Publicar
         </Link>

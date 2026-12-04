@@ -92,3 +92,21 @@ describe("/mascotas/[id] · compartir", () => {
     expect(html).toContain(BOTON);
   });
 });
+
+describe("/mascotas/[id] · colores", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(auth).mockResolvedValue({
+      user: { id: "u1", role: "ADMIN" },
+    } as never);
+  });
+
+  it("I-261 la etiqueta Contacto se lee: text-blue-700 y no text-blue-400", async () => {
+    const html = await render(true);
+    const etiqueta = html.match(/<p class="([^"]*)">\s*Contacto\s*<\/p>/);
+    expect(etiqueta).not.toBeNull();
+    const clases = etiqueta![1].split(" ");
+    expect(clases).toContain("text-blue-700");
+    expect(clases).not.toContain("text-blue-400");
+  });
+});
