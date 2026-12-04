@@ -56,4 +56,16 @@ describe("/mascotas", () => {
     expect(clases?.split(" ")).toContain("text-orange-700");
     expect(clases?.split(" ")).not.toContain("text-orange-600");
   });
+
+  it("I-263 el enlace '+ Publicar' tiene inline-flex, items-center, text-base y min-h-[48px] y no text-sm", async () => {
+    const html = await render();
+    const clases = html.match(
+      /<a [^>]*class="([^"]*)"[^>]*>\s*\+ Publicar/,
+    )?.[1];
+    expect(clases?.split(" ")).toContain("inline-flex");
+    expect(clases?.split(" ")).toContain("items-center");
+    expect(clases?.split(" ")).toContain("text-base");
+    expect(clases?.split(" ")).toContain("min-h-[48px]");
+    expect(clases?.split(" ")).not.toContain("text-sm");
+  });
 });
