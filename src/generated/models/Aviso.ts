@@ -42,7 +42,6 @@ export type AvisoMinAggregateOutputType = {
   tipo: $Enums.TipoAviso | null
   ubicacion: string | null
   detalle: string | null
-  imagen: string | null
   venceAt: Date | null
   resueltoAt: Date | null
   createdAt: Date | null
@@ -54,7 +53,6 @@ export type AvisoMaxAggregateOutputType = {
   tipo: $Enums.TipoAviso | null
   ubicacion: string | null
   detalle: string | null
-  imagen: string | null
   venceAt: Date | null
   resueltoAt: Date | null
   createdAt: Date | null
@@ -66,7 +64,7 @@ export type AvisoCountAggregateOutputType = {
   tipo: number
   ubicacion: number
   detalle: number
-  imagen: number
+  imagenes: number
   venceAt: number
   resueltoAt: number
   createdAt: number
@@ -90,7 +88,6 @@ export type AvisoMinAggregateInputType = {
   tipo?: true
   ubicacion?: true
   detalle?: true
-  imagen?: true
   venceAt?: true
   resueltoAt?: true
   createdAt?: true
@@ -102,7 +99,6 @@ export type AvisoMaxAggregateInputType = {
   tipo?: true
   ubicacion?: true
   detalle?: true
-  imagen?: true
   venceAt?: true
   resueltoAt?: true
   createdAt?: true
@@ -114,7 +110,7 @@ export type AvisoCountAggregateInputType = {
   tipo?: true
   ubicacion?: true
   detalle?: true
-  imagen?: true
+  imagenes?: true
   venceAt?: true
   resueltoAt?: true
   createdAt?: true
@@ -213,7 +209,7 @@ export type AvisoGroupByOutputType = {
   tipo: $Enums.TipoAviso
   ubicacion: string
   detalle: string | null
-  imagen: string | null
+  imagenes: string[]
   venceAt: Date
   resueltoAt: Date | null
   createdAt: Date
@@ -248,7 +244,7 @@ export type AvisoWhereInput = {
   tipo?: Prisma.EnumTipoAvisoFilter<"Aviso"> | $Enums.TipoAviso
   ubicacion?: Prisma.StringFilter<"Aviso"> | string
   detalle?: Prisma.StringNullableFilter<"Aviso"> | string | null
-  imagen?: Prisma.StringNullableFilter<"Aviso"> | string | null
+  imagenes?: Prisma.StringNullableListFilter<"Aviso">
   venceAt?: Prisma.DateTimeFilter<"Aviso"> | Date | string
   resueltoAt?: Prisma.DateTimeNullableFilter<"Aviso"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Aviso"> | Date | string
@@ -262,7 +258,7 @@ export type AvisoOrderByWithRelationInput = {
   tipo?: Prisma.SortOrder
   ubicacion?: Prisma.SortOrder
   detalle?: Prisma.SortOrderInput | Prisma.SortOrder
-  imagen?: Prisma.SortOrderInput | Prisma.SortOrder
+  imagenes?: Prisma.SortOrder
   venceAt?: Prisma.SortOrder
   resueltoAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -279,7 +275,7 @@ export type AvisoWhereUniqueInput = Prisma.AtLeast<{
   tipo?: Prisma.EnumTipoAvisoFilter<"Aviso"> | $Enums.TipoAviso
   ubicacion?: Prisma.StringFilter<"Aviso"> | string
   detalle?: Prisma.StringNullableFilter<"Aviso"> | string | null
-  imagen?: Prisma.StringNullableFilter<"Aviso"> | string | null
+  imagenes?: Prisma.StringNullableListFilter<"Aviso">
   venceAt?: Prisma.DateTimeFilter<"Aviso"> | Date | string
   resueltoAt?: Prisma.DateTimeNullableFilter<"Aviso"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Aviso"> | Date | string
@@ -293,7 +289,7 @@ export type AvisoOrderByWithAggregationInput = {
   tipo?: Prisma.SortOrder
   ubicacion?: Prisma.SortOrder
   detalle?: Prisma.SortOrderInput | Prisma.SortOrder
-  imagen?: Prisma.SortOrderInput | Prisma.SortOrder
+  imagenes?: Prisma.SortOrder
   venceAt?: Prisma.SortOrder
   resueltoAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -313,7 +309,7 @@ export type AvisoScalarWhereWithAggregatesInput = {
   tipo?: Prisma.EnumTipoAvisoWithAggregatesFilter<"Aviso"> | $Enums.TipoAviso
   ubicacion?: Prisma.StringWithAggregatesFilter<"Aviso"> | string
   detalle?: Prisma.StringNullableWithAggregatesFilter<"Aviso"> | string | null
-  imagen?: Prisma.StringNullableWithAggregatesFilter<"Aviso"> | string | null
+  imagenes?: Prisma.StringNullableListFilter<"Aviso">
   venceAt?: Prisma.DateTimeWithAggregatesFilter<"Aviso"> | Date | string
   resueltoAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Aviso"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Aviso"> | Date | string
@@ -323,7 +319,7 @@ export type AvisoCreateInput = {
   tipo: $Enums.TipoAviso
   ubicacion: string
   detalle?: string | null
-  imagen?: string | null
+  imagenes?: Prisma.AvisoCreateimagenesInput | string[]
   venceAt: Date | string
   resueltoAt?: Date | string | null
   createdAt?: Date | string
@@ -337,7 +333,7 @@ export type AvisoUncheckedCreateInput = {
   tipo: $Enums.TipoAviso
   ubicacion: string
   detalle?: string | null
-  imagen?: string | null
+  imagenes?: Prisma.AvisoCreateimagenesInput | string[]
   venceAt: Date | string
   resueltoAt?: Date | string | null
   createdAt?: Date | string
@@ -348,7 +344,7 @@ export type AvisoUpdateInput = {
   tipo?: Prisma.EnumTipoAvisoFieldUpdateOperationsInput | $Enums.TipoAviso
   ubicacion?: Prisma.StringFieldUpdateOperationsInput | string
   detalle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagenes?: Prisma.AvisoUpdateimagenesInput | string[]
   venceAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resueltoAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -362,7 +358,7 @@ export type AvisoUncheckedUpdateInput = {
   tipo?: Prisma.EnumTipoAvisoFieldUpdateOperationsInput | $Enums.TipoAviso
   ubicacion?: Prisma.StringFieldUpdateOperationsInput | string
   detalle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagenes?: Prisma.AvisoUpdateimagenesInput | string[]
   venceAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resueltoAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -375,7 +371,7 @@ export type AvisoCreateManyInput = {
   tipo: $Enums.TipoAviso
   ubicacion: string
   detalle?: string | null
-  imagen?: string | null
+  imagenes?: Prisma.AvisoCreateimagenesInput | string[]
   venceAt: Date | string
   resueltoAt?: Date | string | null
   createdAt?: Date | string
@@ -385,7 +381,7 @@ export type AvisoUpdateManyMutationInput = {
   tipo?: Prisma.EnumTipoAvisoFieldUpdateOperationsInput | $Enums.TipoAviso
   ubicacion?: Prisma.StringFieldUpdateOperationsInput | string
   detalle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagenes?: Prisma.AvisoUpdateimagenesInput | string[]
   venceAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resueltoAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -397,7 +393,7 @@ export type AvisoUncheckedUpdateManyInput = {
   tipo?: Prisma.EnumTipoAvisoFieldUpdateOperationsInput | $Enums.TipoAviso
   ubicacion?: Prisma.StringFieldUpdateOperationsInput | string
   detalle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagenes?: Prisma.AvisoUpdateimagenesInput | string[]
   venceAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resueltoAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -419,7 +415,7 @@ export type AvisoCountOrderByAggregateInput = {
   tipo?: Prisma.SortOrder
   ubicacion?: Prisma.SortOrder
   detalle?: Prisma.SortOrder
-  imagen?: Prisma.SortOrder
+  imagenes?: Prisma.SortOrder
   venceAt?: Prisma.SortOrder
   resueltoAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -436,7 +432,6 @@ export type AvisoMaxOrderByAggregateInput = {
   tipo?: Prisma.SortOrder
   ubicacion?: Prisma.SortOrder
   detalle?: Prisma.SortOrder
-  imagen?: Prisma.SortOrder
   venceAt?: Prisma.SortOrder
   resueltoAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -448,7 +443,6 @@ export type AvisoMinOrderByAggregateInput = {
   tipo?: Prisma.SortOrder
   ubicacion?: Prisma.SortOrder
   detalle?: Prisma.SortOrder
-  imagen?: Prisma.SortOrder
   venceAt?: Prisma.SortOrder
   resueltoAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -506,8 +500,17 @@ export type AvisoUncheckedUpdateManyWithoutAutorNestedInput = {
   deleteMany?: Prisma.AvisoScalarWhereInput | Prisma.AvisoScalarWhereInput[]
 }
 
+export type AvisoCreateimagenesInput = {
+  set: string[]
+}
+
 export type EnumTipoAvisoFieldUpdateOperationsInput = {
   set?: $Enums.TipoAviso
+}
+
+export type AvisoUpdateimagenesInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type AvisoCreateNestedOneWithoutConfirmacionesInput = {
@@ -528,7 +531,7 @@ export type AvisoCreateWithoutAutorInput = {
   tipo: $Enums.TipoAviso
   ubicacion: string
   detalle?: string | null
-  imagen?: string | null
+  imagenes?: Prisma.AvisoCreateimagenesInput | string[]
   venceAt: Date | string
   resueltoAt?: Date | string | null
   createdAt?: Date | string
@@ -540,7 +543,7 @@ export type AvisoUncheckedCreateWithoutAutorInput = {
   tipo: $Enums.TipoAviso
   ubicacion: string
   detalle?: string | null
-  imagen?: string | null
+  imagenes?: Prisma.AvisoCreateimagenesInput | string[]
   venceAt: Date | string
   resueltoAt?: Date | string | null
   createdAt?: Date | string
@@ -582,7 +585,7 @@ export type AvisoScalarWhereInput = {
   tipo?: Prisma.EnumTipoAvisoFilter<"Aviso"> | $Enums.TipoAviso
   ubicacion?: Prisma.StringFilter<"Aviso"> | string
   detalle?: Prisma.StringNullableFilter<"Aviso"> | string | null
-  imagen?: Prisma.StringNullableFilter<"Aviso"> | string | null
+  imagenes?: Prisma.StringNullableListFilter<"Aviso">
   venceAt?: Prisma.DateTimeFilter<"Aviso"> | Date | string
   resueltoAt?: Prisma.DateTimeNullableFilter<"Aviso"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Aviso"> | Date | string
@@ -592,7 +595,7 @@ export type AvisoCreateWithoutConfirmacionesInput = {
   tipo: $Enums.TipoAviso
   ubicacion: string
   detalle?: string | null
-  imagen?: string | null
+  imagenes?: Prisma.AvisoCreateimagenesInput | string[]
   venceAt: Date | string
   resueltoAt?: Date | string | null
   createdAt?: Date | string
@@ -605,7 +608,7 @@ export type AvisoUncheckedCreateWithoutConfirmacionesInput = {
   tipo: $Enums.TipoAviso
   ubicacion: string
   detalle?: string | null
-  imagen?: string | null
+  imagenes?: Prisma.AvisoCreateimagenesInput | string[]
   venceAt: Date | string
   resueltoAt?: Date | string | null
   createdAt?: Date | string
@@ -631,7 +634,7 @@ export type AvisoUpdateWithoutConfirmacionesInput = {
   tipo?: Prisma.EnumTipoAvisoFieldUpdateOperationsInput | $Enums.TipoAviso
   ubicacion?: Prisma.StringFieldUpdateOperationsInput | string
   detalle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagenes?: Prisma.AvisoUpdateimagenesInput | string[]
   venceAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resueltoAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -644,7 +647,7 @@ export type AvisoUncheckedUpdateWithoutConfirmacionesInput = {
   tipo?: Prisma.EnumTipoAvisoFieldUpdateOperationsInput | $Enums.TipoAviso
   ubicacion?: Prisma.StringFieldUpdateOperationsInput | string
   detalle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagenes?: Prisma.AvisoUpdateimagenesInput | string[]
   venceAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resueltoAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -655,7 +658,7 @@ export type AvisoCreateManyAutorInput = {
   tipo: $Enums.TipoAviso
   ubicacion: string
   detalle?: string | null
-  imagen?: string | null
+  imagenes?: Prisma.AvisoCreateimagenesInput | string[]
   venceAt: Date | string
   resueltoAt?: Date | string | null
   createdAt?: Date | string
@@ -665,7 +668,7 @@ export type AvisoUpdateWithoutAutorInput = {
   tipo?: Prisma.EnumTipoAvisoFieldUpdateOperationsInput | $Enums.TipoAviso
   ubicacion?: Prisma.StringFieldUpdateOperationsInput | string
   detalle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagenes?: Prisma.AvisoUpdateimagenesInput | string[]
   venceAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resueltoAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -677,7 +680,7 @@ export type AvisoUncheckedUpdateWithoutAutorInput = {
   tipo?: Prisma.EnumTipoAvisoFieldUpdateOperationsInput | $Enums.TipoAviso
   ubicacion?: Prisma.StringFieldUpdateOperationsInput | string
   detalle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagenes?: Prisma.AvisoUpdateimagenesInput | string[]
   venceAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resueltoAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -689,7 +692,7 @@ export type AvisoUncheckedUpdateManyWithoutAutorInput = {
   tipo?: Prisma.EnumTipoAvisoFieldUpdateOperationsInput | $Enums.TipoAviso
   ubicacion?: Prisma.StringFieldUpdateOperationsInput | string
   detalle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imagen?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagenes?: Prisma.AvisoUpdateimagenesInput | string[]
   venceAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resueltoAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -732,7 +735,7 @@ export type AvisoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   tipo?: boolean
   ubicacion?: boolean
   detalle?: boolean
-  imagen?: boolean
+  imagenes?: boolean
   venceAt?: boolean
   resueltoAt?: boolean
   createdAt?: boolean
@@ -747,7 +750,7 @@ export type AvisoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   tipo?: boolean
   ubicacion?: boolean
   detalle?: boolean
-  imagen?: boolean
+  imagenes?: boolean
   venceAt?: boolean
   resueltoAt?: boolean
   createdAt?: boolean
@@ -760,7 +763,7 @@ export type AvisoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   tipo?: boolean
   ubicacion?: boolean
   detalle?: boolean
-  imagen?: boolean
+  imagenes?: boolean
   venceAt?: boolean
   resueltoAt?: boolean
   createdAt?: boolean
@@ -773,13 +776,13 @@ export type AvisoSelectScalar = {
   tipo?: boolean
   ubicacion?: boolean
   detalle?: boolean
-  imagen?: boolean
+  imagenes?: boolean
   venceAt?: boolean
   resueltoAt?: boolean
   createdAt?: boolean
 }
 
-export type AvisoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "autorId" | "tipo" | "ubicacion" | "detalle" | "imagen" | "venceAt" | "resueltoAt" | "createdAt", ExtArgs["result"]["aviso"]>
+export type AvisoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "autorId" | "tipo" | "ubicacion" | "detalle" | "imagenes" | "venceAt" | "resueltoAt" | "createdAt", ExtArgs["result"]["aviso"]>
 export type AvisoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   autor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
   confirmaciones?: boolean | Prisma.Aviso$confirmacionesArgs<ExtArgs>
@@ -804,7 +807,7 @@ export type $AvisoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     tipo: $Enums.TipoAviso
     ubicacion: string
     detalle: string | null
-    imagen: string | null
+    imagenes: string[]
     venceAt: Date
     resueltoAt: Date | null
     createdAt: Date
@@ -1238,7 +1241,7 @@ export interface AvisoFieldRefs {
   readonly tipo: Prisma.FieldRef<"Aviso", 'TipoAviso'>
   readonly ubicacion: Prisma.FieldRef<"Aviso", 'String'>
   readonly detalle: Prisma.FieldRef<"Aviso", 'String'>
-  readonly imagen: Prisma.FieldRef<"Aviso", 'String'>
+  readonly imagenes: Prisma.FieldRef<"Aviso", 'String[]'>
   readonly venceAt: Prisma.FieldRef<"Aviso", 'DateTime'>
   readonly resueltoAt: Prisma.FieldRef<"Aviso", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Aviso", 'DateTime'>

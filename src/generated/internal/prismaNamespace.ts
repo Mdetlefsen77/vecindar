@@ -3166,7 +3166,7 @@ export const AvisoScalarFieldEnum = {
   tipo: 'tipo',
   ubicacion: 'ubicacion',
   detalle: 'detalle',
-  imagen: 'imagen',
+  imagenes: 'imagenes',
   venceAt: 'venceAt',
   resueltoAt: 'resueltoAt',
   createdAt: 'createdAt'

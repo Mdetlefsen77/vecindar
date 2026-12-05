@@ -29,7 +29,7 @@ export default async function AvisosPage() {
       tipo: true,
       ubicacion: true,
       detalle: true,
-      imagen: true,
+      imagenes: true,
       venceAt: true,
       createdAt: true,
       autor: { select: { nombre: true, apellido: true } },
@@ -93,15 +93,15 @@ export default async function AvisosPage() {
                   {a.detalle && (
                     <p className="text-gray-700 whitespace-pre-line">{a.detalle}</p>
                   )}
-                  {a.imagen && (
+                  {a.imagenes[0] && (
                     <a
-                      href={a.imagen}
+                      href={a.imagenes[0]}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="block relative aspect-[16/9] rounded-xl overflow-hidden border border-gray-200"
                     >
                       <Image
-                        src={a.imagen}
+                        src={a.imagenes[0]}
                         alt={`Foto del aviso: ${tipo.label}`}
                         fill
                         sizes="(max-width: 672px) 100vw, 640px"
@@ -127,7 +127,7 @@ export default async function AvisosPage() {
                     <CompartirEnGrupo
                       tipoEvento="AVISO"
                       entidadId={a.id}
-                      imagenes={a.imagen ? [a.imagen] : []}
+                      imagenes={a.imagenes}
                       etiqueta="📤 Compartir en WhatsApp"
                     />
                   </div>

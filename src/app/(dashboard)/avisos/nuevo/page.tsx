@@ -36,7 +36,13 @@ export default function NuevoAvisoPage() {
       const res = await fetch("/api/avisos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tipo, ubicacion, detalle, imagen, duracion }),
+        body: JSON.stringify({
+          tipo,
+          ubicacion,
+          detalle,
+          imagenes: imagen ? [imagen] : [],
+          duracion,
+        }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) return setError(d.error ?? "No se pudo publicar el aviso.");
