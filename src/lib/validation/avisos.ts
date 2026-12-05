@@ -14,7 +14,7 @@ export const avisoSchema = z.object({
     .max(500, "El detalle es demasiado largo.")
     .nullish()
     .transform((v) => (v ? v : null)),
-  imagenes: z.array(z.url()).max(3, "Podés subir hasta 3 fotos.").optional(),
+  imagenes: z.array(z.url()).max(3, "Podés subir hasta 3 fotos.").default([]),
   duracion: z.enum(["H6", "H24", "D3"], "Elegí cuánto dura el aviso."),
 });
 

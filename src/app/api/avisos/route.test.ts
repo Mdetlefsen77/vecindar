@@ -77,4 +77,15 @@ describe("POST /api/avisos", () => {
     expect(res.status).toBe(400);
     expect(prisma.aviso.create).not.toHaveBeenCalled();
   });
+
+  it("I-280 · un aviso sin imagenes responde 201 y se guarda sin fotos", async () => {
+    const res = await POST(pedido(avisoValido));
+
+    expect(res.status).toBe(201);
+    expect(prisma.aviso.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ imagenes: [] }),
+      }),
+    );
+  });
 });
