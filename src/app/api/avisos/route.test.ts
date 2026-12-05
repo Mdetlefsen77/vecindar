@@ -41,9 +41,9 @@ beforeEach(() => {
 describe("POST /api/avisos", () => {
   it("I-277 un aviso válido con 3 fotos responde 201 y se guarda con las 3 en el mismo orden", async () => {
     const imagenes = [
-      "https://abc.supabase.co/storage/v1/object/public/images/a.jpg",
-      "https://abc.supabase.co/storage/v1/object/public/images/b.jpg",
-      "https://abc.supabase.co/storage/v1/object/public/images/c.jpg",
+      "https://abc.supabase.co/storage/v1/object/public/images/11111111-1111-4111-8111-111111111111.jpg",
+      "https://abc.supabase.co/storage/v1/object/public/images/22222222-2222-4222-8222-222222222222.jpg",
+      "https://abc.supabase.co/storage/v1/object/public/images/33333333-3333-4333-8333-333333333333.jpg",
     ];
 
     const res = await POST(pedido({ ...avisoValido, imagenes }));
@@ -58,7 +58,8 @@ describe("POST /api/avisos", () => {
 
   it("I-278 · un aviso con 4 fotos responde 400 con el tope y no se guarda", async () => {
     const imagenes = ["a", "b", "c", "d"].map(
-      (n) => `https://abc.supabase.co/storage/v1/object/public/images/${n}.jpg`,
+      (n) =>
+        `https://abc.supabase.co/storage/v1/object/public/images/${n.repeat(8)}-${n.repeat(4)}-4${n.repeat(3)}-8${n.repeat(3)}-${n.repeat(12)}.jpg`,
     );
 
     const res = await POST(pedido({ ...avisoValido, imagenes }));
@@ -72,7 +73,7 @@ describe("POST /api/avisos", () => {
 
   it("I-279 · una foto que no es URL responde 400 y no se guarda", async () => {
     const imagenes = [
-      "https://abc.supabase.co/storage/v1/object/public/images/a.jpg",
+      "https://abc.supabase.co/storage/v1/object/public/images/11111111-1111-4111-8111-111111111111.jpg",
       "foto.jpg",
     ];
 
@@ -108,10 +109,10 @@ describe("POST /api/avisos", () => {
   );
 
   it.each([
-    "https://otro.supabase.co/storage/v1/object/public/images/a.jpg",
-    "https://abc.supabase.co.evil.com/storage/v1/object/public/images/a.jpg",
-    "https://evilsupabase.co/storage/v1/object/public/images/a.jpg",
-    "https://abc.supabase.co/storage/v1/object/public/otro/a.jpg",
+    "https://otro.supabase.co/storage/v1/object/public/images/11111111-1111-4111-8111-111111111111.jpg",
+    "https://abc.supabase.co.evil.com/storage/v1/object/public/images/11111111-1111-4111-8111-111111111111.jpg",
+    "https://evilsupabase.co/storage/v1/object/public/images/11111111-1111-4111-8111-111111111111.jpg",
+    "https://abc.supabase.co/storage/v1/object/public/otro/11111111-1111-4111-8111-111111111111.jpg",
   ])(
     "I-288 · la foto %s no es del proyecto ni del bucket de la app: 400 y no se guarda",
     async (foto) => {
@@ -126,26 +127,41 @@ describe("POST /api/avisos", () => {
     [
       "a) sin NEXT_PUBLIC_SUPABASE_URL",
       "",
-      "https://abc.supabase.co/storage/v1/object/public/images/a.jpg",
+      "https://abc.supabase.co/storage/v1/object/public/images/11111111-1111-4111-8111-111111111111.jpg",
     ],
     [
       "b) la ruta del bucket aparece más adentro",
       "https://abc.supabase.co",
-      "https://abc.supabase.co/storage/v1/object/public/otro/x/storage/v1/object/public/images/a.jpg",
+      "https://abc.supabase.co/storage/v1/object/public/otro/x/storage/v1/object/public/images/11111111-1111-4111-8111-111111111111.jpg",
     ],
     [
       "c) un bucket que empieza igual",
       "https://abc.supabase.co",
-      "https://abc.supabase.co/storage/v1/object/public/images-otro/a.jpg",
+      "https://abc.supabase.co/storage/v1/object/public/images-otro/11111111-1111-4111-8111-111111111111.jpg",
     ],
     [
       "d) con http en vez de https",
       "https://abc.supabase.co",
-      "http://abc.supabase.co/storage/v1/object/public/images/a.jpg",
+      "http://abc.supabase.co/storage/v1/object/public/images/11111111-1111-4111-8111-111111111111.jpg",
     ],
   ])("I-291 · caso %s: 400 y no se guarda", async (_caso, origen, foto) => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", origen);
 
+    const res = await POST(pedido({ ...avisoValido, imagenes: [foto] }));
+
+    expect(res.status).toBe(400);
+    expect(prisma.aviso.create).not.toHaveBeenCalled();
+  });
+
+  const base = "https://abc.supabase.co/storage/v1/object/public/images/";
+  const uuid = "11111111-1111-4111-8111-111111111111";
+
+  it.each([
+    ["nombre larguísimo", `${base}${"a".repeat(10_000)}.jpg`],
+    ["nombre que no es un uuid", `${base}no-es-un-uuid.jpg`],
+    ["extensión que la subida no genera", `${base}${uuid}.exe`],
+    ["con query", `${base}${uuid}.jpg?x=1`],
+  ])("I-292 · %s: 400 y no se guarda", async (_caso, foto) => {
     const res = await POST(pedido({ ...avisoValido, imagenes: [foto] }));
 
     expect(res.status).toBe(400);

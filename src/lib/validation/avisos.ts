@@ -2,16 +2,20 @@ import { z } from "zod";
 import { TipoAviso, TipoConfirmacion } from "@/generated/enums";
 
 // Solo fotos que dejó POST /api/uploads: https, origen exacto de
-// NEXT_PUBLIC_SUPABASE_URL y bucket "images". Con pipe, el filtro solo corre
+// NEXT_PUBLIC_SUPABASE_URL y bucket "images" con la forma
+// images/<uuid>.<ext>, sin query ni fragmento. Con pipe, el filtro solo corre
 // si z.url() pasó (con refine, new URL lanzaría con una entrada que no es URL).
+// Nombre que arma /api/uploads: uuid y una extensión de MIME_EXT.
+const NOMBRE_SUBIDO =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|gif|heic|heif)$/;
+
 const fotoDeLaSubida = z.url({ protocol: /^https$/ }).pipe(
   z.string().refine((foto) => {
     const origen = process.env.NEXT_PUBLIC_SUPABASE_URL;
     if (!origen) return false;
-    const url = new URL(foto);
+    const prefijo = `${new URL(origen).origin}/storage/v1/object/public/images/`;
     return (
-      url.origin === new URL(origen).origin &&
-      url.pathname.startsWith("/storage/v1/object/public/images/")
+      foto.startsWith(prefijo) && NOMBRE_SUBIDO.test(foto.slice(prefijo.length))
     );
   }),
 );
