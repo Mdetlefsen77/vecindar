@@ -121,4 +121,34 @@ describe("POST /api/avisos", () => {
       expect(prisma.aviso.create).not.toHaveBeenCalled();
     },
   );
+
+  it.each([
+    [
+      "a) sin NEXT_PUBLIC_SUPABASE_URL",
+      "",
+      "https://abc.supabase.co/storage/v1/object/public/images/a.jpg",
+    ],
+    [
+      "b) la ruta del bucket aparece más adentro",
+      "https://abc.supabase.co",
+      "https://abc.supabase.co/storage/v1/object/public/otro/x/storage/v1/object/public/images/a.jpg",
+    ],
+    [
+      "c) un bucket que empieza igual",
+      "https://abc.supabase.co",
+      "https://abc.supabase.co/storage/v1/object/public/images-otro/a.jpg",
+    ],
+    [
+      "d) con http en vez de https",
+      "https://abc.supabase.co",
+      "http://abc.supabase.co/storage/v1/object/public/images/a.jpg",
+    ],
+  ])("I-291 · caso %s: 400 y no se guarda", async (_caso, origen, foto) => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", origen);
+
+    const res = await POST(pedido({ ...avisoValido, imagenes: [foto] }));
+
+    expect(res.status).toBe(400);
+    expect(prisma.aviso.create).not.toHaveBeenCalled();
+  });
 });
