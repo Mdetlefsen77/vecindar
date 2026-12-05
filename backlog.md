@@ -221,7 +221,7 @@ Como **vecino** quiero **leer los estados y los errores de las mascotas y tocar 
 - UX-4 y UX-5: el error de las acciones y el texto en azul claro del detalle se leen (`mascotas/[id]/AccionesMascota.tsx:49`; `mascotas/[id]/page.tsx:144`, `blue-400` sobre `blue-50`, 2.42:1).
 - UX-6 y UX-11: el texto en naranja de la lista llega a 4.5:1 (`orange-600`, 3.60:1, `mascotas/page.tsx:72`) y "+ Nueva mascota" tiene el tamaño de los demás botones principales (`mascotas/page.tsx:80`).
 
-## HU-27 · Al cambiar de sección se ve que está cargando
+## ✅ HU-27 · Al cambiar de sección se ve que está cargando
 Como **vecino** quiero **ver que la app está cargando cuando toco una sección** para **no volver a tocar pensando que no anduvo**.
 - UX-18: las páginas del panel muestran un estado de carga mientras consultan la base (hoy no hay ningún `loading.tsx` bajo `src/app/(dashboard)/`).
 - El estado de carga se anuncia ("Cargando…", `role="status"`) y no usa rojo.
@@ -307,3 +307,4 @@ Como **admin o vecino** quiero **leer los estados en verde, ámbar y gris de las
 - 2026-12-03 · (HU-25) `src/app/(dashboard)/avisos/nuevo/page.tsx` y `src/app/(dashboard)/requerimientos/nuevo/page.tsx` no pasan `npx prettier --check` desde antes de HU-25; no se reformateó para no mezclarlo con la historia.
 - 2026-12-04 · (HU-26) `src/app/(dashboard)/mascotas/nuevo/page.tsx` no pasa `npx prettier --check` desde antes de HU-26; no se reformateó para no mezclarlo con la historia.
 - 2026-12-04 · (HU-26) Las etiquetas de `src/app/(dashboard)/mascotas/nuevo/page.tsx` (Nombre, Descripción, Zona, Contacto) no tienen `htmlFor` ni envuelven su campo: un lector de pantalla no asocia cada etiqueta con su campo. No lo nombra el relevamiento.
+- 2026-12-04 · (HU-27) Al pasar de una lista a su detalle dentro de la misma sección (por ejemplo, `/requerimientos` → `/requerimientos/5`) no se muestra el estado de carga: el `loading.tsx` del panel solo aparece al cambiar de sección. Se resolvería con un `loading.tsx` en cada carpeta de detalle (`[id]`).
