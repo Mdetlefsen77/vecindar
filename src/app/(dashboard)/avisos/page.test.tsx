@@ -101,4 +101,32 @@ describe("/avisos", () => {
       imagenes: urls,
     });
   });
+
+  it("I-289 · cada imagen lleva en su src la URL de su propia foto", async () => {
+    const urls = [
+      "https://abc.supabase.co/storage/a.jpg",
+      "https://abc.supabase.co/storage/b.jpg",
+    ];
+    vi.mocked(prisma.aviso.findMany).mockResolvedValue([aviso(urls)] as never);
+    const html = await render();
+    const srcs = [...html.matchAll(/<img [^>]*?\bsrc="([^"]*)"/g)].map((m) =>
+      new URL(
+        m[1].replaceAll("&amp;", "&"),
+        "http://localhost",
+      ).searchParams.get("url"),
+    );
+    expect(srcs).toEqual(urls);
+  });
+
+  it("I-290 · con 3 fotos el alt de la tercera es Foto 3 de 3", async () => {
+    const urls = ["a", "b", "c"].map(
+      (n) => `https://abc.supabase.co/storage/${n}.jpg`,
+    );
+    vi.mocked(prisma.aviso.findMany).mockResolvedValue([aviso(urls)] as never);
+    const html = await render();
+    const alts = [...html.matchAll(/<img [^>]*?\balt="([^"]*)"/g)].map(
+      (m) => m[1],
+    );
+    expect(alts[2]).toBe("Foto 3 de 3 del aviso: Perro suelto");
+  });
 });
