@@ -308,3 +308,4 @@ Como **admin o vecino** quiero **leer los estados en verde, ámbar y gris de las
 - 2026-12-04 · (HU-26) `src/app/(dashboard)/mascotas/nuevo/page.tsx` no pasa `npx prettier --check` desde antes de HU-26; no se reformateó para no mezclarlo con la historia.
 - 2026-12-04 · (HU-26) Las etiquetas de `src/app/(dashboard)/mascotas/nuevo/page.tsx` (Nombre, Descripción, Zona, Contacto) no tienen `htmlFor` ni envuelven su campo: un lector de pantalla no asocia cada etiqueta con su campo. No lo nombra el relevamiento.
 - 2026-12-04 · (HU-27) Al pasar de una lista a su detalle dentro de la misma sección (por ejemplo, `/requerimientos` → `/requerimientos/5`) no se muestra el estado de carga: el `loading.tsx` del panel solo aparece al cambiar de sección. Se resolvería con un `loading.tsx` en cada carpeta de detalle (`[id]`).
+- 2026-12-05 · (HU-28) `src/app/(dashboard)/admin/usuarios/[id]/AccionesUsuario.tsx` no pasa `prettier --check` desde antes de esta historia.
