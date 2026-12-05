@@ -63,4 +63,27 @@ describe("/avisos", () => {
       [urls[1], "Foto 2 de 2 del aviso: Perro suelto"],
     ]);
   });
+
+  it("I-284 · un aviso con imagenes vacía muestra su tarjeta sin imágenes ni enlaces de foto", async () => {
+    vi.mocked(prisma.aviso.findMany).mockResolvedValue([aviso([])] as never);
+    const html = await render();
+    expect(html).toContain("Esquina de la plaza");
+    expect(html).not.toContain("<img");
+    expect(html).not.toContain("Foto");
+    expect(html).not.toContain('target="_blank"');
+  });
+
+  it("I-286 · un aviso de 1 foto muestra una imagen en un enlace a su URL, con alt sin número", async () => {
+    const url = "https://abc.supabase.co/storage/a.jpg";
+    vi.mocked(prisma.aviso.findMany).mockResolvedValue([aviso([url])] as never);
+    const html = await render();
+    const enlaces = [
+      ...html.matchAll(
+        /<a [^>]*href="([^"]*)"[^>]*>\s*<img [^>]*alt="([^"]*)"/g,
+      ),
+    ];
+    expect(enlaces.map((m) => [m[1], m[2]])).toEqual([
+      [url, "Foto del aviso: Perro suelto"],
+    ]);
+  });
 });
