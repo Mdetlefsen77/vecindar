@@ -1,0 +1,57 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/api/guard", () => ({
+  requireSession: vi.fn(),
+  getUserId: vi.fn(),
+}));
+vi.mock("@/lib/prisma/client", () => ({
+  prisma: { aviso: { count: vi.fn(), create: vi.fn() } },
+}));
+vi.mock("@/lib/push/enviarPush", () => ({
+  enviarPushBroadcast: vi.fn(),
+}));
+
+import { NextRequest } from "next/server";
+import { requireSession, getUserId } from "@/lib/api/guard";
+import { prisma } from "@/lib/prisma/client";
+import { POST } from "@/app/api/avisos/route";
+
+function pedido(body: unknown) {
+  return new NextRequest("http://localhost/api/avisos", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+const avisoValido = {
+  tipo: "ANIMALES",
+  ubicacion: "Calle K esq. 3",
+  duracion: "H24",
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(requireSession).mockResolvedValue({ session: {} } as never);
+  vi.mocked(getUserId).mockReturnValue(7);
+  vi.mocked(prisma.aviso.count).mockResolvedValue(0 as never);
+  vi.mocked(prisma.aviso.create).mockResolvedValue({ id: 1 } as never);
+});
+
+describe("POST /api/avisos", () => {
+  it("I-277 un aviso válido con 3 fotos responde 201 y se guarda con las 3 en el mismo orden", async () => {
+    const imagenes = [
+      "https://abc.supabase.co/storage/a.jpg",
+      "https://abc.supabase.co/storage/b.jpg",
+      "https://abc.supabase.co/storage/c.jpg",
+    ];
+
+    const res = await POST(pedido({ ...avisoValido, imagenes }));
+
+    expect(res.status).toBe(201);
+    expect(prisma.aviso.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ imagenes }),
+      }),
+    );
+  });
+});

@@ -337,3 +337,4 @@ Como **autor de un incidente** quiero **recibir un aviso cuando alguien lo comen
 - 2026-12-05 · (HU-28) `src/app/(dashboard)/admin/cobranza/CobranzaTabla.tsx` no pasa `prettier --check` desde antes de esta historia.
 - 2026-12-05 · (HU-28) `src/app/(dashboard)/admin/usuarios/page.tsx` no pasa `prettier --check` desde antes de esta historia.
 - 2026-12-05 · (HU-28) `src/app/(dashboard)/oficios/page.tsx` no pasa `prettier --check` desde antes de esta historia.
+- 2026-12-05 · (HU-29) `src/lib/validation/avisos.ts` no pasa `prettier --check` desde antes de esta historia.

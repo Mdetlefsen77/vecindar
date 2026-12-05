@@ -15,6 +15,7 @@ export const avisoSchema = z.object({
     .nullish()
     .transform((v) => (v ? v : null)),
   imagen: z.url().nullish().transform((v) => v ?? null),
+  imagenes: z.array(z.string()).optional(),
   duracion: z.enum(["H6", "H24", "D3"], "Elegí cuánto dura el aviso."),
 });
 
