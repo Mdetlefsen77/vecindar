@@ -103,7 +103,7 @@ export default function AccionesUsuario({
               Prueba vencida el {finPrueba} — sin acceso
             </span>
           ) : (
-            <span className="font-medium text-green-600">Activo</span>
+            <span className="font-medium text-green-700">Activo</span>
           )}
         </p>
         {verificado && estadoPrueba !== "definitivo" && (

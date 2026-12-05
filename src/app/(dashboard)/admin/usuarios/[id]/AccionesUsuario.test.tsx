@@ -56,4 +56,20 @@ describe("AccionesUsuario · estado", () => {
     expect(estado.className).toContain("text-amber-800");
     expect(estado.className).not.toContain("text-amber-600");
   });
+
+  it("I-274 · un usuario verificado con prueba definitiva muestra «Activo» en text-green-700", () => {
+    render(
+      <AccionesUsuario
+        usuarioId={5}
+        rolActual="VECINO"
+        verificado={true}
+        estadoPrueba="definitivo"
+        finPrueba={null}
+        esUnoMismo={false}
+      />,
+    );
+    const estado = screen.getByText("Activo");
+    expect(estado.className).toContain("text-green-700");
+    expect(estado.className).not.toContain("text-green-600");
+  });
 });
