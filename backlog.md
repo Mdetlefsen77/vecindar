@@ -311,3 +311,4 @@ Como **admin o vecino** quiero **leer los estados en verde, ámbar y gris de las
 - 2026-12-05 · (HU-28) `src/app/(dashboard)/admin/usuarios/[id]/AccionesUsuario.tsx` no pasa `prettier --check` desde antes de esta historia.
 - 2026-12-05 · (HU-28) `src/app/(dashboard)/admin/cobranza/CobranzaTabla.tsx` no pasa `prettier --check` desde antes de esta historia.
 - 2026-12-05 · (HU-28) `src/app/(dashboard)/admin/usuarios/page.tsx` no pasa `prettier --check` desde antes de esta historia.
+- 2026-12-05 · (HU-28) `src/app/(dashboard)/oficios/page.tsx` no pasa `prettier --check` desde antes de esta historia.
