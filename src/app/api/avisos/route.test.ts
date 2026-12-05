@@ -205,4 +205,38 @@ describe("POST /api/avisos", () => {
       expect(prisma.aviso.create).toHaveBeenCalled();
     },
   );
+
+  const bloques = uuid.split("-");
+  const conBloque = (i: number, valor: string) =>
+    bloques.map((b, j) => (j === i ? valor : b)).join("-");
+  const casosUuid: [string, string][] = [
+    ...[0, 1, 2, 3].map((i): [string, string] => [
+      `bloque ${i + 1} con un dígito de más`,
+      conBloque(i, bloques[i] + "1"),
+    ]),
+    ...[0, 1, 2, 3, 4].map((i): [string, string] => [
+      `bloque ${i + 1} con un dígito de menos`,
+      conBloque(i, bloques[i].slice(1)),
+    ]),
+    ...[0, 1, 2, 3].map((i): [string, string] => [
+      `bloque ${i + 1} con una g`,
+      conBloque(i, "g" + bloques[i].slice(1)),
+    ]),
+    ...[0, 1, 2, 3].map((i): [string, string] => [
+      `guion ${i + 1} cambiado por punto`,
+      bloques.slice(0, i + 1).join("-") + "." + bloques.slice(i + 1).join("-"),
+    ]),
+  ];
+
+  it.each(casosUuid)(
+    "I-296 · %s: 400 y no se guarda",
+    async (_caso, nombre) => {
+      const res = await POST(
+        pedido({ ...avisoValido, imagenes: [`${base}${nombre}.jpg`] }),
+      );
+
+      expect(res.status).toBe(400);
+      expect(prisma.aviso.create).not.toHaveBeenCalled();
+    },
+  );
 });
