@@ -1,0 +1,66 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn(() => {
+    throw new Error("NEXT_REDIRECT");
+  }),
+}));
+vi.mock("@/lib/prisma/client", () => ({
+  prisma: { aviso: { findMany: vi.fn() } },
+}));
+vi.mock("@/lib/api/guard", () => ({ getUserId: vi.fn(() => "u1") }));
+vi.mock("@/components/avisos/AccionesAviso", () => ({ default: () => null }));
+vi.mock("@/components/notificaciones-externas/CompartirEnGrupo", () => ({
+  default: () => null,
+}));
+
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma/client";
+import AvisosPage from "@/app/(dashboard)/avisos/page";
+
+function aviso(imagenes: string[]) {
+  return {
+    id: 1,
+    autorId: "u2",
+    tipo: "PERRO_SUELTO",
+    ubicacion: "Esquina de la plaza",
+    detalle: null,
+    imagenes,
+    venceAt: new Date("2099-01-01T00:00:00Z"),
+    createdAt: new Date("2026-12-05T12:00:00Z"),
+    autor: { nombre: "Ana", apellido: "Paz" },
+    confirmaciones: [],
+  };
+}
+
+async function render() {
+  return renderToStaticMarkup(await AvisosPage());
+}
+
+describe("/avisos", () => {
+  beforeEach(() => {
+    vi.mocked(auth).mockResolvedValue({
+      user: { id: "u1", role: "VECINO" },
+    } as never);
+  });
+
+  it("I-283 · un aviso de 2 fotos muestra dos imágenes en orden, cada una en un enlace a su URL, con alt numerado", async () => {
+    const urls = [
+      "https://abc.supabase.co/storage/a.jpg",
+      "https://abc.supabase.co/storage/b.jpg",
+    ];
+    vi.mocked(prisma.aviso.findMany).mockResolvedValue([aviso(urls)] as never);
+    const html = await render();
+    const enlaces = [
+      ...html.matchAll(
+        /<a [^>]*href="([^"]*)"[^>]*>\s*<img [^>]*alt="([^"]*)"/g,
+      ),
+    ];
+    expect(enlaces.map((m) => [m[1], m[2]])).toEqual([
+      [urls[0], "Foto 1 de 2 del aviso: Perro suelto"],
+      [urls[1], "Foto 2 de 2 del aviso: Perro suelto"],
+    ]);
+  });
+});

@@ -93,22 +93,27 @@ export default async function AvisosPage() {
                   {a.detalle && (
                     <p className="text-gray-700 whitespace-pre-line">{a.detalle}</p>
                   )}
-                  {a.imagenes[0] && (
+                  {a.imagenes.map((url, i) => (
                     <a
-                      href={a.imagenes[0]}
+                      key={url}
+                      href={url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="block relative aspect-[16/9] rounded-xl overflow-hidden border border-gray-200"
                     >
                       <Image
-                        src={a.imagenes[0]}
-                        alt={`Foto del aviso: ${tipo.label}`}
+                        src={url}
+                        alt={
+                          a.imagenes.length === 1
+                            ? `Foto del aviso: ${tipo.label}`
+                            : `Foto ${i + 1} de ${a.imagenes.length} del aviso: ${tipo.label}`
+                        }
                         fill
                         sizes="(max-width: 672px) 100vw, 640px"
                         className="object-cover"
                       />
                     </a>
-                  )}
+                  ))}
                   <p className="text-sm text-gray-500">
                     {esAutor ? "Vos" : nombreCorto(a.autor)} ·{" "}
                     {tiempoRelativo(a.createdAt)}
