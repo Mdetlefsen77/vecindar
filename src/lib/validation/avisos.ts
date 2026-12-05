@@ -1,12 +1,20 @@
 import { z } from "zod";
 import { TipoAviso, TipoConfirmacion } from "@/generated/enums";
 
-// Solo fotos que dejó POST /api/uploads: https en los hosts de Supabase
-// que permite next.config.ts.
-const fotoDeLaSubida = z.url({
-  protocol: /^https$/,
-  hostname: /^[a-z0-9-]+(\.[a-z0-9-]+)*\.supabase\.(co|in)$/,
-});
+// Solo fotos que dejó POST /api/uploads: https, origen exacto de
+// NEXT_PUBLIC_SUPABASE_URL y bucket "images". Con pipe, el filtro solo corre
+// si z.url() pasó (con refine, new URL lanzaría con una entrada que no es URL).
+const fotoDeLaSubida = z.url({ protocol: /^https$/ }).pipe(
+  z.string().refine((foto) => {
+    const origen = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (!origen) return false;
+    const url = new URL(foto);
+    return (
+      url.origin === new URL(origen).origin &&
+      url.pathname.startsWith("/storage/v1/object/public/images/")
+    );
+  }),
+);
 
 export const avisoSchema = z.object({
   tipo: z.enum(TipoAviso, "Elegí qué tipo de aviso es."),

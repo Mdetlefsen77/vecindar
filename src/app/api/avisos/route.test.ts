@@ -31,6 +31,7 @@ const avisoValido = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://abc.supabase.co");
   vi.mocked(requireSession).mockResolvedValue({ session: {} } as never);
   vi.mocked(getUserId).mockReturnValue(7);
   vi.mocked(prisma.aviso.count).mockResolvedValue(0 as never);
@@ -40,9 +41,9 @@ beforeEach(() => {
 describe("POST /api/avisos", () => {
   it("I-277 un aviso válido con 3 fotos responde 201 y se guarda con las 3 en el mismo orden", async () => {
     const imagenes = [
-      "https://abc.supabase.co/storage/a.jpg",
-      "https://abc.supabase.co/storage/b.jpg",
-      "https://abc.supabase.co/storage/c.jpg",
+      "https://abc.supabase.co/storage/v1/object/public/images/a.jpg",
+      "https://abc.supabase.co/storage/v1/object/public/images/b.jpg",
+      "https://abc.supabase.co/storage/v1/object/public/images/c.jpg",
     ];
 
     const res = await POST(pedido({ ...avisoValido, imagenes }));
@@ -57,7 +58,7 @@ describe("POST /api/avisos", () => {
 
   it("I-278 · un aviso con 4 fotos responde 400 con el tope y no se guarda", async () => {
     const imagenes = ["a", "b", "c", "d"].map(
-      (n) => `https://abc.supabase.co/storage/${n}.jpg`,
+      (n) => `https://abc.supabase.co/storage/v1/object/public/images/${n}.jpg`,
     );
 
     const res = await POST(pedido({ ...avisoValido, imagenes }));
@@ -70,7 +71,10 @@ describe("POST /api/avisos", () => {
   });
 
   it("I-279 · una foto que no es URL responde 400 y no se guarda", async () => {
-    const imagenes = ["https://abc.supabase.co/storage/a.jpg", "foto.jpg"];
+    const imagenes = [
+      "https://abc.supabase.co/storage/v1/object/public/images/a.jpg",
+      "foto.jpg",
+    ];
 
     const res = await POST(pedido({ ...avisoValido, imagenes }));
 
@@ -95,6 +99,21 @@ describe("POST /api/avisos", () => {
     "data:image/png;base64,AA",
   ])(
     "I-287 · la foto %s no es de la subida de la app: 400 y no se guarda",
+    async (foto) => {
+      const res = await POST(pedido({ ...avisoValido, imagenes: [foto] }));
+
+      expect(res.status).toBe(400);
+      expect(prisma.aviso.create).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    "https://otro.supabase.co/storage/v1/object/public/images/a.jpg",
+    "https://abc.supabase.co.evil.com/storage/v1/object/public/images/a.jpg",
+    "https://evilsupabase.co/storage/v1/object/public/images/a.jpg",
+    "https://abc.supabase.co/storage/v1/object/public/otro/a.jpg",
+  ])(
+    "I-288 · la foto %s no es del proyecto ni del bucket de la app: 400 y no se guarda",
     async (foto) => {
       const res = await POST(pedido({ ...avisoValido, imagenes: [foto] }));
 
