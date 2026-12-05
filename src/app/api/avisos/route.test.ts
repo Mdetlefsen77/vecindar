@@ -88,4 +88,18 @@ describe("POST /api/avisos", () => {
       }),
     );
   });
+
+  it.each([
+    "https://evil.example.com/x.jpg",
+    "http://x.supabase.co/a.jpg",
+    "data:image/png;base64,AA",
+  ])(
+    "I-287 · la foto %s no es de la subida de la app: 400 y no se guarda",
+    async (foto) => {
+      const res = await POST(pedido({ ...avisoValido, imagenes: [foto] }));
+
+      expect(res.status).toBe(400);
+      expect(prisma.aviso.create).not.toHaveBeenCalled();
+    },
+  );
 });
