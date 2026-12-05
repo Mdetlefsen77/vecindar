@@ -68,4 +68,13 @@ describe("POST /api/avisos", () => {
     );
     expect(prisma.aviso.create).not.toHaveBeenCalled();
   });
+
+  it("I-279 · una foto que no es URL responde 400 y no se guarda", async () => {
+    const imagenes = ["https://abc.supabase.co/storage/a.jpg", "foto.jpg"];
+
+    const res = await POST(pedido({ ...avisoValido, imagenes }));
+
+    expect(res.status).toBe(400);
+    expect(prisma.aviso.create).not.toHaveBeenCalled();
+  });
 });
