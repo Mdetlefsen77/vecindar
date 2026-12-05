@@ -17,7 +17,7 @@ export default function NuevoAvisoPage() {
   const [tipo, setTipo] = useState<TipoAviso | null>(null);
   const [ubicacion, setUbicacion] = useState("");
   const [detalle, setDetalle] = useState("");
-  const [imagen, setImagen] = useState<string | null>(null);
+  const [imagenes, setImagenes] = useState<string[]>([]);
   const [duracion, setDuracion] = useState<DuracionAviso>("H24");
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -40,7 +40,7 @@ export default function NuevoAvisoPage() {
           tipo,
           ubicacion,
           detalle,
-          imagenes: imagen ? [imagen] : [],
+          imagenes,
           duracion,
         }),
       });
@@ -125,7 +125,13 @@ export default function NuevoAvisoPage() {
           />
         </label>
 
-        <ImageUpload label="Foto (opcional)" value={imagen} onChange={setImagen} />
+        <ImageUpload
+          label="Fotos (opcional)"
+          multiple
+          maxFiles={3}
+          value={imagenes}
+          onChange={setImagenes}
+        />
 
         <fieldset>
           <legend className="text-sm font-semibold text-gray-700">

@@ -5,8 +5,14 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
+const { imageUploadProps } = vi.hoisted(() => ({
+  imageUploadProps: vi.fn(),
+}));
 vi.mock("@/components/forms/ImageUpload", () => ({
-  default: () => null,
+  default: (props: unknown) => {
+    imageUploadProps(props);
+    return null;
+  },
 }));
 
 import NuevoAvisoPage from "./page";
@@ -33,5 +39,12 @@ describe("avisos/nuevo", () => {
     expect(alerta.textContent).toBe("Elegí qué tipo de aviso es.");
     expect(alerta.classList.contains("text-red-700")).toBe(true);
     expect(alerta.classList.contains("text-red-600")).toBe(false);
+  });
+
+  it("I-281 · el campo de fotos acepta varias y hasta 3", () => {
+    render(<NuevoAvisoPage />);
+    expect(imageUploadProps).toHaveBeenCalledWith(
+      expect.objectContaining({ multiple: true, maxFiles: 3 }),
+    );
   });
 });
