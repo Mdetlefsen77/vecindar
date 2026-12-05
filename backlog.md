@@ -226,7 +226,7 @@ Como **vecino** quiero **ver que la app está cargando cuando toco una sección*
 - UX-18: las páginas del panel muestran un estado de carga mientras consultan la base (hoy no hay ningún `loading.tsx` bajo `src/app/(dashboard)/`).
 - El estado de carga se anuncia ("Cargando…", `role="status"`) y no usa rojo.
 
-## HU-28 · Los textos de estado que quedan se leen
+## ✅ HU-28 · Los textos de estado que quedan se leen
 Como **admin o vecino** quiero **leer los estados en verde, ámbar y gris de las pantallas que quedan** para **no adivinar qué dicen**.
 - UX-4 y UX-6 en el admin: el error de las acciones de un usuario y de la cobranza (`red-600` sobre `red-50`, 4.36:1) y los estados en ámbar (`amber-600`, 3.20:1) llegan a 4.5:1 (`admin/usuarios/[id]/AccionesUsuario.tsx:75, 91, 103`, `admin/usuarios/page.tsx:128`, `admin/cobranza/CobranzaTabla.tsx:323`).
 - UX-6 en el resto: el verde del botón de compartir (`green-600` sobre blanco, 3.22:1, `src/components/notificaciones-externas/CompartirBoton.tsx:116`) y el gris de oficios (`gray-400`, 2.60:1, `oficios/page.tsx:393`) llegan a 4.5:1.
