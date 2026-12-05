@@ -167,4 +167,15 @@ describe("POST /api/avisos", () => {
     expect(res.status).toBe(400);
     expect(prisma.aviso.create).not.toHaveBeenCalled();
   });
+
+  it("I-293 · con NEXT_PUBLIC_SUPABASE_URL con barra final, una foto válida responde 201", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://abc.supabase.co/");
+
+    const res = await POST(
+      pedido({ ...avisoValido, imagenes: [`${base}${uuid}.jpg`] }),
+    );
+
+    expect(res.status).toBe(201);
+    expect(prisma.aviso.create).toHaveBeenCalled();
+  });
 });
