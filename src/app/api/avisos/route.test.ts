@@ -54,4 +54,18 @@ describe("POST /api/avisos", () => {
       }),
     );
   });
+
+  it("I-278 · un aviso con 4 fotos responde 400 con el tope y no se guarda", async () => {
+    const imagenes = ["a", "b", "c", "d"].map(
+      (n) => `https://abc.supabase.co/storage/${n}.jpg`,
+    );
+
+    const res = await POST(pedido({ ...avisoValido, imagenes }));
+
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).toContain(
+      "Podés subir hasta 3 fotos.",
+    );
+    expect(prisma.aviso.create).not.toHaveBeenCalled();
+  });
 });
