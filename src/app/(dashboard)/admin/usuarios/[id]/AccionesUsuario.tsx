@@ -72,7 +72,10 @@ export default function AccionesUsuario({
     <div className="space-y-5">
       {/* Feedback */}
       {error && (
-        <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+        <p
+          role="alert"
+          className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+        >
           {error}
         </p>
       )}
@@ -88,7 +91,7 @@ export default function AccionesUsuario({
         <p className="text-sm text-gray-500">
           Estado actual:{" "}
           {!verificado ? (
-            <span className="font-medium text-amber-600">
+            <span className="font-medium text-amber-800">
               Pendiente de aprobación
             </span>
           ) : estadoPrueba === "en_prueba" ? (
@@ -100,7 +103,7 @@ export default function AccionesUsuario({
               Prueba vencida el {finPrueba} — sin acceso
             </span>
           ) : (
-            <span className="font-medium text-green-600">Activo</span>
+            <span className="font-medium text-green-700">Activo</span>
           )}
         </p>
         {verificado && estadoPrueba !== "definitivo" && (

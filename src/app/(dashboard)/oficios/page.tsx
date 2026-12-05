@@ -390,7 +390,7 @@ export default async function OficiosPage({
                     </p>
                   )}
                   <p
-                    className={`text-sm font-semibold ${o._count.recomendaciones > 0 ? "text-green-700" : "text-gray-400"}`}
+                    className={`text-sm font-semibold ${o._count.recomendaciones > 0 ? "text-green-700" : "text-gray-500"}`}
                   >
                     {o._count.recomendaciones > 0 ? "👍 " : ""}
                     {textoRecomendados(o._count.recomendaciones)}

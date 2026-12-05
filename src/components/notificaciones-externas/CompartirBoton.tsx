@@ -113,7 +113,7 @@ export default function CompartirBoton({
 
   if (estado.tipo === "compartido") {
     return (
-      <p className="text-sm font-medium text-green-600">
+      <p className="text-sm font-medium text-green-700">
         Compartido ✓ — se abrió WhatsApp para elegir el grupo.
       </p>
     );

@@ -125,7 +125,7 @@ export default async function AdminUsuariosPage({
           <p className="text-sm text-gray-500">
             {usuarios.length} usuarios
             {pendientes > 0 && (
-              <span className="ml-2 text-amber-600 font-medium">
+              <span className="ml-2 text-amber-800 font-medium">
                 · {pendientes} pendiente{pendientes > 1 ? "s" : ""}
               </span>
             )}
