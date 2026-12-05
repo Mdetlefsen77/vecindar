@@ -39,3 +39,21 @@ describe("AccionesUsuario · errores", () => {
     expect(alerta.className).not.toContain("text-red-600");
   });
 });
+
+describe("AccionesUsuario · estado", () => {
+  it("I-272 · un usuario sin verificar muestra «Pendiente de aprobación» en text-amber-800", () => {
+    render(
+      <AccionesUsuario
+        usuarioId={5}
+        rolActual="VECINO"
+        verificado={false}
+        estadoPrueba="definitivo"
+        finPrueba={null}
+        esUnoMismo={false}
+      />,
+    );
+    const estado = screen.getByText("Pendiente de aprobación");
+    expect(estado.className).toContain("text-amber-800");
+    expect(estado.className).not.toContain("text-amber-600");
+  });
+});

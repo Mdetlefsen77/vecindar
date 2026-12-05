@@ -91,7 +91,7 @@ export default function AccionesUsuario({
         <p className="text-sm text-gray-500">
           Estado actual:{" "}
           {!verificado ? (
-            <span className="font-medium text-amber-600">
+            <span className="font-medium text-amber-800">
               Pendiente de aprobación
             </span>
           ) : estadoPrueba === "en_prueba" ? (
