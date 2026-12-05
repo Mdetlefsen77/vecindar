@@ -178,4 +178,31 @@ describe("POST /api/avisos", () => {
     expect(res.status).toBe(201);
     expect(prisma.aviso.create).toHaveBeenCalled();
   });
+
+  it.each([
+    ["ruta antes del uuid", `${base}x/${uuid}.jpg`],
+    ["un dígito hexadecimal de más en el último bloque", `${base}${uuid}1.jpg`],
+    [
+      "una g en el último bloque",
+      `${base}11111111-1111-4111-8111-11111111111g.jpg`,
+    ],
+    ["sin el punto de la extensión", `${base}${uuid}xjpg`],
+  ])("I-294 · %s: 400 y no se guarda", async (_caso, foto) => {
+    const res = await POST(pedido({ ...avisoValido, imagenes: [foto] }));
+
+    expect(res.status).toBe(400);
+    expect(prisma.aviso.create).not.toHaveBeenCalled();
+  });
+
+  it.each(["jpg", "png", "webp", "gif", "heic", "heif"])(
+    "I-295 · una foto .%s de la subida responde 201",
+    async (ext) => {
+      const res = await POST(
+        pedido({ ...avisoValido, imagenes: [`${base}${uuid}.${ext}`] }),
+      );
+
+      expect(res.status).toBe(201);
+      expect(prisma.aviso.create).toHaveBeenCalled();
+    },
+  );
 });
