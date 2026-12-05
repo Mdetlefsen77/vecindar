@@ -340,3 +340,6 @@ Como **autor de un incidente** quiero **recibir un aviso cuando alguien lo comen
 - 2026-12-05 · (HU-29) `src/lib/validation/avisos.ts` no pasa `prettier --check` desde antes de esta historia.
 - 2026-12-05 · (HU-29) `src/app/(dashboard)/avisos/page.tsx` no pasa `prettier --check` desde antes de esta historia.
 - 2026-12-05 · (HU-29) `src/app/(dashboard)/avisos/nuevo/page.tsx` no pasa `prettier --check` desde antes de esta historia.
+- 2026-12-05 · (HU-29) `POST /api/avisos` guarda la URL de cada foto tal como llega, no la versión validada: puede traer usuario (`https://x@…`), query, fragmento o `%2f` en la ruta. Guardar `origin + pathname` y rechazar `%2f`/`%5c` (barrido de seguridad de HU-29).
+- 2026-12-05 · (HU-29) `/avisos` usa `key={url}` en las fotos: si un aviso trae dos veces la misma URL, la clave se repite. El schema no impide duplicados.
+- 2026-12-05 · (HU-29) `POST /api/uploads` decide el tipo del archivo con `file.type`, que declara el cliente, sin mirar los bytes.
