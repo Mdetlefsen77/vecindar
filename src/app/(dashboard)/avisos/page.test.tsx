@@ -13,11 +13,12 @@ vi.mock("@/lib/prisma/client", () => ({
 vi.mock("@/lib/api/guard", () => ({ getUserId: vi.fn(() => "u1") }));
 vi.mock("@/components/avisos/AccionesAviso", () => ({ default: () => null }));
 vi.mock("@/components/notificaciones-externas/CompartirEnGrupo", () => ({
-  default: () => null,
+  default: vi.fn(() => null),
 }));
 
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma/client";
+import CompartirEnGrupo from "@/components/notificaciones-externas/CompartirEnGrupo";
 import AvisosPage from "@/app/(dashboard)/avisos/page";
 
 function aviso(imagenes: string[]) {
@@ -41,6 +42,7 @@ async function render() {
 
 describe("/avisos", () => {
   beforeEach(() => {
+    vi.mocked(CompartirEnGrupo).mockClear();
     vi.mocked(auth).mockResolvedValue({
       user: { id: "u1", role: "VECINO" },
     } as never);
@@ -85,5 +87,18 @@ describe("/avisos", () => {
     expect(enlaces.map((m) => [m[1], m[2]])).toEqual([
       [url, "Foto del aviso: Perro suelto"],
     ]);
+  });
+
+  it("I-285 · el botón de compartir recibe las 2 fotos del aviso en orden", async () => {
+    const urls = [
+      "https://abc.supabase.co/storage/a.jpg",
+      "https://abc.supabase.co/storage/b.jpg",
+    ];
+    vi.mocked(prisma.aviso.findMany).mockResolvedValue([aviso(urls)] as never);
+    await render();
+    expect(vi.mocked(CompartirEnGrupo)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(CompartirEnGrupo).mock.calls[0][0]).toMatchObject({
+      imagenes: urls,
+    });
   });
 });
