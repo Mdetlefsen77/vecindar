@@ -99,4 +99,33 @@ describe("ComentarioForm del incidente", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("I-313 un envío que sale bien después de un 400 borra el aviso de error", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 400,
+        json: async () => ({ error: "El comentario no puede estar vacío." }),
+      })
+      .mockResolvedValueOnce({ ok: true, status: 201, json: async () => ({}) });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      render(<ComentarioForm incidenteId={7} />);
+      const campo = screen.getByLabelText(
+        "Escribí un comentario",
+      ) as HTMLTextAreaElement;
+      fireEvent.change(campo, { target: { value: "Vi una moto" } });
+      fireEvent.click(screen.getByRole("button", { name: "Comentar" }));
+      await screen.findByRole("alert");
+
+      fireEvent.click(screen.getByRole("button", { name: "Comentar" }));
+      await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(screen.queryAllByRole("alert")).toHaveLength(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

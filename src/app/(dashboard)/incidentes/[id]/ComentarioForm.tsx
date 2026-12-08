@@ -14,6 +14,7 @@ export default function ComentarioForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
     const res = await fetch(`/api/incidentes/${incidenteId}/comentarios`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
