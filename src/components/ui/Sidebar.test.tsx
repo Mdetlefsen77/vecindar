@@ -12,6 +12,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("./PushNotificationToggle", () => ({ default: () => null }));
 
 import Sidebar from "./Sidebar";
+import IconoSeccion, { type IconoNombre } from "./IconoSeccion";
 
 afterEach(cleanup);
 
@@ -41,4 +42,79 @@ describe("Sidebar", () => {
     expect(salir.classList.contains("hover:text-blue-600")).toBe(true);
     expect([...salir.classList].some((c) => c.includes("red-"))).toBe(false);
   });
+
+  type Enlace = { label: string; href: string; icono: IconoNombre };
+  const SUSCRIPCION: Enlace = {
+    label: "Mi suscripción",
+    href: "/mi-suscripcion",
+    icono: "suscripcion",
+  };
+  const REPORTES: Enlace = {
+    label: "Reportes",
+    href: "/reportes",
+    icono: "reportes",
+  };
+  const ADMIN: Enlace = {
+    label: "Administración",
+    href: "/admin",
+    icono: "admin",
+  };
+  const SEGURIDAD: Enlace = {
+    label: "Panel de Seguridad",
+    href: "/seguridad",
+    icono: "seguridad",
+  };
+  const COBRANZA: Enlace = {
+    label: "Cobranza",
+    href: "/admin/cobranza",
+    icono: "cobranza",
+  };
+  const POR_ROL: [string, Enlace[], string[]][] = [
+    [
+      "VECINO",
+      [SUSCRIPCION],
+      ["Panel de Seguridad", "Cobranza", "Reportes", "Administración"],
+    ],
+    [
+      "REFERENTE_MANZANA",
+      [SUSCRIPCION],
+      ["Panel de Seguridad", "Cobranza", "Reportes", "Administración"],
+    ],
+    [
+      "SEGURIDAD",
+      [SUSCRIPCION, SEGURIDAD, REPORTES],
+      ["Cobranza", "Administración"],
+    ],
+    [
+      "TESORERO",
+      [SUSCRIPCION, COBRANZA],
+      ["Panel de Seguridad", "Reportes", "Administración"],
+    ],
+    [
+      "ADMIN",
+      [SUSCRIPCION, ADMIN, REPORTES],
+      ["Panel de Seguridad", "Cobranza"],
+    ],
+  ];
+
+  it.each(POR_ROL)(
+    "I-327 %s ve en la barra lateral sus accesos con su rótulo, href e ícono de IconoSeccion",
+    (rol, esperados, ausentes) => {
+      render(<Sidebar userName="Ana" userEmail="ana@x.com" userRole={rol} />);
+      const nav = screen.getByRole("navigation", {
+        name: "Navegación principal",
+      });
+      for (const { label, href, icono } of esperados) {
+        const enlace = within(nav).getByRole("link", { name: label });
+        expect(enlace.getAttribute("href")).toBe(href);
+        const svg = enlace.querySelector("svg") as Element;
+        const esperado = render(<IconoSeccion nombre={icono} />).container
+          .firstElementChild as Element;
+        expect(svg.outerHTML).toBe(esperado.outerHTML);
+      }
+      for (const label of ausentes) {
+        expect(within(nav).queryByRole("link", { name: label })).toBeNull();
+      }
+    },
+  );
 });
