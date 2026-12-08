@@ -273,4 +273,22 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
       );
     },
   );
+
+  it("I-321 el usuario 42 comenta el incidente 7 que reportó él mismo, no se avisa a nadie, 201", async () => {
+    vi.mocked(prisma.incidente.findUnique).mockResolvedValue({
+      id: 7,
+      visibleVecinos: true,
+      reportadoPorId: 42,
+    } as never);
+    vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
+      id: 1,
+      texto: "Vi una moto",
+      usuario: { id: 42, nombre: "Ana", apellido: "Paz", rol: "VECINO" },
+    } as never);
+
+    const res = await POST(pedido({ texto: "Vi una moto" }), params("7"));
+
+    expect(res.status).toBe(201);
+    expect(enviarPushUsuario).not.toHaveBeenCalled();
+  });
 });
