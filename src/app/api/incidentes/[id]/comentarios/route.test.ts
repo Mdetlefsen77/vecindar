@@ -243,4 +243,34 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
       tag: "incidente-7",
     });
   });
+
+  it.each([
+    [120, 120],
+    [121, 120],
+  ])(
+    "I-320 con %i caracteres el cuerpo lleva %i del texto",
+    async (largo, esperado) => {
+      const texto = "a".repeat(largo - 1) + "b";
+      vi.mocked(prisma.incidente.findUnique).mockResolvedValue({
+        id: 7,
+        visibleVecinos: true,
+        reportadoPorId: 5,
+      } as never);
+      vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
+        id: 1,
+        texto,
+        usuario: { id: 42, nombre: "Ana", apellido: "Paz", rol: "VECINO" },
+      } as never);
+
+      const res = await POST(pedido({ texto }), params("7"));
+
+      expect(res.status).toBe(201);
+      expect(enviarPushUsuario).toHaveBeenCalledWith(
+        5,
+        expect.objectContaining({
+          body: `Ana Paz: ${texto.slice(0, esperado)}`,
+        }),
+      );
+    },
+  );
 });

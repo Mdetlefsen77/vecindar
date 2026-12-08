@@ -53,7 +53,7 @@ export async function POST(
 
   void enviarPushUsuario(incidente.reportadoPorId, {
     title: "💬 Nuevo comentario en tu incidente",
-    body: `${nombreCompleto(comentario.usuario)}: ${parsed.data.texto}`,
+    body: `${nombreCompleto(comentario.usuario)}: ${parsed.data.texto.slice(0, 120)}`,
     url: `/incidentes/${numId}`,
     tag: `incidente-${numId}`,
   });
