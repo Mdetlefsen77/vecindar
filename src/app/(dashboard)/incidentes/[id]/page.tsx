@@ -259,6 +259,9 @@ export default async function DetalleIncidentePage({ params }: Params) {
         <h2 className="text-sm font-semibold text-gray-700 mb-3">
           Comentarios ({inc.comentarios.length})
         </h2>
+        {inc.comentarios.length === 0 && (
+          <p className="text-sm text-gray-500 mb-4">Aún no hay comentarios.</p>
+        )}
         <ul className="space-y-3 mb-4">
           {inc.comentarios.map((c) => (
             <li

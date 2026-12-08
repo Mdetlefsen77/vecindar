@@ -152,4 +152,10 @@ describe("/incidentes/[id] · comentarios", () => {
     };
     expect(args.include.comentarios.orderBy).toEqual({ createdAt: "asc" });
   });
+
+  it("I-304 un incidente sin comentarios muestra el contador en cero y el texto de lista vacía", async () => {
+    const html = await render("ACTIVO");
+    expect(html).toContain("Comentarios (0)");
+    expect(html).toContain("Aún no hay comentarios.");
+  });
 });
