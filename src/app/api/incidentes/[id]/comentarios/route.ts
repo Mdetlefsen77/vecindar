@@ -22,9 +22,12 @@ export async function POST(
 
   const incidente = await prisma.incidente.findUnique({
     where: { id: numId },
-    select: { id: true },
+    select: { id: true, visibleVecinos: true },
   });
   if (!incidente) {
+    return NextResponse.json({ error: "No encontrado" }, { status: 404 });
+  }
+  if (session.user.role === "VECINO" && !incidente.visibleVecinos) {
     return NextResponse.json({ error: "No encontrado" }, { status: 404 });
   }
 

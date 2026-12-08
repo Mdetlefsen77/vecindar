@@ -122,4 +122,16 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
     expect(prisma.incidente.findUnique).not.toHaveBeenCalled();
     expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
   });
+
+  it("I-301 un VECINO comenta un incidente con visibleVecinos false y responde 404 sin guardar", async () => {
+    vi.mocked(prisma.incidente.findUnique).mockResolvedValue({
+      id: 7,
+      visibleVecinos: false,
+    } as never);
+
+    const res = await POST(pedido({ texto: "hola" }), params("7"));
+
+    expect(res.status).toBe(404);
+    expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
+  });
 });
