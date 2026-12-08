@@ -244,7 +244,7 @@ Como **vecino** quiero **agregar hasta 3 fotos a un aviso** para **mostrar mejor
 - `POST /api/avisos` guarda hasta 3 fotos → `201`; con 4 o más → `400` con un mensaje claro.
 - La lista de `/avisos` muestra todas las fotos de cada aviso, y los avisos que ya existían con una foto se siguen viendo.
 
-## HU-30 · Se puede comentar un incidente
+## ✅ HU-30 · Se puede comentar un incidente
 Como **vecino** quiero **comentar un incidente que subió otro** para **aportar más datos de lo que pasó**.
 - El detalle de un incidente muestra sus comentarios, del más viejo al más nuevo, con nombre y fecha, y un formulario para comentar.
 - `POST /api/incidentes/[id]/comentarios` con texto → `201`; texto vacío → `400`; incidente que no existe → `404`.
