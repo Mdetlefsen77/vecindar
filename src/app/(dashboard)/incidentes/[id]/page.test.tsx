@@ -189,4 +189,10 @@ describe("/incidentes/[id] · comentarios", () => {
       }
     },
   );
+
+  it("I-307 el detalle del incidente 7 muestra el formulario de comentar", async () => {
+    const html = await render("ACTIVO");
+    expect(html).toContain('aria-label="Escribí un comentario"');
+    expect(html).toContain("Comentar</button>");
+  });
 });

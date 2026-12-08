@@ -14,6 +14,7 @@ import {
 } from "@/lib/utils/sla";
 import CambiarEstadoIncidente from "./CambiarEstadoIncidente";
 import DetalleMapaMini from "./DetalleMapaMiniLazy";
+import ComentarioForm from "./ComentarioForm";
 import { esGestor, COMPARTIDORES_EXTERNOS } from "@/lib/permisos";
 import CompartirBoton from "@/components/notificaciones-externas/CompartirBoton";
 import { obtenerCompartido } from "@/lib/notificaciones-externas/compartir";
@@ -297,6 +298,7 @@ export default async function DetalleIncidentePage({ params }: Params) {
             </li>
           ))}
         </ul>
+        <ComentarioForm incidenteId={inc.id} />
       </div>
     </div>
   );
