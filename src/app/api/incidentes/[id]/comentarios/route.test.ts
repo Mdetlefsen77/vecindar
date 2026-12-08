@@ -165,4 +165,21 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
     expect(res.status).toBe(401);
     expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
   });
+
+  it("I-312 un VECINO comenta y create se llama exactamente con los datos y el autor sin email ni teléfono", async () => {
+    vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
+      id: 1,
+    } as never);
+
+    await POST(pedido({ texto: "Vi una moto azul" }), params("7"));
+
+    expect(prisma.comentarioIncidente.create).toHaveBeenCalledWith({
+      data: { incidenteId: 7, usuarioId: 42, texto: "Vi una moto azul" },
+      include: {
+        usuario: {
+          select: { id: true, nombre: true, apellido: true, rol: true },
+        },
+      },
+    });
+  });
 });
