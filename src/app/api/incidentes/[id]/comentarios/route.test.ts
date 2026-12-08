@@ -10,7 +10,10 @@ vi.mock("@/lib/prisma/client", () => ({
   },
 }));
 
+vi.mock("@/lib/push/enviarPush", () => ({ enviarPushUsuario: vi.fn() }));
+
 import { NextRequest } from "next/server";
+import { enviarPushUsuario } from "@/lib/push/enviarPush";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma/client";
 import { POST } from "@/app/api/incidentes/[id]/comentarios/route";
@@ -86,6 +89,7 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
   it("I-299 tabla de bordes del largo: 1000 pasa, 1001 responde 400, 1000 con espacios alrededor pasa", async () => {
     vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
       id: 1,
+      usuario: { id: 42, nombre: "Ana", apellido: "Paz", rol: "VECINO" },
     } as never);
 
     const justo = await POST(pedido({ texto: "a".repeat(1000) }), params("7"));
@@ -148,6 +152,7 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
       vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
         id: 1,
         texto: "hola",
+        usuario: { id: 42, nombre: "Ana", apellido: "Paz", rol: "VECINO" },
       } as never);
 
       const res = await POST(pedido({ texto: "hola" }), params("7"));
@@ -169,6 +174,7 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
   it("I-312 un VECINO comenta y create se llama exactamente con los datos y el autor sin email ni teléfono", async () => {
     vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
       id: 1,
+      usuario: { id: 42, nombre: "Ana", apellido: "Paz", rol: "VECINO" },
     } as never);
 
     await POST(pedido({ texto: "Vi una moto azul" }), params("7"));
@@ -203,6 +209,7 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
     } as never);
     vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
       id: 1,
+      usuario: { id: 42, nombre: "Ana", apellido: "Paz", rol: "VECINO" },
     } as never);
     const res = await POST(pedido({ texto: "Hola" }), params("12"));
     expect(res.status).toBe(201);
@@ -211,5 +218,29 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
         data: { incidenteId: 12, usuarioId: 42, texto: "Hola" },
       }),
     );
+  });
+
+  it("I-319 el usuario 42 (Ana Paz) comenta el incidente 7 del usuario 5 y se avisa al autor con el payload exacto, 201", async () => {
+    vi.mocked(prisma.incidente.findUnique).mockResolvedValue({
+      id: 7,
+      visibleVecinos: true,
+      reportadoPorId: 5,
+    } as never);
+    vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
+      id: 1,
+      texto: "Vi una moto",
+      usuario: { id: 42, nombre: "Ana", apellido: "Paz", rol: "VECINO" },
+    } as never);
+
+    const res = await POST(pedido({ texto: "Vi una moto" }), params("7"));
+
+    expect(res.status).toBe(201);
+    expect(enviarPushUsuario).toHaveBeenCalledTimes(1);
+    expect(enviarPushUsuario).toHaveBeenCalledWith(5, {
+      title: "💬 Nuevo comentario en tu incidente",
+      body: "Ana Paz: Vi una moto",
+      url: "/incidentes/7",
+      tag: "incidente-7",
+    });
   });
 });
