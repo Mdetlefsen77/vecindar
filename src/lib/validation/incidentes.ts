@@ -20,7 +20,7 @@ export const actualizarIncidenteSchema = z.object({
 });
 
 export const crearComentarioIncidenteSchema = z.object({
-  texto: z.string().trim(),
+  texto: z.string().trim().min(1, "El comentario no puede estar vacío."),
 });
 
 export type CrearIncidenteInput = z.infer<typeof crearIncidenteSchema>;

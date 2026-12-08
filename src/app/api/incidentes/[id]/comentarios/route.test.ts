@@ -69,4 +69,17 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
       rol: "VECINO",
     });
   });
+
+  it.each([[""], ["   "]])(
+    "I-298 el texto %j responde 400 con el mensaje de vacío y no guarda",
+    async (texto) => {
+      const res = await POST(pedido({ texto }), params("7"));
+
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toBe(
+        "El comentario no puede estar vacío.",
+      );
+      expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
+    },
+  );
 });
