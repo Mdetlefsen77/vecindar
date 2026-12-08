@@ -195,4 +195,29 @@ describe("/incidentes/[id] · comentarios", () => {
     expect(html).toContain('aria-label="Escribí un comentario"');
     expect(html).toContain("Comentar</button>");
   });
+  it("I-309 (regresión) un VECINO no abre un incidente oculto ni ve sus comentarios", async () => {
+    vi.mocked(auth).mockResolvedValue({
+      user: { id: "u9", role: "VECINO" },
+    } as never);
+    vi.mocked(prisma.incidente.findUnique).mockResolvedValue({
+      ...incidente("ACTIVO"),
+      visibleVecinos: false,
+      comentarios: [
+        {
+          id: 1,
+          texto: "dato privado",
+          createdAt: new Date("2026-12-05T12:00:00Z"),
+          usuario: {
+            id: "u2",
+            nombre: "Luis",
+            apellido: "Gómez",
+            rol: "ADMIN",
+          },
+        },
+      ],
+    } as never);
+    await expect(
+      DetalleIncidentePage({ params: Promise.resolve({ id: "7" }) }),
+    ).rejects.toThrow("NEXT_NOT_FOUND");
+  });
 });
