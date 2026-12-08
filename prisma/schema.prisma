@@ -840,7 +840,7 @@ model Aviso {
   // "Calle K esq. 3". Texto libre.
   ubicacion      String
   detalle        String?
-  imagen         String?
+  imagenes       String[]            @default([])
   venceAt        DateTime
   resueltoAt     DateTime?
   confirmaciones ConfirmacionAviso[]

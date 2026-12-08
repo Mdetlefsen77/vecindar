@@ -17,7 +17,7 @@ export default function NuevoAvisoPage() {
   const [tipo, setTipo] = useState<TipoAviso | null>(null);
   const [ubicacion, setUbicacion] = useState("");
   const [detalle, setDetalle] = useState("");
-  const [imagen, setImagen] = useState<string | null>(null);
+  const [imagenes, setImagenes] = useState<string[]>([]);
   const [duracion, setDuracion] = useState<DuracionAviso>("H24");
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -36,7 +36,13 @@ export default function NuevoAvisoPage() {
       const res = await fetch("/api/avisos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tipo, ubicacion, detalle, imagen, duracion }),
+        body: JSON.stringify({
+          tipo,
+          ubicacion,
+          detalle,
+          imagenes,
+          duracion,
+        }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) return setError(d.error ?? "No se pudo publicar el aviso.");
@@ -119,7 +125,13 @@ export default function NuevoAvisoPage() {
           />
         </label>
 
-        <ImageUpload label="Foto (opcional)" value={imagen} onChange={setImagen} />
+        <ImageUpload
+          label="Fotos (opcional)"
+          multiple
+          maxFiles={3}
+          value={imagenes}
+          onChange={setImagenes}
+        />
 
         <fieldset>
           <legend className="text-sm font-semibold text-gray-700">

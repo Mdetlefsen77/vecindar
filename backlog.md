@@ -40,7 +40,14 @@ HU-01..05: clima en el inicio. HU-06 en adelante: pendientes de `pendientes.md`,
 - **Propuestas:** las del relevamiento son el punto de partida; el valor final se decide en `/story` de cada historia.
 - **Stack:** el de `## Proyecto` en `CLAUDE.md`. Todas son `UI: sí`.
 
-**Fuera de alcance:** otras ciudades o ubicación por GPS de cada vecino, historial del clima, radar o mapas meteorológicos, alertas oficiales del SMN, configuración de la tarjeta por vecino, guardar datos del clima en la base. De la tanda 1: cerrar sesiones activas a mano o listar dispositivos, acortar los 90 días de la sesión, poner login al Wrapped, mover el recordatorio de parte a otro scheduler. De la tanda 2: los partes de turno (`mensajeParte` sigue completo), la vista previa del link, los oficios, el número de palabras por tipo o configurable. De la tanda 3: cambiar el nombre o la duración de la cookie de sesión, una lista de dominios externos permitidos en `callbackUrl`, ocultar del link compartido (`/r/…`) lo que se cerró después de compartirlo, el editor de encuestas para el admin, votaciones del barrio, exportar los resultados de la encuesta, preguntar por el uso de las secciones (sale de `VistaSeccion`). De la tanda 4: las "Ideas" del relevamiento (texto secundario a 7:1 con `gray-600`, bajar el peso de "Invitá a un vecino", los colores de las etiquetas de incidentes, el color de selección en avisos), los componentes compartidos `Boton` y `Campo`, las pantallas que el relevamiento no revisó (resto del admin, reportes, mapa, detalle de oficios, pedidos y mascotas, `mi-suscripcion`, partes, clima, seguridad) y la regresión visual automática.
+**Tanda 5 · fotos en avisos y comentarios en incidentes (HU-29..31)** · pedido del navigator (2026-12-05)
+- **Recurso:** las fotos de un aviso (hoy una sola, `Aviso.imagen`) y los comentarios de un incidente (hoy no tiene). Los pedidos ya tienen comentarios en lista simple con push al autor (`POST /api/requerimientos/[id]/comentarios`): son el modelo a seguir.
+- **Fotos en avisos:** hasta 3 por aviso, con la misma subida de fotos que ya usa el formulario (`ImageUpload`). Los avisos que ya existen con una foto se siguen viendo. Cómo se guardan (cambio en el esquema y migración) se decide en `/story HU-29`.
+- **Comentarios en incidentes:** lista simple, uno debajo del otro, como en pedidos (navigator, 2026-12-05). Comenta cualquiera que pueda ver el incidente: un vecino solo los que son `visibleVecinos`; seguridad y admin, todos (navigator, 2026-12-05). Al autor le llega un push si comenta otro, como en pedidos.
+- **Persistencia:** PostgreSQL con Prisma, con la receta de endpoint de `CLAUDE.md`.
+- **Stack:** el de `## Proyecto` en `CLAUDE.md`.
+
+**Fuera de alcance:** otras ciudades o ubicación por GPS de cada vecino, historial del clima, radar o mapas meteorológicos, alertas oficiales del SMN, configuración de la tarjeta por vecino, guardar datos del clima en la base. De la tanda 1: cerrar sesiones activas a mano o listar dispositivos, acortar los 90 días de la sesión, poner login al Wrapped, mover el recordatorio de parte a otro scheduler. De la tanda 2: los partes de turno (`mensajeParte` sigue completo), la vista previa del link, los oficios, el número de palabras por tipo o configurable. De la tanda 3: cambiar el nombre o la duración de la cookie de sesión, una lista de dominios externos permitidos en `callbackUrl`, ocultar del link compartido (`/r/…`) lo que se cerró después de compartirlo, el editor de encuestas para el admin, votaciones del barrio, exportar los resultados de la encuesta, preguntar por el uso de las secciones (sale de `VistaSeccion`). De la tanda 4: las "Ideas" del relevamiento (texto secundario a 7:1 con `gray-600`, bajar el peso de "Invitá a un vecino", los colores de las etiquetas de incidentes, el color de selección en avisos), los componentes compartidos `Boton` y `Campo`, las pantallas que el relevamiento no revisó (resto del admin, reportes, mapa, detalle de oficios, pedidos y mascotas, `mi-suscripcion`, partes, clima, seguridad) y la regresión visual automática. De la tanda 5: hilos o respuestas a un comentario (en pedidos o incidentes), editar o borrar comentarios, fotos dentro de los comentarios, comentarios en avisos o mascotas, más de 3 fotos por aviso.
 
 ## ✅ HU-01 · Clima actual en el inicio
 Como **vecino** quiero **ver arriba del inicio la temperatura actual y si está soleado, nublado, lloviendo, etc.** para **saber cómo está el día sin salir de la app**.
@@ -231,6 +238,24 @@ Como **admin o vecino** quiero **leer los estados en verde, ámbar y gris de las
 - UX-4 y UX-6 en el admin: el error de las acciones de un usuario y de la cobranza (`red-600` sobre `red-50`, 4.36:1) y los estados en ámbar (`amber-600`, 3.20:1) llegan a 4.5:1 (`admin/usuarios/[id]/AccionesUsuario.tsx:75, 91, 103`, `admin/usuarios/page.tsx:128`, `admin/cobranza/CobranzaTabla.tsx:323`).
 - UX-6 en el resto: el verde del botón de compartir (`green-600` sobre blanco, 3.22:1, `src/components/notificaciones-externas/CompartirBoton.tsx:116`) y el gris de oficios (`gray-400`, 2.60:1, `oficios/page.tsx:393`) llegan a 4.5:1.
 
+## ✅ HU-29 · Un aviso lleva hasta 3 fotos
+Como **vecino** quiero **agregar hasta 3 fotos a un aviso** para **mostrar mejor lo que está pasando**.
+- En `/avisos/nuevo` se pueden subir hasta 3 fotos; con 3 cargadas, el formulario no ofrece agregar otra.
+- `POST /api/avisos` guarda hasta 3 fotos → `201`; con 4 o más → `400` con un mensaje claro.
+- La lista de `/avisos` muestra todas las fotos de cada aviso, y los avisos que ya existían con una foto se siguen viendo.
+
+## HU-30 · Se puede comentar un incidente
+Como **vecino** quiero **comentar un incidente que subió otro** para **aportar más datos de lo que pasó**.
+- El detalle de un incidente muestra sus comentarios, del más viejo al más nuevo, con nombre y fecha, y un formulario para comentar.
+- `POST /api/incidentes/[id]/comentarios` con texto → `201`; texto vacío → `400`; incidente que no existe → `404`.
+- Un vecino no puede comentar ni ver los comentarios de un incidente que no es visible para vecinos → `404`, igual que el detalle.
+
+## HU-31 · Al autor de un incidente le avisan cuando lo comentan
+Como **autor de un incidente** quiero **recibir un aviso cuando alguien lo comenta** para **contestar o completar los datos**.
+- Cuando otra persona comenta su incidente, al autor le llega un push con el nombre de quien comentó y el comienzo del texto, que abre el incidente.
+- Si el que comenta es el propio autor, no se manda push.
+- Si el push falla, el comentario se guarda igual (`201`).
+
 ## Notas
 - 2026-11-04 · (HU-05) En el plan Hobby de Vercel los crons son solo diarios: la push sale a una hora fija, así que una tormenta que se forma en el día puede no avisarse a tiempo. Hay que elegir la hora en `/story HU-05`.
 - 2026-11-04 · (HU-01) Los datos de Open-Meteo tienen licencia CC BY 4.0, que pide atribución: agregar un "Datos: Open-Meteo" chico en la tarjeta o en `/clima`. Su plan gratis es para uso no comercial; Vecindar cobra suscripción. Resuelto en HU-01: atribución en la tarjeta y plan gratis por ahora, con `OPEN_METEO_URL`/`OPEN_METEO_API_KEY` listas para pasar al plan comercial. **Pendiente:** decidir cuándo contratarlo.
@@ -312,3 +337,11 @@ Como **admin o vecino** quiero **leer los estados en verde, ámbar y gris de las
 - 2026-12-05 · (HU-28) `src/app/(dashboard)/admin/cobranza/CobranzaTabla.tsx` no pasa `prettier --check` desde antes de esta historia.
 - 2026-12-05 · (HU-28) `src/app/(dashboard)/admin/usuarios/page.tsx` no pasa `prettier --check` desde antes de esta historia.
 - 2026-12-05 · (HU-28) `src/app/(dashboard)/oficios/page.tsx` no pasa `prettier --check` desde antes de esta historia.
+- 2026-12-05 · (HU-29) `src/app/(dashboard)/avisos/page.tsx` no pasa `prettier --check` desde antes de esta historia.
+- 2026-12-05 · (HU-29) `src/app/(dashboard)/avisos/nuevo/page.tsx` no pasa `prettier --check` desde antes de esta historia.
+- 2026-12-05 · (HU-29) `/avisos` usa `key={url}` en las fotos: si un aviso trae dos veces la misma URL, la clave se repite. El schema no impide duplicados.
+- 2026-12-05 · (HU-29) `POST /api/uploads` decide el tipo del archivo con `file.type`, que declara el cliente, sin mirar los bytes.
+- 2026-12-05 · (HU-29, seguridad, hardening) `next.config.ts` deja que `next/image` optimice imágenes de cualquier `*.supabase.co` y `*.supabase.in`, más amplio que el origen exacto que exige `POST /api/avisos`. Afecta a todas las secciones. Si se quiere cerrar: limitar `remotePatterns` al host de `NEXT_PUBLIC_SUPABASE_URL` y la ruta del bucket.
+- 2026-12-05 · (HU-29, hardening) En `/avisos`, `CompartirEnGrupo` baja al montar hasta 3 fotos de 5 MB por aviso en cada navegador con Web Share, aunque el vecino no toque Compartir: datos móviles del público mayor. Si se quiere cerrar: bajar las fotos al tocar Compartir, o solo las de avisos visibles.
+- 2026-12-05 · (HU-29, hardening) En `POST /api/avisos` (`src/app/api/avisos/route.ts:21-37`) el tope `MAX_AVISOS_POR_DIA` es un `count` seguido de un `create`, sin transacción: con pedidos simultáneos un vecino puede pasarse del tope. Viene de antes de HU-29. Si se quiere cerrar: contar y crear dentro de una transacción serializable, o un índice/contador por autor y día.
+- 2026-12-05 · (HU-29) `POST /api/requerimientos` acepta cualquier cantidad de fotos y cualquier texto como foto (`z.array(z.string())`), sin el filtro de origen que HU-29 puso en avisos. Quedó fuera de alcance de HU-29.
