@@ -24,7 +24,12 @@ export async function POST(
 
   const incidente = await prisma.incidente.findUnique({
     where: { id: numId },
-    select: { id: true, visibleVecinos: true, reportadoPorId: true },
+    select: {
+      id: true,
+      visibleVecinos: true,
+      reportadoPorId: true,
+      reportadoPor: { select: { rol: true } },
+    },
   });
   if (!incidente) {
     return NextResponse.json({ error: "No encontrado" }, { status: 404 });
@@ -51,7 +56,10 @@ export async function POST(
     },
   });
 
-  if (incidente.reportadoPorId !== getUserId(session)) {
+  if (
+    incidente.reportadoPorId !== getUserId(session) &&
+    (incidente.visibleVecinos || incidente.reportadoPor.rol !== "VECINO")
+  ) {
     void enviarPushUsuario(incidente.reportadoPorId, {
       title: "💬 Nuevo comentario en tu incidente",
       body: `${nombreCompleto(comentario.usuario)}: ${parsed.data.texto.slice(0, 120)}`,

@@ -148,6 +148,8 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
       vi.mocked(prisma.incidente.findUnique).mockResolvedValue({
         id: 7,
         visibleVecinos: false,
+        reportadoPorId: 5,
+        reportadoPor: { rol: "SEGURIDAD" },
       } as never);
       vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
         id: 1,
@@ -291,4 +293,44 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
     expect(res.status).toBe(201);
     expect(enviarPushUsuario).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["VECINO", false],
+    ["ADMIN", true],
+    ["SEGURIDAD", true],
+    ["REFERENTE_MANZANA", true],
+    ["TESORERO", true],
+  ])(
+    "I-322 un ADMIN comenta el incidente 7 oculto de un autor %s, se avisa: %s",
+    async (rolAutor, seAvisa) => {
+      vi.mocked(auth).mockResolvedValue({
+        user: { id: "42", name: "Ana", email: "ana@x.com", role: "ADMIN" },
+      } as never);
+      vi.mocked(prisma.incidente.findUnique).mockResolvedValue({
+        id: 7,
+        visibleVecinos: false,
+        reportadoPorId: 5,
+        reportadoPor: { rol: rolAutor },
+      } as never);
+      vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
+        id: 1,
+        texto: "Vi una moto",
+        usuario: { id: 42, nombre: "Ana", apellido: "Paz", rol: "ADMIN" },
+      } as never);
+
+      const res = await POST(pedido({ texto: "Vi una moto" }), params("7"));
+
+      expect(res.status).toBe(201);
+      if (seAvisa) {
+        expect(enviarPushUsuario).toHaveBeenCalledWith(5, {
+          title: "💬 Nuevo comentario en tu incidente",
+          body: "Ana Paz: Vi una moto",
+          url: "/incidentes/7",
+          tag: "incidente-7",
+        });
+      } else {
+        expect(enviarPushUsuario).not.toHaveBeenCalled();
+      }
+    },
+  );
 });
