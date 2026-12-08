@@ -88,6 +88,11 @@ export type Requerimiento = Prisma.RequerimientoModel
  */
 export type ComentarioReq = Prisma.ComentarioReqModel
 /**
+ * Model ComentarioIncidente
+ * 
+ */
+export type ComentarioIncidente = Prisma.ComentarioIncidenteModel
+/**
  * Model MascotaPerdida
  * 
  */

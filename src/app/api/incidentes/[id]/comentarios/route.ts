@@ -1,0 +1,42 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma/client";
+import { requireSession, getUserId, parseId } from "@/lib/api/guard";
+import { respuestaValidacion } from "@/lib/api/validation";
+import { crearComentarioIncidenteSchema } from "@/lib/validation/incidentes";
+
+// ── POST /api/incidentes/[id]/comentarios ────────────────────────────────────
+// Body: { texto }
+export async function POST(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const guard = await requireSession();
+  if (guard.response) return guard.response;
+  const { session } = guard;
+
+  const { id } = await params;
+  const numId = parseId(id);
+  if (numId === null) {
+    return NextResponse.json({ error: "No encontrado" }, { status: 404 });
+  }
+
+  const parsed = crearComentarioIncidenteSchema.safeParse(
+    await req.json().catch(() => ({})),
+  );
+  if (!parsed.success) return respuestaValidacion(parsed.error);
+
+  const comentario = await prisma.comentarioIncidente.create({
+    data: {
+      incidenteId: numId,
+      usuarioId: getUserId(session),
+      texto: parsed.data.texto,
+    },
+    include: {
+      usuario: {
+        select: { id: true, nombre: true, apellido: true, rol: true },
+      },
+    },
+  });
+
+  return NextResponse.json(comentario, { status: 201 });
+}

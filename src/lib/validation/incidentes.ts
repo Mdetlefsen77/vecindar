@@ -19,5 +19,9 @@ export const actualizarIncidenteSchema = z.object({
   prioridad: z.enum(Prioridad).optional(),
 });
 
+export const crearComentarioIncidenteSchema = z.object({
+  texto: z.string().trim(),
+});
+
 export type CrearIncidenteInput = z.infer<typeof crearIncidenteSchema>;
 export type ActualizarIncidenteInput = z.infer<typeof actualizarIncidenteSchema>;
