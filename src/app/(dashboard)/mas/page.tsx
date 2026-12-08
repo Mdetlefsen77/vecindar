@@ -18,10 +18,17 @@ const SECCIONES_MAS: { seccion: Seccion; descripcion: string }[] = [
   { seccion: "partes", descripcion: "Lo que reporta la guardia" },
 ];
 
-const PANEL_POR_ROL: Record<string, { href: string; label: string }> = {
-  ADMIN: { href: "/admin", label: "Panel de administración" },
-  SEGURIDAD: { href: "/seguridad", label: "Panel de Seguridad" },
-  TESORERO: { href: "/admin/cobranza", label: "Cobranza" },
+const PANEL_POR_ROL: Record<
+  string,
+  { href: string; label: string; icono: IconoNombre }
+> = {
+  ADMIN: { href: "/admin", label: "Administración", icono: "admin" },
+  SEGURIDAD: {
+    href: "/seguridad",
+    label: "Panel de Seguridad",
+    icono: "seguridad",
+  },
+  TESORERO: { href: "/admin/cobranza", label: "Cobranza", icono: "cobranza" },
 };
 
 function FilaCuenta({
@@ -93,10 +100,14 @@ export default async function MasPage() {
           label="Mi suscripción"
         />
         {panel && (
-          <FilaCuenta href={panel.href} icono="inicio" label={panel.label} />
+          <FilaCuenta
+            href={panel.href}
+            icono={panel.icono}
+            label={panel.label}
+          />
         )}
         {esGestor(rol, GESTORES_REPORTES) && (
-          <FilaCuenta href="/reportes" icono="partes" label="Reportes" />
+          <FilaCuenta href="/reportes" icono="reportes" label="Reportes" />
         )}
       </section>
     </div>
