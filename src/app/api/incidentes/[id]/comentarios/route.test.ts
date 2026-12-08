@@ -134,4 +134,26 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
     expect(res.status).toBe(404);
     expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
   });
+
+  it.each([["REFERENTE_MANZANA"], ["TESORERO"], ["SEGURIDAD"], ["ADMIN"]])(
+    "I-302 %s comenta un incidente oculto y responde 201",
+    async (role) => {
+      vi.mocked(auth).mockResolvedValue({
+        user: { id: "42", name: "Ana", email: "ana@x.com", role },
+      } as never);
+      vi.mocked(prisma.incidente.findUnique).mockResolvedValue({
+        id: 7,
+        visibleVecinos: false,
+      } as never);
+      vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
+        id: 1,
+        texto: "hola",
+      } as never);
+
+      const res = await POST(pedido({ texto: "hola" }), params("7"));
+
+      expect(res.status).toBe(201);
+      expect(prisma.comentarioIncidente.create).toHaveBeenCalledTimes(1);
+    },
+  );
 });
