@@ -10,14 +10,20 @@ export default function ComentarioForm({
 }) {
   const router = useRouter();
   const [texto, setTexto] = useState("");
+  const [error, setError] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    await fetch(`/api/incidentes/${incidenteId}/comentarios`, {
+    const res = await fetch(`/api/incidentes/${incidenteId}/comentarios`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ texto }),
     });
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.error);
+      return;
+    }
     setTexto("");
     router.refresh();
   }
@@ -33,6 +39,7 @@ export default function ComentarioForm({
       <button type="submit" disabled={!texto.trim()}>
         Comentar
       </button>
+      {error && <p role="alert">{error}</p>}
     </form>
   );
 }

@@ -73,4 +73,30 @@ describe("ComentarioForm del incidente", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("I-311 con 400 muestra el error en un role alert y conserva el texto", async () => {
+    const mensaje = "El comentario puede tener hasta 1000 caracteres.";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 400,
+        json: async () => ({ error: mensaje }),
+      })),
+    );
+    try {
+      render(<ComentarioForm incidenteId={7} />);
+      const campo = screen.getByLabelText(
+        "Escribí un comentario",
+      ) as HTMLTextAreaElement;
+      fireEvent.change(campo, { target: { value: "Vi una moto" } });
+      fireEvent.click(screen.getByRole("button", { name: "Comentar" }));
+
+      const alerta = await screen.findByRole("alert");
+      expect(alerta.textContent).toBe(mensaje);
+      expect(campo.value).toBe("Vi una moto");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
