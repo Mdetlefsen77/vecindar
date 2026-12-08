@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next-auth/react", () => ({ signOut: vi.fn() }));
@@ -12,6 +18,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("./PushNotificationToggle", () => ({ default: () => null }));
 
 import MobileHeader from "./MobileHeader";
+import IconoSeccion, { type IconoNombre } from "./IconoSeccion";
 
 afterEach(cleanup);
 
@@ -42,7 +49,9 @@ describe("MobileHeader", () => {
       fireEvent.click(
         screen.getByRole("button", { name: "Abrir menú de cuenta" }),
       );
-      expect(screen.getByText(etiqueta)).toBeTruthy();
+      const bloqueUsuario = screen.getByText("Ana")
+        .parentElement as HTMLElement;
+      expect(within(bloqueUsuario).getByText(etiqueta)).toBeTruthy();
       expect(screen.queryByText(rol)).toBeNull();
     },
   );
@@ -61,4 +70,61 @@ describe("MobileHeader", () => {
       false,
     );
   });
+
+  type Enlace = { label: string; href: string; icono: IconoNombre };
+  const SUSCRIPCION: Enlace = {
+    label: "Mi suscripción",
+    href: "/mi-suscripcion",
+    icono: "suscripcion",
+  };
+  const REPORTES: Enlace = {
+    label: "Reportes",
+    href: "/reportes",
+    icono: "reportes",
+  };
+  const ADMIN: Enlace = {
+    label: "Administración",
+    href: "/admin",
+    icono: "admin",
+  };
+  const SEGURIDAD: Enlace = {
+    label: "Panel de Seguridad",
+    href: "/seguridad",
+    icono: "seguridad",
+  };
+  const COBRANZA: Enlace = {
+    label: "Cobranza",
+    href: "/admin/cobranza",
+    icono: "cobranza",
+  };
+  const POR_ROL: [string, Enlace[]][] = [
+    ["VECINO", [SUSCRIPCION]],
+    ["REFERENTE_MANZANA", [SUSCRIPCION]],
+    ["SEGURIDAD", [SUSCRIPCION, SEGURIDAD, REPORTES]],
+    ["TESORERO", [SUSCRIPCION, COBRANZA]],
+    ["ADMIN", [SUSCRIPCION, ADMIN, REPORTES]],
+  ];
+
+  it.each(POR_ROL)(
+    "I-326 con el menú abierto, %s ve sus accesos con su rótulo, href e ícono de 24 px",
+    (rol, esperados) => {
+      render(
+        <MobileHeader userName="Ana" userEmail="ana@x.com" userRole={rol} />,
+      );
+      fireEvent.click(
+        screen.getByRole("button", { name: "Abrir menú de cuenta" }),
+      );
+      const nav = screen.getByRole("navigation", { name: "Cuenta" });
+      expect(within(nav).getAllByRole("link")).toHaveLength(esperados.length);
+      for (const { label, href, icono } of esperados) {
+        const enlace = within(nav).getByRole("link", { name: label });
+        expect(enlace.getAttribute("href")).toBe(href);
+        const svg = enlace.querySelector("svg") as Element;
+        expect(svg.getAttribute("class")).toBe("w-6 h-6");
+        const esperado = render(<IconoSeccion nombre={icono} />).container
+          .firstElementChild as Element;
+        expect(svg.outerHTML).toBe(esperado.outerHTML);
+      }
+    },
+  );
 });

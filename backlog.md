@@ -1,6 +1,6 @@
 # Backlog · Vecindar
 
-HU-01..05: clima en el inicio. HU-06 en adelante: pendientes de `pendientes.md`, por tandas (tanda 1: HU-06..09; tanda 2: HU-10..12; tanda 3: HU-13..18). HU-19..28: tanda 4, arreglos de UX/UI del relevamiento del 2026-12-01.
+HU-01..05: clima en el inicio. HU-06 en adelante: pendientes de `pendientes.md`, por tandas (tanda 1: HU-06..09; tanda 2: HU-10..12; tanda 3: HU-13..18). HU-19..28: tanda 4, arreglos de UX/UI del relevamiento del 2026-12-01. HU-29..31: tanda 5. HU-32..43: tanda 6, estética de cuenta y encuesta, módulo de clima y El Niño.
 
 ## Decisiones del MVP
 **Clima (HU-01..05)**
@@ -47,7 +47,15 @@ HU-01..05: clima en el inicio. HU-06 en adelante: pendientes de `pendientes.md`,
 - **Persistencia:** PostgreSQL con Prisma, con la receta de endpoint de `CLAUDE.md`.
 - **Stack:** el de `## Proyecto` en `CLAUDE.md`.
 
-**Fuera de alcance:** otras ciudades o ubicación por GPS de cada vecino, historial del clima, radar o mapas meteorológicos, alertas oficiales del SMN, configuración de la tarjeta por vecino, guardar datos del clima en la base. De la tanda 1: cerrar sesiones activas a mano o listar dispositivos, acortar los 90 días de la sesión, poner login al Wrapped, mover el recordatorio de parte a otro scheduler. De la tanda 2: los partes de turno (`mensajeParte` sigue completo), la vista previa del link, los oficios, el número de palabras por tipo o configurable. De la tanda 3: cambiar el nombre o la duración de la cookie de sesión, una lista de dominios externos permitidos en `callbackUrl`, ocultar del link compartido (`/r/…`) lo que se cerró después de compartirlo, el editor de encuestas para el admin, votaciones del barrio, exportar los resultados de la encuesta, preguntar por el uso de las secciones (sale de `VistaSeccion`). De la tanda 4: las "Ideas" del relevamiento (texto secundario a 7:1 con `gray-600`, bajar el peso de "Invitá a un vecino", los colores de las etiquetas de incidentes, el color de selección en avisos), los componentes compartidos `Boton` y `Campo`, las pantallas que el relevamiento no revisó (resto del admin, reportes, mapa, detalle de oficios, pedidos y mascotas, `mi-suscripcion`, partes, clima, seguridad) y la regresión visual automática. De la tanda 5: hilos o respuestas a un comentario (en pedidos o incidentes), editar o borrar comentarios, fotos dentro de los comentarios, comentarios en avisos o mascotas, más de 3 fotos por aviso.
+**Tanda 6 · estética de cuenta y encuesta, módulo de clima y El Niño (HU-32..43)** · pedido del navigator (2026-12-08)
+- **Recurso:** los accesos que no son secciones del barrio (Mi suscripción, Panel de Seguridad, Cobranza, Reportes, Administración) en la barra lateral, el menú de cuenta del celular y `/mas`; la pantalla `/admin/encuesta`; la página `/clima`; los reportes de clima de los vecinos (nuevos); y una sección nueva "El Niño".
+- **Estética (HU-32..35):** salen del relevamiento del agente `ux` del 2026-12-08 sobre `main` en `4ce37be` (UX-1..13 de ese relevamiento, citados con `archivo:línea` en cada historia). Los accesos de cuenta y gestión quedan **grises a propósito**, con chip `bg-gray-100 text-gray-700` como hoy en `/mas`, porque no son secciones del barrio y la regla es "un color = una sección" (navigator, 2026-12-08). Lo que cambia es que cada uno tenga **un solo ícono y un solo rótulo** en los tres lugares, y que la barra lateral los separe del barrio.
+- **Clima (HU-36..40):** sigue saliendo de Open-Meteo, sin API key, con caché de Next; los datos del servicio no se guardan. Qué variables exactas se muestran se decide en `/story`. Lo nuevo que sí se guarda son los **reportes de los vecinos**: tipo (lluvia fuerte, granizo, viento…, la lista se decide en `/story`), detalle, foto y un punto en el mapa, con la subida de fotos de avisos (`ImageUpload`) y el selector de ubicación de incidentes (`SelectorUbicacionLazy`). Un reporte se ve **24 horas** y después deja de mostrarse, como los avisos que vencen (navigator, 2026-12-08). Cada reporte manda un push **a todos los vecinos aprobados, como mucho uno cada 30 minutos por tipo**, para que una misma tormenta no mande diez pushes (navigator, 2026-12-08).
+- **El Niño (HU-41..43):** sección nueva con su color en `src/lib/secciones.ts` (cuál se decide en `/story HU-41`; ni rojo ni uno ya usado). **Solo el admin publica** notas: noticias, información de interés y precauciones ante inundaciones; los vecinos las leen (navigator, 2026-12-08). La mochila de emergencia es contenido fijo de la sección.
+- **Persistencia:** PostgreSQL con Prisma, con la receta de endpoint de `CLAUDE.md`.
+- **Stack:** el de `## Proyecto` en `CLAUDE.md`.
+
+**Fuera de alcance:** otras ciudades o ubicación por GPS de cada vecino, historial del clima, radar o mapas meteorológicos, alertas oficiales del SMN, configuración de la tarjeta por vecino, guardar datos del clima en la base. De la tanda 1: cerrar sesiones activas a mano o listar dispositivos, acortar los 90 días de la sesión, poner login al Wrapped, mover el recordatorio de parte a otro scheduler. De la tanda 2: los partes de turno (`mensajeParte` sigue completo), la vista previa del link, los oficios, el número de palabras por tipo o configurable. De la tanda 3: cambiar el nombre o la duración de la cookie de sesión, una lista de dominios externos permitidos en `callbackUrl`, ocultar del link compartido (`/r/…`) lo que se cerró después de compartirlo, el editor de encuestas para el admin, votaciones del barrio, exportar los resultados de la encuesta, preguntar por el uso de las secciones (sale de `VistaSeccion`). De la tanda 4: las "Ideas" del relevamiento (texto secundario a 7:1 con `gray-600`, bajar el peso de "Invitá a un vecino", los colores de las etiquetas de incidentes, el color de selección en avisos), los componentes compartidos `Boton` y `Campo`, las pantallas que el relevamiento no revisó (resto del admin, reportes, mapa, detalle de oficios, pedidos y mascotas, `mi-suscripcion`, partes, clima, seguridad) y la regresión visual automática. De la tanda 5: hilos o respuestas a un comentario (en pedidos o incidentes), editar o borrar comentarios, fotos dentro de los comentarios, comentarios en avisos o mascotas, más de 3 fotos por aviso. De la tanda 6: un color propio para cada acceso de cuenta o gestión, los emojis del panel `/admin` y el chip en los títulos de las pantallas de destino (`/mi-suscripcion`, `/seguridad`, `/reportes`, `/admin`), la diferencia entre rondas y plegar rondas viejas en la encuesta, guardar o graficar datos de Open-Meteo, radar, alertas oficiales del SMN, comentar o confirmar un reporte de clima, editar o borrar un reporte (salvo que lo pida `/story`), notas de El Niño escritas por vecinos o referentes, comentarios en las notas, push por cada nota nueva de El Niño.
 
 ## ✅ HU-01 · Clima actual en el inicio
 Como **vecino** quiero **ver arriba del inicio la temperatura actual y si está soleado, nublado, lloviendo, etc.** para **saber cómo está el día sin salir de la app**.
@@ -256,6 +264,79 @@ Como **autor de un incidente** quiero **recibir un aviso cuando alguien lo comen
 - Si el que comenta es el propio autor, no se manda push.
 - Si el push falla, el comentario se guarda igual (`201`).
 
+## ✅ HU-32 · Cada acceso de cuenta y gestión tiene un solo ícono
+Como **vecino o gestor** quiero **reconocer Mi suscripción, mi panel y Reportes por el mismo ícono en todos lados** para **no confundirlos con una sección del barrio**.
+- UX-1: en `/mas`, Reportes deja de usar el ícono de Partes (`src/app/(dashboard)/mas/page.tsx:99`) y tiene uno propio, el gráfico de barras de `Sidebar.tsx:165`.
+- UX-2 y UX-3: Administración, Panel de Seguridad, Cobranza y Reportes tienen un ícono cada uno, el mismo en la barra lateral (`Sidebar.tsx:78-135,181-205`), el menú de cuenta (`MobileHeader.tsx:44-59,78-82,176`) y `/mas` (`mas/page.tsx:21-25,96`), sacado de `IconoSeccion`. Ninguno usa la casa de Inicio.
+- UX-3: un solo rótulo para el panel de administración en los tres lugares (hoy "Administración" y "Panel de administración").
+- UX-6: en el menú de cuenta los íconos pasan de 20 px a 24 px, como en la barra lateral y `/mas`.
+
+## HU-33 · La barra lateral separa el barrio de la cuenta y la gestión
+Como **vecino o gestor** quiero **ver aparte lo que es de mi cuenta y de la gestión** para **encontrar las secciones del barrio sin mezclarlas**.
+- UX-5: en la barra lateral, Mi suscripción, Panel de Seguridad, Cobranza, Reportes y Administración van en un grupo aparte, bajo un separador con un rótulo visible (como "Tu cuenta" en `/mas`). El texto exacto se decide en `/story`.
+- UX-4: un acceso de ese grupo, cuando está activo, se marca en gris neutro y no con el azul de Mapa (`Sidebar.tsx:275,281`).
+- El chip de esos accesos es gris (`bg-gray-100 text-gray-700`), igual que en `/mas`.
+- _Pendiente de HU-32:_ "Salir" tiene un ícono de 20 px (`w-5 h-5`, `MobileHeader.tsx:14` y `Sidebar.tsx`) y los accesos de arriba de 24 px: en el menú de cuenta su texto arranca 4 px más a la izquierda. Llevarlo a `w-6 h-6` en los dos menús (o un ancho fijo para los íconos).
+
+## HU-34 · Los resultados de la encuesta se leen de un vistazo
+Como **admin** quiero **ver en cada ronda los tres resultados con la misma forma y su escala** para **entenderlos sin adivinar**.
+- UX-7: las tres tarjetas (facilidad, "se lee bien" y NPS, `src/app/(dashboard)/admin/encuesta/page.tsx:72-92`) tienen la misma estructura: rótulo, número grande y desglose.
+- UX-8: la facilidad dice su escala ("4,2 de 5").
+- UX-13: el NPS explica debajo los cortes y la escala (promotores 9-10, pasivos 7-8, detractores 0-6; va de −100 a 100).
+- UX-12: el mensaje de ronda sin respuestas (`page.tsx:54`) pasa a `text-gray-600`.
+
+## HU-35 · La pantalla de la encuesta se recorre sin cajas vacías
+Como **admin** quiero **volver al panel, saber de qué ronda se trata y no ver listas vacías** para **recorrer la pantalla sin confundirme**.
+- UX-10: arriba del título hay un "← Admin" que vuelve a `/admin`, como en cobranza.
+- UX-11: cada ronda se nombra en castellano ("4.º trimestre de 2026") y no con la clave interna "2026-T4".
+- UX-9: si nadie escribió en "¿Qué te gusta?" o "¿Qué cambiarías?", aparece "Nadie escribió en esta pregunta" en vez de una caja vacía.
+- Un comentario largo sin espacios no desborda a 320 px de ancho (`page.tsx:99,109`, WCAG 1.4.10).
+
+## HU-36 · El clima muestra el detalle de hoy
+Como **vecino** quiero **ver en `/clima` cómo está el día ahora: viento, lluvia caída y más datos** para **decidir si salgo, riego o guardo el auto**.
+- `/clima` muestra arriba "Ahora" y "Hoy": temperatura y sensación térmica, viento en km/h y ráfagas, humedad, máxima y mínima, y milímetros de lluvia caídos en el día, además de lo que ya muestra. La lista final de datos de Open-Meteo se decide en `/story`.
+- Si hay clima fuerte hoy o mañana (la misma regla que el aviso del inicio, `climaFuerte`), el aviso aparece arriba de `/clima`.
+- Un dato que Open-Meteo no trae no se muestra (nunca "undefined" ni "NaN"); si el servicio falla, la página dice que no pudo traer el pronóstico, como hoy.
+
+## HU-37 · Los próximos días traen lluvia en milímetros y viento
+Como **vecino** quiero **ver para los próximos días cuánta lluvia y cuánto viento se espera** para **prepararme con tiempo**.
+- Cada día del pronóstico muestra, además de lo que ya tiene, los milímetros de lluvia esperados y el viento máximo en km/h.
+- Cuántos días se muestran (hoy son 3) se decide en `/story`.
+
+## HU-38 · Un vecino reporta el clima con foto y lugar
+Como **vecino** quiero **avisar que en mi zona cae granizo o llueve fuerte, con una foto y el punto en el mapa** para **que el barrio sepa qué está pasando y dónde**.
+- En `/clima` hay un botón para reportar: tipo, detalle, foto y punto en el mapa.
+- `POST /api/clima/reportes` sin sesión → `401`; sin tipo o con un punto fuera del barrio → `400`; válido → `201` con el reporte.
+- `/clima` lista los reportes de las últimas 24 horas, del más nuevo al más viejo, con tipo, detalle, foto, quién y hace cuánto. Uno de hace más de 24 horas no aparece.
+
+## HU-39 · Los reportes de clima se ven en el mapa
+Como **vecino** quiero **ver en un mapa dónde están lloviendo piedras o cayendo agua** para **evitar esa zona o guardar el auto**.
+- Los reportes de las últimas 24 horas aparecen en el mapa (dónde: en `/clima`, en `/mapa` o en los dos, se decide en `/story`), cada uno con el ícono de su tipo.
+- Tocar un punto muestra el tipo, el detalle, la foto y hace cuánto.
+- Un reporte de hace más de 24 horas no aparece en el mapa.
+
+## HU-40 · Al barrio le llega un push cuando reportan el clima
+Como **vecino** quiero **recibir un aviso cuando alguien reporta granizo o lluvia fuerte** para **guardar el auto o cerrar las ventanas a tiempo**.
+- Al guardar un reporte, a todos los vecinos aprobados les llega un push con el tipo y el detalle, que abre `/clima`.
+- Como mucho un push cada 30 minutos por tipo: un segundo reporte de granizo dentro de esos 30 minutos se guarda pero no manda push.
+- Si el push falla, el reporte se guarda igual (`201`).
+
+## HU-41 · La sección El Niño con la mochila de emergencia
+Como **vecino** quiero **una sección El Niño con qué llevar en la mochila de emergencia y qué hacer ante una inundación** para **estar preparado**.
+- Hay una sección nueva "El Niño" con su color e ícono en `src/lib/secciones.ts`, en la barra lateral, `/mas` y el inicio si corresponde; `/el-nino` sin sesión redirige al login.
+- La sección muestra la mochila de emergencia como una lista que se lee fácil, y las precauciones básicas ante inundaciones. El texto se decide en `/story`.
+
+## HU-42 · El admin publica notas en El Niño
+Como **admin** quiero **publicar noticias e información de interés en El Niño** para **mantener al barrio informado**.
+- `POST /api/el-nino` como admin, con título y texto (foto y link opcionales) → `201`; sin título o sin texto → `400`; sin sesión → `401`; con otro rol → `403`.
+- Las notas aparecen en `/el-nino`, de la más nueva a la más vieja, debajo de la mochila de emergencia.
+- El admin tiene un formulario para publicar; los demás roles no lo ven.
+
+## HU-43 · El admin borra una nota de El Niño
+Como **admin** quiero **borrar una nota vieja o equivocada** para **que en El Niño quede solo información vigente**.
+- `DELETE /api/el-nino/[id]` como admin → la nota deja de verse; con otro rol → `403`; una nota que no existe → `404`.
+- En `/el-nino`, el admin ve un botón para borrar cada nota, con confirmación; los demás no lo ven.
+
 ## Notas
 - 2026-11-04 · (HU-05) En el plan Hobby de Vercel los crons son solo diarios: la push sale a una hora fija, así que una tormenta que se forma en el día puede no avisarse a tiempo. Hay que elegir la hora en `/story HU-05`.
 - 2026-11-04 · (HU-01) Los datos de Open-Meteo tienen licencia CC BY 4.0, que pide atribución: agregar un "Datos: Open-Meteo" chico en la tarjeta o en `/clima`. Su plan gratis es para uso no comercial; Vecindar cobra suscripción. Resuelto en HU-01: atribución en la tarjeta y plan gratis por ahora, con `OPEN_METEO_URL`/`OPEN_METEO_API_KEY` listas para pasar al plan comercial. **Pendiente:** decidir cuándo contratarlo.
@@ -359,3 +440,4 @@ Como **autor de un incidente** quiero **recibir un aviso cuando alguien lo comen
 - 2026-12-08 · (HU-30, seguridad) `parseId` (`src/lib/api/guard.ts:25`) usa `Number.parseInt`, que acepta prefijos: `/api/incidentes/7abc/comentarios` comenta el incidente 7. Endurecer a solo dígitos (`/^\d+$/`), con un test de tabla de bordes, para todas las rutas que lo usan.
 - 2026-12-08 · (HU-31) Los pushes de comentarios de pedidos, pánico e incidentes cortan el texto con `slice(0, 120)` sobre `.length` (UTF-16): un emoji justo en el borde queda partido y se ve como un carácter roto en el celular (`"a".repeat(119)+"😀"` → `"\ud83d"` al final). Si se quiere cerrar: cortar por code points (`Array.from`) en los tres, con un caso de emoji en el borde.
 - 2026-12-08 · (HU-31) Otras rutas mandan el push con `void enviarPush…(…)` sin `.catch` (por ejemplo `src/app/api/requerimientos/[id]/comentarios/route.ts:60`): si falla la búsqueda de suscripciones, el rechazo queda sin manejar. Sus tests con `mockRejectedValue` no lo detectan, porque el mock de vitest engancha un manejador a la promesa que devuelve y oculta el rechazo (ver I-323 de HU-31 para un test que sí lo detecta).
+- 2026-12-08 · (tanda 6, UX) Fuera del relevamiento: los accesos del panel `/admin` (`src/app/(dashboard)/admin/page.tsx:225-238`) usan emojis (📝, 💰, 🧰…), un tercer lenguaje de íconos, y ahí "Mapa del barrio" y "Pedidos" aparecen sin su color de sección. `Sidebar.tsx:30-61` y `MobileHeader.tsx:27` duplican íconos que ya están en `IconoSeccion` (sale con HU-32).

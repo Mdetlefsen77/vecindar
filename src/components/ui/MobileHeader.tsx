@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { signOut } from "next-auth/react";
 import PushNotificationToggle from "./PushNotificationToggle";
+import IconoSeccion, { type IconoNombre } from "./IconoSeccion";
 import { ETIQUETA_ROL } from "@/lib/usuarios";
 import { esGestor, GESTORES_REPORTES } from "@/lib/permisos";
 
@@ -24,61 +25,17 @@ const LogoutIcon = () => (
   </svg>
 );
 
-const WalletIcon = () => (
-  <svg
-    aria-hidden="true"
-    className="w-5 h-5"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth={1.8}
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M3 10h18M7 15h1m4 0h1m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-    />
-  </svg>
-);
-
-const PanelIcon = () => (
-  <svg
-    aria-hidden="true"
-    className="w-5 h-5"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth={1.8}
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M9 3v18m0-18h9a2 2 0 012 2v14a2 2 0 01-2 2H9m0-18H5a2 2 0 00-2 2v14a2 2 0 002 2h4"
-    />
-  </svg>
-);
-
-const ReportesIcon = () => (
-  <svg
-    aria-hidden="true"
-    className="w-5 h-5"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth={1.8}
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M9 17v-6m4 6V7m4 10v-3M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z"
-    />
-  </svg>
-);
-
-const PANEL_POR_ROL: Record<string, { href: string; label: string }> = {
-  ADMIN: { href: "/admin", label: "Panel de administración" },
-  SEGURIDAD: { href: "/seguridad", label: "Panel de Seguridad" },
-  TESORERO: { href: "/admin/cobranza", label: "Cobranza" },
+const PANEL_POR_ROL: Record<
+  string,
+  { href: string; label: string; icono: IconoNombre }
+> = {
+  ADMIN: { href: "/admin", label: "Administración", icono: "admin" },
+  SEGURIDAD: {
+    href: "/seguridad",
+    label: "Panel de Seguridad",
+    icono: "seguridad",
+  },
+  TESORERO: { href: "/admin/cobranza", label: "Cobranza", icono: "cobranza" },
 };
 
 interface MobileHeaderProps {
@@ -168,18 +125,18 @@ export default function MobileHeader({
             }}
           >
             <Link href="/mi-suscripcion" className={ITEM_CLASS}>
-              <WalletIcon />
+              <IconoSeccion nombre="suscripcion" />
               Mi suscripción
             </Link>
             {panel && (
               <Link href={panel.href} className={ITEM_CLASS}>
-                <PanelIcon />
+                <IconoSeccion nombre={panel.icono} />
                 {panel.label}
               </Link>
             )}
             {esGestor(userRole, GESTORES_REPORTES) && (
               <Link href="/reportes" className={ITEM_CLASS}>
-                <ReportesIcon />
+                <IconoSeccion nombre="reportes" />
                 Reportes
               </Link>
             )}
