@@ -323,6 +323,7 @@ export type IncidenteWhereInput = {
   lote?: Prisma.XOR<Prisma.LoteNullableScalarRelationFilter, Prisma.LoteWhereInput> | null
   manzana?: Prisma.XOR<Prisma.ManzanaNullableScalarRelationFilter, Prisma.ManzanaWhereInput> | null
   reportadoPor?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
+  comentarios?: Prisma.ComentarioIncidenteListRelationFilter
 }
 
 export type IncidenteOrderByWithRelationInput = {
@@ -345,6 +346,7 @@ export type IncidenteOrderByWithRelationInput = {
   lote?: Prisma.LoteOrderByWithRelationInput
   manzana?: Prisma.ManzanaOrderByWithRelationInput
   reportadoPor?: Prisma.UsuarioOrderByWithRelationInput
+  comentarios?: Prisma.ComentarioIncidenteOrderByRelationAggregateInput
 }
 
 export type IncidenteWhereUniqueInput = Prisma.AtLeast<{
@@ -370,6 +372,7 @@ export type IncidenteWhereUniqueInput = Prisma.AtLeast<{
   lote?: Prisma.XOR<Prisma.LoteNullableScalarRelationFilter, Prisma.LoteWhereInput> | null
   manzana?: Prisma.XOR<Prisma.ManzanaNullableScalarRelationFilter, Prisma.ManzanaWhereInput> | null
   reportadoPor?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
+  comentarios?: Prisma.ComentarioIncidenteListRelationFilter
 }, "id">
 
 export type IncidenteOrderByWithAggregationInput = {
@@ -434,6 +437,7 @@ export type IncidenteCreateInput = {
   lote?: Prisma.LoteCreateNestedOneWithoutIncidentesInput
   manzana?: Prisma.ManzanaCreateNestedOneWithoutIncidentesInput
   reportadoPor: Prisma.UsuarioCreateNestedOneWithoutIncidentesInput
+  comentarios?: Prisma.ComentarioIncidenteCreateNestedManyWithoutIncidenteInput
 }
 
 export type IncidenteUncheckedCreateInput = {
@@ -453,6 +457,7 @@ export type IncidenteUncheckedCreateInput = {
   visibleVecinos?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  comentarios?: Prisma.ComentarioIncidenteUncheckedCreateNestedManyWithoutIncidenteInput
 }
 
 export type IncidenteUpdateInput = {
@@ -471,6 +476,7 @@ export type IncidenteUpdateInput = {
   lote?: Prisma.LoteUpdateOneWithoutIncidentesNestedInput
   manzana?: Prisma.ManzanaUpdateOneWithoutIncidentesNestedInput
   reportadoPor?: Prisma.UsuarioUpdateOneRequiredWithoutIncidentesNestedInput
+  comentarios?: Prisma.ComentarioIncidenteUpdateManyWithoutIncidenteNestedInput
 }
 
 export type IncidenteUncheckedUpdateInput = {
@@ -490,6 +496,7 @@ export type IncidenteUncheckedUpdateInput = {
   visibleVecinos?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  comentarios?: Prisma.ComentarioIncidenteUncheckedUpdateManyWithoutIncidenteNestedInput
 }
 
 export type IncidenteCreateManyInput = {
@@ -634,6 +641,11 @@ export type IncidenteSumOrderByAggregateInput = {
   latitud?: Prisma.SortOrder
   longitud?: Prisma.SortOrder
   reportadoPorId?: Prisma.SortOrder
+}
+
+export type IncidenteScalarRelationFilter = {
+  is?: Prisma.IncidenteWhereInput
+  isNot?: Prisma.IncidenteWhereInput
 }
 
 export type IncidenteCreateNestedManyWithoutManzanaInput = {
@@ -783,6 +795,20 @@ export type EnumPrioridadFieldUpdateOperationsInput = {
   set?: $Enums.Prioridad
 }
 
+export type IncidenteCreateNestedOneWithoutComentariosInput = {
+  create?: Prisma.XOR<Prisma.IncidenteCreateWithoutComentariosInput, Prisma.IncidenteUncheckedCreateWithoutComentariosInput>
+  connectOrCreate?: Prisma.IncidenteCreateOrConnectWithoutComentariosInput
+  connect?: Prisma.IncidenteWhereUniqueInput
+}
+
+export type IncidenteUpdateOneRequiredWithoutComentariosNestedInput = {
+  create?: Prisma.XOR<Prisma.IncidenteCreateWithoutComentariosInput, Prisma.IncidenteUncheckedCreateWithoutComentariosInput>
+  connectOrCreate?: Prisma.IncidenteCreateOrConnectWithoutComentariosInput
+  upsert?: Prisma.IncidenteUpsertWithoutComentariosInput
+  connect?: Prisma.IncidenteWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.IncidenteUpdateToOneWithWhereWithoutComentariosInput, Prisma.IncidenteUpdateWithoutComentariosInput>, Prisma.IncidenteUncheckedUpdateWithoutComentariosInput>
+}
+
 export type IncidenteCreateWithoutManzanaInput = {
   tipo: $Enums.TipoIncidente
   descripcion: string
@@ -798,6 +824,7 @@ export type IncidenteCreateWithoutManzanaInput = {
   updatedAt?: Date | string
   lote?: Prisma.LoteCreateNestedOneWithoutIncidentesInput
   reportadoPor: Prisma.UsuarioCreateNestedOneWithoutIncidentesInput
+  comentarios?: Prisma.ComentarioIncidenteCreateNestedManyWithoutIncidenteInput
 }
 
 export type IncidenteUncheckedCreateWithoutManzanaInput = {
@@ -816,6 +843,7 @@ export type IncidenteUncheckedCreateWithoutManzanaInput = {
   visibleVecinos?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  comentarios?: Prisma.ComentarioIncidenteUncheckedCreateNestedManyWithoutIncidenteInput
 }
 
 export type IncidenteCreateOrConnectWithoutManzanaInput = {
@@ -881,6 +909,7 @@ export type IncidenteCreateWithoutLoteInput = {
   updatedAt?: Date | string
   manzana?: Prisma.ManzanaCreateNestedOneWithoutIncidentesInput
   reportadoPor: Prisma.UsuarioCreateNestedOneWithoutIncidentesInput
+  comentarios?: Prisma.ComentarioIncidenteCreateNestedManyWithoutIncidenteInput
 }
 
 export type IncidenteUncheckedCreateWithoutLoteInput = {
@@ -899,6 +928,7 @@ export type IncidenteUncheckedCreateWithoutLoteInput = {
   visibleVecinos?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  comentarios?: Prisma.ComentarioIncidenteUncheckedCreateNestedManyWithoutIncidenteInput
 }
 
 export type IncidenteCreateOrConnectWithoutLoteInput = {
@@ -942,6 +972,7 @@ export type IncidenteCreateWithoutReportadoPorInput = {
   updatedAt?: Date | string
   lote?: Prisma.LoteCreateNestedOneWithoutIncidentesInput
   manzana?: Prisma.ManzanaCreateNestedOneWithoutIncidentesInput
+  comentarios?: Prisma.ComentarioIncidenteCreateNestedManyWithoutIncidenteInput
 }
 
 export type IncidenteUncheckedCreateWithoutReportadoPorInput = {
@@ -960,6 +991,7 @@ export type IncidenteUncheckedCreateWithoutReportadoPorInput = {
   visibleVecinos?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  comentarios?: Prisma.ComentarioIncidenteUncheckedCreateNestedManyWithoutIncidenteInput
 }
 
 export type IncidenteCreateOrConnectWithoutReportadoPorInput = {
@@ -986,6 +1018,96 @@ export type IncidenteUpdateWithWhereUniqueWithoutReportadoPorInput = {
 export type IncidenteUpdateManyWithWhereWithoutReportadoPorInput = {
   where: Prisma.IncidenteScalarWhereInput
   data: Prisma.XOR<Prisma.IncidenteUpdateManyMutationInput, Prisma.IncidenteUncheckedUpdateManyWithoutReportadoPorInput>
+}
+
+export type IncidenteCreateWithoutComentariosInput = {
+  tipo: $Enums.TipoIncidente
+  descripcion: string
+  fechaHora?: Date | string
+  ubicacionText?: string | null
+  latitud?: number | null
+  longitud?: number | null
+  imagenes?: Prisma.IncidenteCreateimagenesInput | string[]
+  estado?: $Enums.EstadoIncidente
+  prioridad?: $Enums.Prioridad
+  visibleVecinos?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lote?: Prisma.LoteCreateNestedOneWithoutIncidentesInput
+  manzana?: Prisma.ManzanaCreateNestedOneWithoutIncidentesInput
+  reportadoPor: Prisma.UsuarioCreateNestedOneWithoutIncidentesInput
+}
+
+export type IncidenteUncheckedCreateWithoutComentariosInput = {
+  id?: number
+  tipo: $Enums.TipoIncidente
+  descripcion: string
+  fechaHora?: Date | string
+  loteId?: number | null
+  manzanaId?: number | null
+  ubicacionText?: string | null
+  latitud?: number | null
+  longitud?: number | null
+  reportadoPorId: number
+  imagenes?: Prisma.IncidenteCreateimagenesInput | string[]
+  estado?: $Enums.EstadoIncidente
+  prioridad?: $Enums.Prioridad
+  visibleVecinos?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type IncidenteCreateOrConnectWithoutComentariosInput = {
+  where: Prisma.IncidenteWhereUniqueInput
+  create: Prisma.XOR<Prisma.IncidenteCreateWithoutComentariosInput, Prisma.IncidenteUncheckedCreateWithoutComentariosInput>
+}
+
+export type IncidenteUpsertWithoutComentariosInput = {
+  update: Prisma.XOR<Prisma.IncidenteUpdateWithoutComentariosInput, Prisma.IncidenteUncheckedUpdateWithoutComentariosInput>
+  create: Prisma.XOR<Prisma.IncidenteCreateWithoutComentariosInput, Prisma.IncidenteUncheckedCreateWithoutComentariosInput>
+  where?: Prisma.IncidenteWhereInput
+}
+
+export type IncidenteUpdateToOneWithWhereWithoutComentariosInput = {
+  where?: Prisma.IncidenteWhereInput
+  data: Prisma.XOR<Prisma.IncidenteUpdateWithoutComentariosInput, Prisma.IncidenteUncheckedUpdateWithoutComentariosInput>
+}
+
+export type IncidenteUpdateWithoutComentariosInput = {
+  tipo?: Prisma.EnumTipoIncidenteFieldUpdateOperationsInput | $Enums.TipoIncidente
+  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
+  fechaHora?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ubicacionText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  imagenes?: Prisma.IncidenteUpdateimagenesInput | string[]
+  estado?: Prisma.EnumEstadoIncidenteFieldUpdateOperationsInput | $Enums.EstadoIncidente
+  prioridad?: Prisma.EnumPrioridadFieldUpdateOperationsInput | $Enums.Prioridad
+  visibleVecinos?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lote?: Prisma.LoteUpdateOneWithoutIncidentesNestedInput
+  manzana?: Prisma.ManzanaUpdateOneWithoutIncidentesNestedInput
+  reportadoPor?: Prisma.UsuarioUpdateOneRequiredWithoutIncidentesNestedInput
+}
+
+export type IncidenteUncheckedUpdateWithoutComentariosInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tipo?: Prisma.EnumTipoIncidenteFieldUpdateOperationsInput | $Enums.TipoIncidente
+  descripcion?: Prisma.StringFieldUpdateOperationsInput | string
+  fechaHora?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  loteId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  manzanaId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ubicacionText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  latitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitud?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  reportadoPorId?: Prisma.IntFieldUpdateOperationsInput | number
+  imagenes?: Prisma.IncidenteUpdateimagenesInput | string[]
+  estado?: Prisma.EnumEstadoIncidenteFieldUpdateOperationsInput | $Enums.EstadoIncidente
+  prioridad?: Prisma.EnumPrioridadFieldUpdateOperationsInput | $Enums.Prioridad
+  visibleVecinos?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type IncidenteCreateManyManzanaInput = {
@@ -1021,6 +1143,7 @@ export type IncidenteUpdateWithoutManzanaInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lote?: Prisma.LoteUpdateOneWithoutIncidentesNestedInput
   reportadoPor?: Prisma.UsuarioUpdateOneRequiredWithoutIncidentesNestedInput
+  comentarios?: Prisma.ComentarioIncidenteUpdateManyWithoutIncidenteNestedInput
 }
 
 export type IncidenteUncheckedUpdateWithoutManzanaInput = {
@@ -1039,6 +1162,7 @@ export type IncidenteUncheckedUpdateWithoutManzanaInput = {
   visibleVecinos?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  comentarios?: Prisma.ComentarioIncidenteUncheckedUpdateManyWithoutIncidenteNestedInput
 }
 
 export type IncidenteUncheckedUpdateManyWithoutManzanaInput = {
@@ -1092,6 +1216,7 @@ export type IncidenteUpdateWithoutLoteInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   manzana?: Prisma.ManzanaUpdateOneWithoutIncidentesNestedInput
   reportadoPor?: Prisma.UsuarioUpdateOneRequiredWithoutIncidentesNestedInput
+  comentarios?: Prisma.ComentarioIncidenteUpdateManyWithoutIncidenteNestedInput
 }
 
 export type IncidenteUncheckedUpdateWithoutLoteInput = {
@@ -1110,6 +1235,7 @@ export type IncidenteUncheckedUpdateWithoutLoteInput = {
   visibleVecinos?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  comentarios?: Prisma.ComentarioIncidenteUncheckedUpdateManyWithoutIncidenteNestedInput
 }
 
 export type IncidenteUncheckedUpdateManyWithoutLoteInput = {
@@ -1163,6 +1289,7 @@ export type IncidenteUpdateWithoutReportadoPorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lote?: Prisma.LoteUpdateOneWithoutIncidentesNestedInput
   manzana?: Prisma.ManzanaUpdateOneWithoutIncidentesNestedInput
+  comentarios?: Prisma.ComentarioIncidenteUpdateManyWithoutIncidenteNestedInput
 }
 
 export type IncidenteUncheckedUpdateWithoutReportadoPorInput = {
@@ -1181,6 +1308,7 @@ export type IncidenteUncheckedUpdateWithoutReportadoPorInput = {
   visibleVecinos?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  comentarios?: Prisma.ComentarioIncidenteUncheckedUpdateManyWithoutIncidenteNestedInput
 }
 
 export type IncidenteUncheckedUpdateManyWithoutReportadoPorInput = {
@@ -1201,6 +1329,35 @@ export type IncidenteUncheckedUpdateManyWithoutReportadoPorInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type IncidenteCountOutputType
+ */
+
+export type IncidenteCountOutputType = {
+  comentarios: number
+}
+
+export type IncidenteCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  comentarios?: boolean | IncidenteCountOutputTypeCountComentariosArgs
+}
+
+/**
+ * IncidenteCountOutputType without action
+ */
+export type IncidenteCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the IncidenteCountOutputType
+   */
+  select?: Prisma.IncidenteCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * IncidenteCountOutputType without action
+ */
+export type IncidenteCountOutputTypeCountComentariosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ComentarioIncidenteWhereInput
+}
 
 
 export type IncidenteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1223,6 +1380,8 @@ export type IncidenteSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   lote?: boolean | Prisma.Incidente$loteArgs<ExtArgs>
   manzana?: boolean | Prisma.Incidente$manzanaArgs<ExtArgs>
   reportadoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  comentarios?: boolean | Prisma.Incidente$comentariosArgs<ExtArgs>
+  _count?: boolean | Prisma.IncidenteCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["incidente"]>
 
 export type IncidenteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1293,6 +1452,8 @@ export type IncidenteInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   lote?: boolean | Prisma.Incidente$loteArgs<ExtArgs>
   manzana?: boolean | Prisma.Incidente$manzanaArgs<ExtArgs>
   reportadoPor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
+  comentarios?: boolean | Prisma.Incidente$comentariosArgs<ExtArgs>
+  _count?: boolean | Prisma.IncidenteCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type IncidenteIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lote?: boolean | Prisma.Incidente$loteArgs<ExtArgs>
@@ -1311,6 +1472,7 @@ export type $IncidentePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     lote: Prisma.$LotePayload<ExtArgs> | null
     manzana: Prisma.$ManzanaPayload<ExtArgs> | null
     reportadoPor: Prisma.$UsuarioPayload<ExtArgs>
+    comentarios: Prisma.$ComentarioIncidentePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1726,6 +1888,7 @@ export interface Prisma__IncidenteClient<T, Null = never, ExtArgs extends runtim
   lote<T extends Prisma.Incidente$loteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Incidente$loteArgs<ExtArgs>>): Prisma.Prisma__LoteClient<runtime.Types.Result.GetResult<Prisma.$LotePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   manzana<T extends Prisma.Incidente$manzanaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Incidente$manzanaArgs<ExtArgs>>): Prisma.Prisma__ManzanaClient<runtime.Types.Result.GetResult<Prisma.$ManzanaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   reportadoPor<T extends Prisma.UsuarioDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UsuarioDefaultArgs<ExtArgs>>): Prisma.Prisma__UsuarioClient<runtime.Types.Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  comentarios<T extends Prisma.Incidente$comentariosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Incidente$comentariosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ComentarioIncidentePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2202,6 +2365,30 @@ export type Incidente$manzanaArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   include?: Prisma.ManzanaInclude<ExtArgs> | null
   where?: Prisma.ManzanaWhereInput
+}
+
+/**
+ * Incidente.comentarios
+ */
+export type Incidente$comentariosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ComentarioIncidente
+   */
+  select?: Prisma.ComentarioIncidenteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ComentarioIncidente
+   */
+  omit?: Prisma.ComentarioIncidenteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ComentarioIncidenteInclude<ExtArgs> | null
+  where?: Prisma.ComentarioIncidenteWhereInput
+  orderBy?: Prisma.ComentarioIncidenteOrderByWithRelationInput | Prisma.ComentarioIncidenteOrderByWithRelationInput[]
+  cursor?: Prisma.ComentarioIncidenteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ComentarioIncidenteScalarFieldEnum | Prisma.ComentarioIncidenteScalarFieldEnum[]
 }
 
 /**

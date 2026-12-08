@@ -14,6 +14,7 @@ import {
 } from "@/lib/utils/sla";
 import CambiarEstadoIncidente from "./CambiarEstadoIncidente";
 import DetalleMapaMini from "./DetalleMapaMiniLazy";
+import ComentarioForm from "./ComentarioForm";
 import { esGestor, COMPARTIDORES_EXTERNOS } from "@/lib/permisos";
 import CompartirBoton from "@/components/notificaciones-externas/CompartirBoton";
 import { obtenerCompartido } from "@/lib/notificaciones-externas/compartir";
@@ -40,6 +41,14 @@ export default async function DetalleIncidentePage({ params }: Params) {
         },
       },
       lote: { select: { numero: true, manzana: { select: { numero: true } } } },
+      comentarios: {
+        include: {
+          usuario: {
+            select: { id: true, nombre: true, apellido: true, rol: true },
+          },
+        },
+        orderBy: { createdAt: "asc" },
+      },
     },
   });
 
@@ -246,6 +255,54 @@ export default async function DetalleIncidentePage({ params }: Params) {
           />
         </div>
       )}
+
+      <div className="mt-6">
+        <h2 className="text-sm font-semibold text-gray-700 mb-3">
+          Comentarios ({inc.comentarios.length})
+        </h2>
+        {inc.comentarios.length === 0 ? (
+          <p className="text-sm text-gray-500 mb-4">Aún no hay comentarios.</p>
+        ) : (
+          <ul className="space-y-3 mb-4">
+            {inc.comentarios.map((c) => (
+              <li
+                key={c.id}
+                className={`rounded-xl p-4 text-sm border ${
+                  c.usuario.rol === "ADMIN" || c.usuario.rol === "SEGURIDAD"
+                    ? "bg-blue-50 border-blue-100"
+                    : "bg-gray-50 border-gray-100"
+                }`}
+              >
+                <div className="flex items-center justify-between mb-1 text-xs">
+                  <span className="font-semibold text-gray-800">
+                    {nombreCompleto(c.usuario)}
+                    {c.usuario.rol === "ADMIN" && (
+                      <span className="ml-2 text-xs font-semibold px-1.5 py-0.5 rounded text-blue-700 bg-blue-100">
+                        Admin
+                      </span>
+                    )}
+                    {c.usuario.rol === "SEGURIDAD" && (
+                      <span className="ml-2 text-xs font-semibold px-1.5 py-0.5 rounded text-blue-700 bg-blue-100">
+                        Seguridad
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-gray-600">
+                    {new Date(c.createdAt).toLocaleDateString("es-AR", {
+                      day: "numeric",
+                      month: "short",
+                    })}
+                  </span>
+                </div>
+                <p className="text-gray-800 whitespace-pre-wrap break-words">
+                  {c.texto}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+        <ComentarioForm incidenteId={inc.id} />
+      </div>
     </div>
   );
 }

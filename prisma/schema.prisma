@@ -87,6 +87,7 @@ model Usuario {
   alertasAtendidas   AlertaPanico[]     @relation("AtiendeAlertas")
   requerimientos     Requerimiento[]
   comentariosReq     ComentarioReq[]
+  comentariosIncidentes ComentarioIncidente[]
   comentariosAlertas ComentarioAlerta[]
   mascotasPerdidas   MascotaPerdida[]
 
@@ -270,6 +271,7 @@ model Incidente {
   visibleVecinos Boolean         @default(true) // control de visibilidad
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
+  comentarios    ComentarioIncidente[]
 
   @@index([loteId])
   @@index([manzanaId])
@@ -400,6 +402,20 @@ model ComentarioReq {
   @@index([requerimientoId])
   @@index([usuarioId])
   @@map("comentarios_requerimientos")
+}
+
+model ComentarioIncidente {
+  id          Int       @id @default(autoincrement())
+  incidenteId Int
+  incidente   Incidente @relation(fields: [incidenteId], references: [id], onDelete: Cascade)
+  usuarioId   Int
+  usuario     Usuario   @relation(fields: [usuarioId], references: [id])
+  texto       String
+  createdAt   DateTime  @default(now())
+
+  @@index([incidenteId])
+  @@index([usuarioId])
+  @@map("comentarios_incidentes")
 }
 
 enum CategoriaReq {

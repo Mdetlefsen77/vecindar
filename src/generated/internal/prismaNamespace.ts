@@ -398,6 +398,7 @@ export const ModelName = {
   PushSubscription: 'PushSubscription',
   Requerimiento: 'Requerimiento',
   ComentarioReq: 'ComentarioReq',
+  ComentarioIncidente: 'ComentarioIncidente',
   MascotaPerdida: 'MascotaPerdida',
   CodigoInvitacion: 'CodigoInvitacion',
   TransicionEstado: 'TransicionEstado',
@@ -430,7 +431,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "manzana" | "lote" | "residente" | "usuario" | "suscripcion" | "pago" | "vistaSeccion" | "incidente" | "configSLA" | "alertaPanico" | "comentarioAlerta" | "pushSubscription" | "requerimiento" | "comentarioReq" | "mascotaPerdida" | "codigoInvitacion" | "transicionEstado" | "reporte" | "publicacionExterna" | "linkRastreable" | "clickLink" | "parteTurno" | "categoriaOficio" | "oficio" | "promoOficio" | "recomendacionOficio" | "reporteOficio" | "aviso" | "confirmacionAviso" | "alertaClima" | "respuestaEncuesta"
+    modelProps: "manzana" | "lote" | "residente" | "usuario" | "suscripcion" | "pago" | "vistaSeccion" | "incidente" | "configSLA" | "alertaPanico" | "comentarioAlerta" | "pushSubscription" | "requerimiento" | "comentarioReq" | "comentarioIncidente" | "mascotaPerdida" | "codigoInvitacion" | "transicionEstado" | "reporte" | "publicacionExterna" | "linkRastreable" | "clickLink" | "parteTurno" | "categoriaOficio" | "oficio" | "promoOficio" | "recomendacionOficio" | "reporteOficio" | "aviso" | "confirmacionAviso" | "alertaClima" | "respuestaEncuesta"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1467,6 +1468,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ComentarioReqCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ComentarioReqCountAggregateOutputType> | number
+        }
+      }
+    }
+    ComentarioIncidente: {
+      payload: Prisma.$ComentarioIncidentePayload<ExtArgs>
+      fields: Prisma.ComentarioIncidenteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ComentarioIncidenteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComentarioIncidentePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ComentarioIncidenteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComentarioIncidentePayload>
+        }
+        findFirst: {
+          args: Prisma.ComentarioIncidenteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComentarioIncidentePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ComentarioIncidenteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComentarioIncidentePayload>
+        }
+        findMany: {
+          args: Prisma.ComentarioIncidenteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComentarioIncidentePayload>[]
+        }
+        create: {
+          args: Prisma.ComentarioIncidenteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComentarioIncidentePayload>
+        }
+        createMany: {
+          args: Prisma.ComentarioIncidenteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ComentarioIncidenteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComentarioIncidentePayload>[]
+        }
+        delete: {
+          args: Prisma.ComentarioIncidenteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComentarioIncidentePayload>
+        }
+        update: {
+          args: Prisma.ComentarioIncidenteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComentarioIncidentePayload>
+        }
+        deleteMany: {
+          args: Prisma.ComentarioIncidenteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ComentarioIncidenteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ComentarioIncidenteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComentarioIncidentePayload>[]
+        }
+        upsert: {
+          args: Prisma.ComentarioIncidenteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComentarioIncidentePayload>
+        }
+        aggregate: {
+          args: Prisma.ComentarioIncidenteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateComentarioIncidente>
+        }
+        groupBy: {
+          args: Prisma.ComentarioIncidenteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ComentarioIncidenteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ComentarioIncidenteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ComentarioIncidenteCountAggregateOutputType> | number
         }
       }
     }
@@ -2973,6 +3048,17 @@ export const ComentarioReqScalarFieldEnum = {
 export type ComentarioReqScalarFieldEnum = (typeof ComentarioReqScalarFieldEnum)[keyof typeof ComentarioReqScalarFieldEnum]
 
 
+export const ComentarioIncidenteScalarFieldEnum = {
+  id: 'id',
+  incidenteId: 'incidenteId',
+  usuarioId: 'usuarioId',
+  texto: 'texto',
+  createdAt: 'createdAt'
+} as const
+
+export type ComentarioIncidenteScalarFieldEnum = (typeof ComentarioIncidenteScalarFieldEnum)[keyof typeof ComentarioIncidenteScalarFieldEnum]
+
+
 export const MascotaPerdidaScalarFieldEnum = {
   id: 'id',
   tipo: 'tipo',
@@ -3804,6 +3890,7 @@ export type GlobalOmitConfig = {
   pushSubscription?: Prisma.PushSubscriptionOmit
   requerimiento?: Prisma.RequerimientoOmit
   comentarioReq?: Prisma.ComentarioReqOmit
+  comentarioIncidente?: Prisma.ComentarioIncidenteOmit
   mascotaPerdida?: Prisma.MascotaPerdidaOmit
   codigoInvitacion?: Prisma.CodigoInvitacionOmit
   transicionEstado?: Prisma.TransicionEstadoOmit

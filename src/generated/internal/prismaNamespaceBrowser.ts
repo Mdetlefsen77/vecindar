@@ -65,6 +65,7 @@ export const ModelName = {
   PushSubscription: 'PushSubscription',
   Requerimiento: 'Requerimiento',
   ComentarioReq: 'ComentarioReq',
+  ComentarioIncidente: 'ComentarioIncidente',
   MascotaPerdida: 'MascotaPerdida',
   CodigoInvitacion: 'CodigoInvitacion',
   TransicionEstado: 'TransicionEstado',
@@ -304,6 +305,17 @@ export const ComentarioReqScalarFieldEnum = {
 } as const
 
 export type ComentarioReqScalarFieldEnum = (typeof ComentarioReqScalarFieldEnum)[keyof typeof ComentarioReqScalarFieldEnum]
+
+
+export const ComentarioIncidenteScalarFieldEnum = {
+  id: 'id',
+  incidenteId: 'incidenteId',
+  usuarioId: 'usuarioId',
+  texto: 'texto',
+  createdAt: 'createdAt'
+} as const
+
+export type ComentarioIncidenteScalarFieldEnum = (typeof ComentarioIncidenteScalarFieldEnum)[keyof typeof ComentarioIncidenteScalarFieldEnum]
 
 
 export const MascotaPerdidaScalarFieldEnum = {
