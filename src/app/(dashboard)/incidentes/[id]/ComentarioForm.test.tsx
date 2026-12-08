@@ -184,4 +184,21 @@ describe("ComentarioForm del incidente", () => {
       }
     },
   );
+
+  it("I-316 (a) montado con incidenteId 12 manda el fetch a /api/incidentes/12/comentarios", () => {
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({}) }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      render(<ComentarioForm incidenteId={12} />);
+      fireEvent.change(screen.getByLabelText("Escribí un comentario"), {
+        target: { value: "Vi una moto" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Comentar" }));
+
+      const [url] = fetchMock.mock.calls[0] as unknown as [string];
+      expect(url).toBe("/api/incidentes/12/comentarios");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
