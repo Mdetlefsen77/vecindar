@@ -158,4 +158,35 @@ describe("/incidentes/[id] · comentarios", () => {
     expect(html).toContain("Comentarios (0)");
     expect(html).toContain("Aún no hay comentarios.");
   });
+
+  it.each([
+    { rol: "ADMIN", etiqueta: "Admin", fondo: "bg-blue-50" },
+    { rol: "SEGURIDAD", etiqueta: "Seguridad", fondo: "bg-blue-50" },
+    { rol: "VECINO", etiqueta: null, fondo: "bg-gray-50" },
+  ])(
+    "I-305 el comentario de $rol va con $fondo y la etiqueta $etiqueta",
+    async ({ rol, etiqueta, fondo }) => {
+      vi.mocked(prisma.incidente.findUnique).mockResolvedValue({
+        ...incidente("ACTIVO"),
+        comentarios: [
+          {
+            id: 1,
+            texto: "Texto del comentario",
+            createdAt: new Date("2026-12-05T12:00:00Z"),
+            usuario: { id: "u2", nombre: "Luis", apellido: "Gómez", rol },
+          },
+        ],
+      } as never);
+      const html = renderToStaticMarkup(
+        await DetalleIncidentePage({ params: Promise.resolve({ id: "7" }) }),
+      );
+      const li = html.slice(html.indexOf("<li "), html.indexOf("</li>"));
+      expect(li).toContain("Texto del comentario");
+      expect(li).toContain(fondo);
+      for (const otra of ["Admin", "Seguridad"]) {
+        if (otra === etiqueta) expect(li).toContain(`>${otra}</span>`);
+        else expect(li).not.toContain(`>${otra}</span>`);
+      }
+    },
+  );
 });

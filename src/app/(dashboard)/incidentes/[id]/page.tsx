@@ -266,10 +266,26 @@ export default async function DetalleIncidentePage({ params }: Params) {
           {inc.comentarios.map((c) => (
             <li
               key={c.id}
-              className="rounded-xl p-4 text-sm bg-gray-50 border border-gray-100"
+              className={`rounded-xl p-4 text-sm border ${
+                c.usuario.rol === "ADMIN" || c.usuario.rol === "SEGURIDAD"
+                  ? "bg-blue-50 border-blue-100"
+                  : "bg-gray-50 border-gray-100"
+              }`}
             >
               <div className="flex items-center justify-between mb-1 text-xs text-gray-500">
-                <span>{nombreCompleto(c.usuario)}</span>
+                <span>
+                  {nombreCompleto(c.usuario)}
+                  {c.usuario.rol === "ADMIN" && (
+                    <span className="ml-2 text-xs font-semibold px-1.5 py-0.5 rounded text-blue-700 bg-blue-100">
+                      Admin
+                    </span>
+                  )}
+                  {c.usuario.rol === "SEGURIDAD" && (
+                    <span className="ml-2 text-xs font-semibold px-1.5 py-0.5 rounded text-blue-700 bg-blue-100">
+                      Seguridad
+                    </span>
+                  )}
+                </span>
                 <span>
                   {new Date(c.createdAt).toLocaleDateString("es-AR", {
                     day: "numeric",
