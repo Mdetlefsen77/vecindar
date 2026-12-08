@@ -182,4 +182,34 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
       },
     });
   });
+
+  it("I-318 (regresión) tabla del id del incidente: el 12 oculto responde 404 para un VECINO y un comentario válido en el 12 se crea con incidenteId 12", async () => {
+    vi.mocked(prisma.incidente.findUnique).mockImplementation((async (args: {
+      where: { id: number };
+    }) =>
+      args.where.id === 7
+        ? { id: 7, visibleVecinos: true }
+        : { id: 12, visibleVecinos: false }) as never);
+
+    // (a) el incidente 12 está oculto
+    const oculto = await POST(pedido({ texto: "Hola" }), params("12"));
+    expect(oculto.status).toBe(404);
+    expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
+
+    // (b) el incidente 12 visible se comenta con incidenteId 12
+    vi.mocked(prisma.incidente.findUnique).mockResolvedValue({
+      id: 12,
+      visibleVecinos: true,
+    } as never);
+    vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
+      id: 1,
+    } as never);
+    const res = await POST(pedido({ texto: "Hola" }), params("12"));
+    expect(res.status).toBe(201);
+    expect(prisma.comentarioIncidente.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { incidenteId: 12, usuarioId: 42, texto: "Hola" },
+      }),
+    );
+  });
 });
