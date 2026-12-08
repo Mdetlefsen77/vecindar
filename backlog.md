@@ -238,7 +238,7 @@ Como **admin o vecino** quiero **leer los estados en verde, ámbar y gris de las
 - UX-4 y UX-6 en el admin: el error de las acciones de un usuario y de la cobranza (`red-600` sobre `red-50`, 4.36:1) y los estados en ámbar (`amber-600`, 3.20:1) llegan a 4.5:1 (`admin/usuarios/[id]/AccionesUsuario.tsx:75, 91, 103`, `admin/usuarios/page.tsx:128`, `admin/cobranza/CobranzaTabla.tsx:323`).
 - UX-6 en el resto: el verde del botón de compartir (`green-600` sobre blanco, 3.22:1, `src/components/notificaciones-externas/CompartirBoton.tsx:116`) y el gris de oficios (`gray-400`, 2.60:1, `oficios/page.tsx:393`) llegan a 4.5:1.
 
-## HU-29 · Un aviso lleva hasta 3 fotos
+## ✅ HU-29 · Un aviso lleva hasta 3 fotos
 Como **vecino** quiero **agregar hasta 3 fotos a un aviso** para **mostrar mejor lo que está pasando**.
 - En `/avisos/nuevo` se pueden subir hasta 3 fotos; con 3 cargadas, el formulario no ofrece agregar otra.
 - `POST /api/avisos` guarda hasta 3 fotos → `201`; con 4 o más → `400` con un mensaje claro.
@@ -337,11 +337,11 @@ Como **autor de un incidente** quiero **recibir un aviso cuando alguien lo comen
 - 2026-12-05 · (HU-28) `src/app/(dashboard)/admin/cobranza/CobranzaTabla.tsx` no pasa `prettier --check` desde antes de esta historia.
 - 2026-12-05 · (HU-28) `src/app/(dashboard)/admin/usuarios/page.tsx` no pasa `prettier --check` desde antes de esta historia.
 - 2026-12-05 · (HU-28) `src/app/(dashboard)/oficios/page.tsx` no pasa `prettier --check` desde antes de esta historia.
-- 2026-12-05 · (HU-29) `src/lib/validation/avisos.ts` no pasa `prettier --check` desde antes de esta historia.
 - 2026-12-05 · (HU-29) `src/app/(dashboard)/avisos/page.tsx` no pasa `prettier --check` desde antes de esta historia.
 - 2026-12-05 · (HU-29) `src/app/(dashboard)/avisos/nuevo/page.tsx` no pasa `prettier --check` desde antes de esta historia.
-- 2026-12-05 · (HU-29) `POST /api/avisos` guarda la URL de cada foto tal como llega, no la versión validada: puede traer usuario (`https://x@…`), query, fragmento o `%2f` en la ruta. Guardar `origin + pathname` y rechazar `%2f`/`%5c` (barrido de seguridad de HU-29).
 - 2026-12-05 · (HU-29) `/avisos` usa `key={url}` en las fotos: si un aviso trae dos veces la misma URL, la clave se repite. El schema no impide duplicados.
 - 2026-12-05 · (HU-29) `POST /api/uploads` decide el tipo del archivo con `file.type`, que declara el cliente, sin mirar los bytes.
 - 2026-12-05 · (HU-29, seguridad, hardening) `next.config.ts` deja que `next/image` optimice imágenes de cualquier `*.supabase.co` y `*.supabase.in`, más amplio que el origen exacto que exige `POST /api/avisos`. Afecta a todas las secciones. Si se quiere cerrar: limitar `remotePatterns` al host de `NEXT_PUBLIC_SUPABASE_URL` y la ruta del bucket.
 - 2026-12-05 · (HU-29, hardening) En `/avisos`, `CompartirEnGrupo` baja al montar hasta 3 fotos de 5 MB por aviso en cada navegador con Web Share, aunque el vecino no toque Compartir: datos móviles del público mayor. Si se quiere cerrar: bajar las fotos al tocar Compartir, o solo las de avisos visibles.
+- 2026-12-05 · (HU-29, hardening) En `POST /api/avisos` (`src/app/api/avisos/route.ts:21-37`) el tope `MAX_AVISOS_POR_DIA` es un `count` seguido de un `create`, sin transacción: con pedidos simultáneos un vecino puede pasarse del tope. Viene de antes de HU-29. Si se quiere cerrar: contar y crear dentro de una transacción serializable, o un índice/contador por autor y día.
+- 2026-12-05 · (HU-29) `POST /api/requerimientos` acepta cualquier cantidad de fotos y cualquier texto como foto (`z.array(z.string())`), sin el filtro de origen que HU-29 puso en avisos. Quedó fuera de alcance de HU-29.
