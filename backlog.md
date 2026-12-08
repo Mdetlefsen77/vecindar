@@ -264,7 +264,7 @@ Como **autor de un incidente** quiero **recibir un aviso cuando alguien lo comen
 - Si el que comenta es el propio autor, no se manda push.
 - Si el push falla, el comentario se guarda igual (`201`).
 
-## HU-32 · Cada acceso de cuenta y gestión tiene un solo ícono
+## ✅ HU-32 · Cada acceso de cuenta y gestión tiene un solo ícono
 Como **vecino o gestor** quiero **reconocer Mi suscripción, mi panel y Reportes por el mismo ícono en todos lados** para **no confundirlos con una sección del barrio**.
 - UX-1: en `/mas`, Reportes deja de usar el ícono de Partes (`src/app/(dashboard)/mas/page.tsx:99`) y tiene uno propio, el gráfico de barras de `Sidebar.tsx:165`.
 - UX-2 y UX-3: Administración, Panel de Seguridad, Cobranza y Reportes tienen un ícono cada uno, el mismo en la barra lateral (`Sidebar.tsx:78-135,181-205`), el menú de cuenta (`MobileHeader.tsx:44-59,78-82,176`) y `/mas` (`mas/page.tsx:21-25,96`), sacado de `IconoSeccion`. Ninguno usa la casa de Inicio.
@@ -276,6 +276,7 @@ Como **vecino o gestor** quiero **ver aparte lo que es de mi cuenta y de la gest
 - UX-5: en la barra lateral, Mi suscripción, Panel de Seguridad, Cobranza, Reportes y Administración van en un grupo aparte, bajo un separador con un rótulo visible (como "Tu cuenta" en `/mas`). El texto exacto se decide en `/story`.
 - UX-4: un acceso de ese grupo, cuando está activo, se marca en gris neutro y no con el azul de Mapa (`Sidebar.tsx:275,281`).
 - El chip de esos accesos es gris (`bg-gray-100 text-gray-700`), igual que en `/mas`.
+- _Pendiente de HU-32:_ "Salir" tiene un ícono de 20 px (`w-5 h-5`, `MobileHeader.tsx:14` y `Sidebar.tsx`) y los accesos de arriba de 24 px: en el menú de cuenta su texto arranca 4 px más a la izquierda. Llevarlo a `w-6 h-6` en los dos menús (o un ancho fijo para los íconos).
 
 ## HU-34 · Los resultados de la encuesta se leen de un vistazo
 Como **admin** quiero **ver en cada ronda los tres resultados con la misma forma y su escala** para **entenderlos sin adivinar**.
