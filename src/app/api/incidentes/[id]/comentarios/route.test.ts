@@ -156,4 +156,13 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
       expect(prisma.comentarioIncidente.create).toHaveBeenCalledTimes(1);
     },
   );
+
+  it("I-308 sin sesión responde 401 y no guarda", async () => {
+    vi.mocked(auth).mockResolvedValue(null as never);
+
+    const res = await POST(pedido({ texto: "hola" }), params("7"));
+
+    expect(res.status).toBe(401);
+    expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
+  });
 });
