@@ -20,7 +20,11 @@ export const actualizarIncidenteSchema = z.object({
 });
 
 export const crearComentarioIncidenteSchema = z.object({
-  texto: z.string().trim().min(1, "El comentario no puede estar vacío."),
+  texto: z
+    .string()
+    .trim()
+    .min(1, "El comentario no puede estar vacío.")
+    .max(1000, "El comentario puede tener hasta 1000 caracteres."),
 });
 
 export type CrearIncidenteInput = z.infer<typeof crearIncidenteSchema>;

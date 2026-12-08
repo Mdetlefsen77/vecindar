@@ -82,4 +82,27 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
       expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
     },
   );
+
+  it("I-299 tabla de bordes del largo: 1000 pasa, 1001 responde 400, 1000 con espacios alrededor pasa", async () => {
+    vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
+      id: 1,
+    } as never);
+
+    const justo = await POST(pedido({ texto: "a".repeat(1000) }), params("7"));
+    expect(justo.status).toBe(201);
+
+    const conEspacios = await POST(
+      pedido({ texto: `  ${"a".repeat(1000)}  ` }),
+      params("7"),
+    );
+    expect(conEspacios.status).toBe(201);
+
+    vi.mocked(prisma.comentarioIncidente.create).mockClear();
+    const largo = await POST(pedido({ texto: "a".repeat(1001) }), params("7"));
+    expect(largo.status).toBe(400);
+    expect((await largo.json()).error).toBe(
+      "El comentario puede tener hasta 1000 caracteres.",
+    );
+    expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
+  });
 });
