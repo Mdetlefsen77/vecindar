@@ -250,7 +250,7 @@ Como **vecino** quiero **comentar un incidente que subió otro** para **aportar 
 - `POST /api/incidentes/[id]/comentarios` con texto → `201`; texto vacío → `400`; incidente que no existe → `404`.
 - Un vecino no puede comentar ni ver los comentarios de un incidente que no es visible para vecinos → `404`, igual que el detalle.
 
-## HU-31 · Al autor de un incidente le avisan cuando lo comentan
+## ✅ HU-31 · Al autor de un incidente le avisan cuando lo comentan
 Como **autor de un incidente** quiero **recibir un aviso cuando alguien lo comenta** para **contestar o completar los datos**.
 - Cuando otra persona comenta su incidente, al autor le llega un push con el nombre de quien comentó y el comienzo del texto, que abre el incidente.
 - Si el que comenta es el propio autor, no se manda push.
