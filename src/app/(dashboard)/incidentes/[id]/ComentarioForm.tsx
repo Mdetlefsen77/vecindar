@@ -11,15 +11,18 @@ export default function ComentarioForm({
   const router = useRouter();
   const [texto, setTexto] = useState("");
   const [error, setError] = useState("");
+  const [enviando, setEnviando] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setEnviando(true);
     const res = await fetch(`/api/incidentes/${incidenteId}/comentarios`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ texto }),
     });
+    setEnviando(false);
     if (!res.ok) {
       const data = await res.json();
       setError(data.error);
@@ -51,10 +54,10 @@ export default function ComentarioForm({
       <div className="flex justify-end mt-2">
         <button
           type="submit"
-          disabled={!texto.trim()}
+          disabled={!texto.trim() || enviando}
           className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
         >
-          Comentar
+          {enviando ? "Enviando..." : "Comentar"}
         </button>
       </div>
     </form>

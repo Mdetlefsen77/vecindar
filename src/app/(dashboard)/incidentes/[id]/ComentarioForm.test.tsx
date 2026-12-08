@@ -128,4 +128,25 @@ describe("ComentarioForm del incidente", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("I-314 con un fetch pendiente, dos clics seguidos envían una sola vez y el botón queda deshabilitado con Enviando...", () => {
+    const fetchMock = vi.fn(() => new Promise(() => {}));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      render(<ComentarioForm incidenteId={7} />);
+      const campo = screen.getByLabelText("Escribí un comentario");
+      fireEvent.change(campo, { target: { value: "Vi una moto" } });
+      const boton = screen.getByRole("button", {
+        name: "Comentar",
+      }) as HTMLButtonElement;
+      fireEvent.click(boton);
+      fireEvent.click(boton);
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(boton.disabled).toBe(true);
+      expect(boton.textContent).toBe("Enviando...");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
