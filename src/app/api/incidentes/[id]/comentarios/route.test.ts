@@ -105,4 +105,21 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
     );
     expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
   });
+
+  it("I-300 con ADMIN, un incidente que no existe o un id que no es número responde 404 y no guarda", async () => {
+    vi.mocked(auth).mockResolvedValue({
+      user: { id: "1", name: "Ad", email: "ad@x.com", role: "ADMIN" },
+    } as never);
+
+    vi.mocked(prisma.incidente.findUnique).mockResolvedValue(null as never);
+    const noExiste = await POST(pedido({ texto: "hola" }), params("7"));
+    expect(noExiste.status).toBe(404);
+    expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
+
+    vi.mocked(prisma.incidente.findUnique).mockClear();
+    const noNumero = await POST(pedido({ texto: "hola" }), params("abc"));
+    expect(noNumero.status).toBe(404);
+    expect(prisma.incidente.findUnique).not.toHaveBeenCalled();
+    expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
+  });
 });

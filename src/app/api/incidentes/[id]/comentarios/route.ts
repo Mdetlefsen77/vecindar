@@ -20,6 +20,14 @@ export async function POST(
     return NextResponse.json({ error: "No encontrado" }, { status: 404 });
   }
 
+  const incidente = await prisma.incidente.findUnique({
+    where: { id: numId },
+    select: { id: true },
+  });
+  if (!incidente) {
+    return NextResponse.json({ error: "No encontrado" }, { status: 404 });
+  }
+
   const parsed = crearComentarioIncidenteSchema.safeParse(
     await req.json().catch(() => ({})),
   );
