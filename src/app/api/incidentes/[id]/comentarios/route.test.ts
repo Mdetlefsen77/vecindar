@@ -140,6 +140,21 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
     expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
   });
 
+  it("I-324 un VECINO comenta el incidente 7 oculto de un SEGURIDAD y responde 404 sin guardar ni mandar push", async () => {
+    vi.mocked(prisma.incidente.findUnique).mockResolvedValue({
+      id: 7,
+      visibleVecinos: false,
+      reportadoPorId: 5,
+      reportadoPor: { rol: "SEGURIDAD" },
+    } as never);
+
+    const res = await POST(pedido({ texto: "hola" }), params("7"));
+
+    expect(res.status).toBe(404);
+    expect(prisma.comentarioIncidente.create).not.toHaveBeenCalled();
+    expect(enviarPushUsuario).not.toHaveBeenCalled();
+  });
+
   it.each([["REFERENTE_MANZANA"], ["TESORERO"], ["SEGURIDAD"], ["ADMIN"]])(
     "I-302 %s comenta un incidente oculto y responde 201",
     async (role) => {
