@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function ComentarioForm({
@@ -7,15 +8,18 @@ export default function ComentarioForm({
 }: {
   incidenteId: number;
 }) {
+  const router = useRouter();
   const [texto, setTexto] = useState("");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    fetch(`/api/incidentes/${incidenteId}/comentarios`, {
+    await fetch(`/api/incidentes/${incidenteId}/comentarios`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ texto }),
     });
+    setTexto("");
+    router.refresh();
   }
 
   return (

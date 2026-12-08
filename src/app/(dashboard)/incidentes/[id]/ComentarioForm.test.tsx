@@ -1,10 +1,22 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 
 import ComentarioForm from "./ComentarioForm";
 
-afterEach(() => cleanup());
+const refresh = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+
+afterEach(() => {
+  cleanup();
+  refresh.mockClear();
+});
 
 describe("ComentarioForm del incidente", () => {
   it("I-306 el campo admite 1000 caracteres, envía { texto } al POST del incidente 7 y el botón se deshabilita con vacío o solo espacios", () => {
@@ -37,6 +49,26 @@ describe("ComentarioForm del incidente", () => {
       expect(url).toBe("/api/incidentes/7/comentarios");
       expect(init.method).toBe("POST");
       expect(init.body).toBe('{"texto":"Vi una moto"}');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("I-310 con 201 refresca la página y deja el campo vacío", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, status: 201, json: async () => ({}) })),
+    );
+    try {
+      render(<ComentarioForm incidenteId={7} />);
+      const campo = screen.getByLabelText(
+        "Escribí un comentario",
+      ) as HTMLTextAreaElement;
+      fireEvent.change(campo, { target: { value: "Vi una moto" } });
+      fireEvent.click(screen.getByRole("button", { name: "Comentar" }));
+
+      await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+      expect(campo.value).toBe("");
     } finally {
       vi.unstubAllGlobals();
     }
