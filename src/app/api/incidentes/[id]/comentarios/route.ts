@@ -65,6 +65,8 @@ export async function POST(
       body: `${nombreCompleto(comentario.usuario)}: ${parsed.data.texto.slice(0, 120)}`,
       url: `/incidentes/${numId}`,
       tag: `incidente-${numId}`,
+    }).catch((error) => {
+      console.error("No se pudo enviar el push del comentario", error);
     });
   }
 

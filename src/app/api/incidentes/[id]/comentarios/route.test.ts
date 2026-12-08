@@ -40,6 +40,7 @@ beforeEach(() => {
     id: 7,
     visibleVecinos: true,
   } as never);
+  vi.mocked(enviarPushUsuario).mockResolvedValue(undefined);
 });
 
 describe("POST /api/incidentes/[id]/comentarios", () => {
@@ -292,6 +293,43 @@ describe("POST /api/incidentes/[id]/comentarios", () => {
 
     expect(res.status).toBe(201);
     expect(enviarPushUsuario).not.toHaveBeenCalled();
+  });
+
+  it("I-323 enviarPushUsuario rechaza, responde 201 con el comentario y no queda un rechazo sin manejar", async () => {
+    vi.mocked(prisma.incidente.findUnique).mockResolvedValue({
+      id: 7,
+      visibleVecinos: true,
+      reportadoPorId: 5,
+      reportadoPor: { rol: "VECINO" },
+    } as never);
+    vi.mocked(prisma.comentarioIncidente.create).mockResolvedValue({
+      id: 1,
+      texto: "Vi una moto",
+      usuario: { id: 42, nombre: "Ana", apellido: "Paz", rol: "VECINO" },
+    } as never);
+    vi.mocked(enviarPushUsuario).mockImplementationOnce(() => {
+      // El espía de vitest engancha un manejador a la promesa que devuelve y
+      // oculta el rechazo; con su primer `then` anulado, el rechazo queda sin
+      // manejar salvo que el código le ponga un `catch`.
+      const rechazo = Promise.reject(new Error("push caído"));
+      const thenReal = rechazo.then.bind(rechazo);
+      let primero = true;
+      rechazo.then = ((...args: Parameters<typeof thenReal>) => {
+        if (primero) {
+          primero = false;
+          return rechazo;
+        }
+        return thenReal(...args);
+      }) as typeof rechazo.then;
+      return rechazo;
+    });
+
+    const res = await POST(pedido({ texto: "Vi una moto" }), params("7"));
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(res.status).toBe(201);
+    expect((await res.json()).id).toBe(1);
+    expect(enviarPushUsuario).toHaveBeenCalledTimes(1);
   });
 
   it.each([
