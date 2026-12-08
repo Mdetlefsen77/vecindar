@@ -250,7 +250,7 @@ Como **vecino** quiero **comentar un incidente que subió otro** para **aportar 
 - `POST /api/incidentes/[id]/comentarios` con texto → `201`; texto vacío → `400`; incidente que no existe → `404`.
 - Un vecino no puede comentar ni ver los comentarios de un incidente que no es visible para vecinos → `404`, igual que el detalle.
 
-## HU-31 · Al autor de un incidente le avisan cuando lo comentan
+## ✅ HU-31 · Al autor de un incidente le avisan cuando lo comentan
 Como **autor de un incidente** quiero **recibir un aviso cuando alguien lo comenta** para **contestar o completar los datos**.
 - Cuando otra persona comenta su incidente, al autor le llega un push con el nombre de quien comentó y el comienzo del texto, que abre el incidente.
 - Si el que comenta es el propio autor, no se manda push.
@@ -357,3 +357,5 @@ Como **autor de un incidente** quiero **recibir un aviso cuando alguien lo comen
 - 2026-12-08 · (HU-30, seguridad) El detalle de incidente (`src/app/(dashboard)/incidentes/[id]/page.tsx`) trae los comentarios en el mismo `findUnique` antes del corte por visibilidad para vecinos. Hoy `notFound()` corta antes de mostrar nada; cargar los comentarios después del corte evitaría que un cambio futuro del render los deje pasar.
 - 2026-12-08 · (HU-30, UX) El aviso de error de los formularios de comentar (incidentes y pedidos, `ComentarioForm.tsx`) es texto suelto (`text-sm text-red-700 mt-1`); en "Reportar incidente" va en caja (`text-sm text-red-700 bg-red-50 rounded-lg px-4 py-2.5`). Unificar los dos formularios de comentar.
 - 2026-12-08 · (HU-30, seguridad) `parseId` (`src/lib/api/guard.ts:25`) usa `Number.parseInt`, que acepta prefijos: `/api/incidentes/7abc/comentarios` comenta el incidente 7. Endurecer a solo dígitos (`/^\d+$/`), con un test de tabla de bordes, para todas las rutas que lo usan.
+- 2026-12-08 · (HU-31) Los pushes de comentarios de pedidos, pánico e incidentes cortan el texto con `slice(0, 120)` sobre `.length` (UTF-16): un emoji justo en el borde queda partido y se ve como un carácter roto en el celular (`"a".repeat(119)+"😀"` → `"\ud83d"` al final). Si se quiere cerrar: cortar por code points (`Array.from`) en los tres, con un caso de emoji en el borde.
+- 2026-12-08 · (HU-31) Otras rutas mandan el push con `void enviarPush…(…)` sin `.catch` (por ejemplo `src/app/api/requerimientos/[id]/comentarios/route.ts:60`): si falla la búsqueda de suscripciones, el rechazo queda sin manejar. Sus tests con `mockRejectedValue` no lo detectan, porque el mock de vitest engancha un manejador a la promesa que devuelve y oculta el rechazo (ver I-323 de HU-31 para un test que sí lo detecta).

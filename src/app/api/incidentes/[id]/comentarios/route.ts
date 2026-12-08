@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma/client";
 import { requireSession, getUserId, parseId } from "@/lib/api/guard";
 import { respuestaValidacion } from "@/lib/api/validation";
 import { crearComentarioIncidenteSchema } from "@/lib/validation/incidentes";
+import { nombreCompleto } from "@/lib/usuarios";
+import { enviarPushUsuario } from "@/lib/push/enviarPush";
 
 // ── POST /api/incidentes/[id]/comentarios ────────────────────────────────────
 // Body: { texto }
@@ -22,7 +24,12 @@ export async function POST(
 
   const incidente = await prisma.incidente.findUnique({
     where: { id: numId },
-    select: { id: true, visibleVecinos: true },
+    select: {
+      id: true,
+      visibleVecinos: true,
+      reportadoPorId: true,
+      reportadoPor: { select: { rol: true } },
+    },
   });
   if (!incidente) {
     return NextResponse.json({ error: "No encontrado" }, { status: 404 });
@@ -48,6 +55,20 @@ export async function POST(
       },
     },
   });
+
+  if (
+    incidente.reportadoPorId !== getUserId(session) &&
+    (incidente.visibleVecinos || incidente.reportadoPor.rol !== "VECINO")
+  ) {
+    void enviarPushUsuario(incidente.reportadoPorId, {
+      title: "💬 Nuevo comentario en tu incidente",
+      body: `${nombreCompleto(comentario.usuario)}: ${parsed.data.texto.slice(0, 120)}`,
+      url: `/incidentes/${numId}`,
+      tag: `incidente-${numId}`,
+    }).catch((error) => {
+      console.error("No se pudo enviar el push del comentario", error);
+    });
+  }
 
   return NextResponse.json(comentario, { status: 201 });
 }
