@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+const MENSAJE_ERROR = "Error al enviar el comentario.";
+
 export default function ComentarioForm({
   incidenteId,
 }: {
@@ -17,19 +19,24 @@ export default function ComentarioForm({
     e.preventDefault();
     setError("");
     setEnviando(true);
-    const res = await fetch(`/api/incidentes/${incidenteId}/comentarios`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ texto }),
-    });
-    setEnviando(false);
-    if (!res.ok) {
-      const data = await res.json();
-      setError(data.error);
-      return;
+    try {
+      const res = await fetch(`/api/incidentes/${incidenteId}/comentarios`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ texto }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error ?? MENSAJE_ERROR);
+        return;
+      }
+      setTexto("");
+      router.refresh();
+    } catch {
+      setError(MENSAJE_ERROR);
+    } finally {
+      setEnviando(false);
     }
-    setTexto("");
-    router.refresh();
   }
 
   return (

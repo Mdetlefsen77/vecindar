@@ -149,4 +149,39 @@ describe("ComentarioForm del incidente", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it.each([
+    [
+      "falla de red",
+      () => vi.fn().mockRejectedValue(new Error("Failed to fetch")),
+    ],
+    [
+      "500 con cuerpo que no es JSON",
+      () =>
+        vi.fn().mockResolvedValue({
+          ok: false,
+          status: 500,
+          json: async () => {
+            throw new SyntaxError("Unexpected token <");
+          },
+        }),
+    ],
+  ])(
+    "I-315 con %s muestra Error al enviar el comentario. en un alert",
+    async (_caso, crearFetch) => {
+      vi.stubGlobal("fetch", crearFetch());
+      try {
+        render(<ComentarioForm incidenteId={7} />);
+        fireEvent.change(screen.getByLabelText("Escribí un comentario"), {
+          target: { value: "Vi una moto" },
+        });
+        fireEvent.click(screen.getByRole("button", { name: "Comentar" }));
+
+        const alerta = await screen.findByRole("alert");
+        expect(alerta.textContent).toBe("Error al enviar el comentario.");
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
 });
