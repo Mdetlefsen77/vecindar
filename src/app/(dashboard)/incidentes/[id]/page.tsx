@@ -40,6 +40,14 @@ export default async function DetalleIncidentePage({ params }: Params) {
         },
       },
       lote: { select: { numero: true, manzana: { select: { numero: true } } } },
+      comentarios: {
+        include: {
+          usuario: {
+            select: { id: true, nombre: true, apellido: true, rol: true },
+          },
+        },
+        orderBy: { createdAt: "asc" },
+      },
     },
   });
 
@@ -246,6 +254,31 @@ export default async function DetalleIncidentePage({ params }: Params) {
           />
         </div>
       )}
+
+      <div className="mt-6">
+        <h2 className="text-sm font-semibold text-gray-700 mb-3">
+          Comentarios ({inc.comentarios.length})
+        </h2>
+        <ul className="space-y-3 mb-4">
+          {inc.comentarios.map((c) => (
+            <li
+              key={c.id}
+              className="rounded-xl p-4 text-sm bg-gray-50 border border-gray-100"
+            >
+              <div className="flex items-center justify-between mb-1 text-xs text-gray-500">
+                <span>{nombreCompleto(c.usuario)}</span>
+                <span>
+                  {new Date(c.createdAt).toLocaleDateString("es-AR", {
+                    day: "numeric",
+                    month: "short",
+                  })}
+                </span>
+              </div>
+              <p className="text-gray-800 whitespace-pre-wrap">{c.texto}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
