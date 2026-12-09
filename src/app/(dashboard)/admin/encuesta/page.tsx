@@ -132,7 +132,7 @@ export default async function AdminEncuestaPage() {
                   {r.gusta.map((t, i) => (
                     <li
                       key={i}
-                      className="p-3 bg-white text-base text-gray-900"
+                      className="p-3 bg-white text-base text-gray-900 break-words"
                     >
                       {t}
                     </li>
@@ -151,7 +151,7 @@ export default async function AdminEncuestaPage() {
                   {r.cambiaria.map((t, i) => (
                     <li
                       key={i}
-                      className="p-3 bg-white text-base text-gray-900"
+                      className="p-3 bg-white text-base text-gray-900 break-words"
                     >
                       {t}
                     </li>

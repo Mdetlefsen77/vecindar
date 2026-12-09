@@ -235,6 +235,21 @@ describe("/admin/encuesta", () => {
     expect(cambiaria2).not.toContain("<ul");
   });
 
+  it("I-345 · un comentario largo sin espacios no desborda: cada comentario lleva break-words", async () => {
+    const largo = "x".repeat(80);
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10, largo, largo),
+    ]);
+    const salida = await html();
+    const g = salida.indexOf(PREGUNTAS_ENCUESTA.gusta);
+    const c = salida.indexOf(PREGUNTAS_ENCUESTA.cambiaria);
+    for (const tramo of [salida.slice(g, c), salida.slice(c)]) {
+      const items = [...tramo.matchAll(/<li [^>]*class="([^"]*)"/g)];
+      expect(items).toHaveLength(1);
+      expect(items[0][1].split(" ")).toContain("break-words");
+    }
+  });
+
   it("I-183 · no muestra el nombre de quien respondió", async () => {
     findMany.mockResolvedValue([
       {
