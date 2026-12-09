@@ -9,6 +9,12 @@ export function rondaActual(ahora = new Date()): string {
   return `${anio}-T${Math.ceil(mes / 3)}`;
 }
 
+/** Nombre de la ronda para mostrar: "2026-T4" → "4.º trimestre de 2026". */
+export function etiquetaRonda(ronda: string): string {
+  const [anio, trimestre] = ronda.split("-T");
+  return `${trimestre}.\u00BA trimestre de ${anio}`;
+}
+
 export const PREGUNTAS_ENCUESTA = {
   intro: "¿Nos contás cómo te va con la app? Son 5 preguntas",
   facilidad: "¿Qué tan fácil te resulta usar la app?",

@@ -51,7 +51,7 @@ describe("/admin/encuesta", () => {
       respuesta("2026-T4", 4, "NO", 3),
     ]);
     const salida = await html();
-    expect(salida).toContain("2026-T4");
+    expect(salida).toContain("4.\u00BA trimestre de 2026");
     expect(salida).toContain("3 respuestas");
     expect(salida).toContain("4,3");
     expect(salida).toContain("67%");
@@ -162,9 +162,30 @@ describe("/admin/encuesta", () => {
       respuesta("2026-T4", 5, "SI", 10),
     ]);
     const salida = await html();
-    expect(salida.indexOf("2026-T4")).toBeGreaterThan(-1);
-    expect(salida.indexOf("2026-T3")).toBeGreaterThan(-1);
-    expect(salida.indexOf("2026-T4")).toBeLessThan(salida.indexOf("2026-T3"));
+    expect(salida.indexOf("4.\u00BA trimestre de 2026")).toBeGreaterThan(-1);
+    expect(salida.indexOf("3.\u00BA trimestre de 2026")).toBeGreaterThan(-1);
+    expect(salida.indexOf("4.\u00BA trimestre de 2026")).toBeLessThan(
+      salida.indexOf("3.\u00BA trimestre de 2026"),
+    );
+  });
+
+  it("I-342 · los títulos de ronda dicen el trimestre en castellano y no la clave", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T1", 4, "SI", 9),
+      respuesta("2025-T4", 5, "SI", 10),
+    ]);
+    const salida = await html();
+    const titulos = [...salida.matchAll(/<h2 [^>]*>([^<]*)<\/h2>/g)].map(
+      (m) => m[1],
+    );
+    expect(titulos).toEqual([
+      "4.º trimestre de 2026",
+      "1.º trimestre de 2026",
+      "4.º trimestre de 2025",
+    ]);
+    expect(salida).not.toContain("2026-T4");
+    expect(salida).not.toContain("2026-T1");
+    expect(salida).not.toContain("2025-T4");
   });
 
   it("I-183 · no muestra el nombre de quien respondió", async () => {
@@ -208,7 +229,7 @@ describe("/admin/encuesta", () => {
   it("I-188 · sin respuestas muestra la ronda actual vacía, sin NaN", async () => {
     findMany.mockResolvedValue([]);
     const salida = await html();
-    expect(salida).toContain("2026-T4");
+    expect(salida).toContain("4.\u00BA trimestre de 2026");
     expect(salida).toContain("Todavía no hay respuestas en esta ronda");
     expect(salida).not.toContain("NaN");
   });
@@ -220,8 +241,8 @@ describe("/admin/encuesta", () => {
     ]);
     const salida = await html();
     const mensaje = "Todavía no hay respuestas en esta ronda";
-    const t4 = salida.indexOf("2026-T4");
-    const t3 = salida.indexOf("2026-T3");
+    const t4 = salida.indexOf("4.\u00BA trimestre de 2026");
+    const t3 = salida.indexOf("3.\u00BA trimestre de 2026");
     expect(salida.split(mensaje)).toHaveLength(2);
     expect(t4).toBeGreaterThan(-1);
     expect(t3).toBeGreaterThan(t4);

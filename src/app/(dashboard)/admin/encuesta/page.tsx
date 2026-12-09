@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma/client";
 import { esGestor, GESTORES_ENCUESTA } from "@/lib/permisos";
 import {
+  etiquetaRonda,
   OPCIONES_SE_LEE,
   PREGUNTAS_ENCUESTA,
   rondaActual,
@@ -53,7 +54,9 @@ export default async function AdminEncuestaPage() {
                 key={ronda}
                 className="border-2 border-gray-200 bg-white rounded-xl p-4 space-y-3"
               >
-                <h2 className="text-xl font-semibold text-gray-800">{ronda}</h2>
+                <h2 className="text-xl font-semibold text-gray-800">
+                  {etiquetaRonda(ronda)}
+                </h2>
                 <p className="bg-gray-50 rounded-xl p-6 text-center text-gray-600 text-base">
                   Todavía no hay respuestas en esta ronda
                 </p>
@@ -67,7 +70,9 @@ export default async function AdminEncuestaPage() {
               key={ronda}
               className="border-2 border-gray-200 bg-white rounded-xl p-4 space-y-4"
             >
-              <h2 className="text-xl font-semibold text-gray-800">{ronda}</h2>
+              <h2 className="text-xl font-semibold text-gray-800">
+                {etiquetaRonda(ronda)}
+              </h2>
               <p className="text-base text-gray-600 font-medium">
                 {r.total} {plural(r.total, "respuesta")}
               </p>
