@@ -71,6 +71,19 @@ describe("MobileHeader", () => {
     );
   });
 
+  it("I-332 con el menú abierto, el svg del botón Salir tiene w-6 h-6", () => {
+    render(
+      <MobileHeader userName="Ana" userEmail="ana@x.com" userRole="VECINO" />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Abrir menú de cuenta" }),
+    );
+    const salir = screen.getByRole("button", { name: "Salir" });
+    const svg = salir.querySelector("svg") as SVGElement;
+    expect(svg.classList.contains("w-6")).toBe(true);
+    expect(svg.classList.contains("h-6")).toBe(true);
+  });
+
   type Enlace = { label: string; href: string; icono: IconoNombre };
   const SUSCRIPCION: Enlace = {
     label: "Mi suscripción",

@@ -271,12 +271,12 @@ Como **vecino o gestor** quiero **reconocer Mi suscripción, mi panel y Reportes
 - UX-3: un solo rótulo para el panel de administración en los tres lugares (hoy "Administración" y "Panel de administración").
 - UX-6: en el menú de cuenta los íconos pasan de 20 px a 24 px, como en la barra lateral y `/mas`.
 
-## HU-33 · La barra lateral separa el barrio de la cuenta y la gestión
+## ✅ HU-33 · La barra lateral separa el barrio de la cuenta y la gestión
 Como **vecino o gestor** quiero **ver aparte lo que es de mi cuenta y de la gestión** para **encontrar las secciones del barrio sin mezclarlas**.
 - UX-5: en la barra lateral, Mi suscripción, Panel de Seguridad, Cobranza, Reportes y Administración van en un grupo aparte, bajo un separador con un rótulo visible (como "Tu cuenta" en `/mas`). El texto exacto se decide en `/story`.
 - UX-4: un acceso de ese grupo, cuando está activo, se marca en gris neutro y no con el azul de Mapa (`Sidebar.tsx:275,281`).
 - El chip de esos accesos es gris (`bg-gray-100 text-gray-700`), igual que en `/mas`.
-- _Pendiente de HU-32:_ "Salir" tiene un ícono de 20 px (`w-5 h-5`, `MobileHeader.tsx:14` y `Sidebar.tsx`) y los accesos de arriba de 24 px: en el menú de cuenta su texto arranca 4 px más a la izquierda. Llevarlo a `w-6 h-6` en los dos menús (o un ancho fijo para los íconos).
+- ✅ _Pendiente de HU-32 (cubierto por HU-33, I-331 e I-332):_ "Salir" tiene un ícono de 20 px (`w-5 h-5`, `MobileHeader.tsx:14` y `Sidebar.tsx`) y los accesos de arriba de 24 px: en el menú de cuenta su texto arranca 4 px más a la izquierda. Llevarlo a `w-6 h-6` en los dos menús (o un ancho fijo para los íconos).
 
 ## HU-34 · Los resultados de la encuesta se leen de un vistazo
 Como **admin** quiero **ver en cada ronda los tres resultados con la misma forma y su escala** para **entenderlos sin adivinar**.
@@ -441,3 +441,7 @@ Como **admin** quiero **borrar una nota vieja o equivocada** para **que en El Ni
 - 2026-12-08 · (HU-31) Los pushes de comentarios de pedidos, pánico e incidentes cortan el texto con `slice(0, 120)` sobre `.length` (UTF-16): un emoji justo en el borde queda partido y se ve como un carácter roto en el celular (`"a".repeat(119)+"😀"` → `"\ud83d"` al final). Si se quiere cerrar: cortar por code points (`Array.from`) en los tres, con un caso de emoji en el borde.
 - 2026-12-08 · (HU-31) Otras rutas mandan el push con `void enviarPush…(…)` sin `.catch` (por ejemplo `src/app/api/requerimientos/[id]/comentarios/route.ts:60`): si falla la búsqueda de suscripciones, el rechazo queda sin manejar. Sus tests con `mockRejectedValue` no lo detectan, porque el mock de vitest engancha un manejador a la promesa que devuelve y oculta el rechazo (ver I-323 de HU-31 para un test que sí lo detecta).
 - 2026-12-08 · (tanda 6, UX) Fuera del relevamiento: los accesos del panel `/admin` (`src/app/(dashboard)/admin/page.tsx:225-238`) usan emojis (📝, 💰, 🧰…), un tercer lenguaje de íconos, y ahí "Mapa del barrio" y "Pedidos" aparecen sin su color de sección. `Sidebar.tsx:30-61` y `MobileHeader.tsx:27` duplican íconos que ya están en `IconoSeccion` (sale con HU-32).
+- 2026-12-08 · (HU-33, UX) En el pie de la barra lateral, el texto "Salir" es `text-sm` (14 px, `Sidebar.tsx:244`) con `py-1`: por debajo de los 16 px y 48 px del resto, para un público mayor.
+- 2026-12-08 · (HU-33, UX) El chip del rol (`bg-blue-50 text-blue-700`, `Sidebar.tsx:239`) y el avatar (`Sidebar.tsx:226-227`) siguen en azul; desde HU-33 el azul queda solo para Mapa y pueden leerse como algo de esa sección.
+- 2026-12-08 · (HU-33, UX) El enlace SOS de la barra lateral no tiene `focus-visible:ring-*` propio (`Sidebar.tsx:156`), a diferencia del resto (`:174`): posible WCAG 2.4.7 si el foco del navegador no se ve sobre `bg-red-50`.
+- 2026-12-08 · (HU-33, UX) Los bordes de las secciones activas (`border-*-300` en `src/lib/secciones.ts`, por ejemplo blue-300 1.81:1 sobre blanco) no llegan a 3:1 (WCAG 1.4.11), y desde HU-33 pesan menos que el activo gris (`border-gray-500`, 4.84:1). Subirlos a `-400`/`-500` para que todos los activos pesen igual.

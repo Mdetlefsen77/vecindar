@@ -16,6 +16,8 @@ interface NavItem {
   roles?: string[];
   /** Sección del barrio: toma su color (ver src/lib/secciones.ts). */
   seccion?: Seccion;
+  /** Accesos de cuenta y gestión: van en el grupo "Tu cuenta". */
+  cuenta?: boolean;
 }
 
 function itemSeccion(seccion: Seccion, label?: string): NavItem {
@@ -62,7 +64,7 @@ const SosIcon = () => (
 const LogoutIcon = () => (
   <svg
     aria-hidden="true"
-    className="w-5 h-5"
+    className="w-6 h-6"
     fill="none"
     viewBox="0 0 24 24"
     stroke="currentColor"
@@ -89,29 +91,34 @@ const NAV_ITEMS: NavItem[] = [
   itemSeccion("partes", "Partes de guardia"),
   {
     href: "/mi-suscripcion",
+    cuenta: true,
     label: "Mi suscripción",
     icon: <IconoSeccion nombre="suscripcion" />,
   },
   {
     href: "/seguridad",
+    cuenta: true,
     label: "Panel de Seguridad",
     icon: <IconoSeccion nombre="seguridad" />,
     roles: ["SEGURIDAD"],
   },
   {
     href: "/admin/cobranza",
+    cuenta: true,
     label: "Cobranza",
     icon: <IconoSeccion nombre="cobranza" />,
     roles: ["TESORERO"],
   },
   {
     href: "/reportes",
+    cuenta: true,
     label: "Reportes",
     icon: <IconoSeccion nombre="reportes" />,
     roles: ["ADMIN", "SEGURIDAD"],
   },
   {
     href: "/admin",
+    cuenta: true,
     label: "Administración",
     icon: <IconoSeccion nombre="admin" />,
     roles: ["ADMIN"],
@@ -135,6 +142,49 @@ export default function Sidebar({
     (item) => !item.roles || item.roles.includes(userRole),
   );
 
+  const renderItem = (item: NavItem) => {
+    const isActive =
+      pathname === item.href || pathname.startsWith(item.href + "/");
+    const isSos = item.href === "/panico";
+
+    if (isSos) {
+      return (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={isActive ? "page" : undefined}
+          className={`flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold transition-all min-h-[48px] ${
+            isActive
+              ? "bg-red-600 text-white"
+              : "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200"
+          }`}
+        >
+          <span>{item.icon}</span>
+          <span>{item.label}</span>
+        </Link>
+      );
+    }
+
+    const estilo = item.seccion ? SECCIONES[item.seccion] : null;
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={isActive ? "page" : undefined}
+        className={`flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${
+          isActive
+            ? `border font-semibold ${estilo?.activo ?? "bg-gray-100 text-gray-900 border-gray-500"}`
+            : "border border-transparent text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+        }`}
+      >
+        <span className={estilo ? estilo.texto : "text-gray-700"}>
+          {item.icon}
+        </span>
+        <span>{item.label}</span>
+      </Link>
+    );
+  };
+
   return (
     <aside className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-white border-r border-gray-200 z-40 print:hidden">
       {/* Logo */}
@@ -154,56 +204,20 @@ export default function Sidebar({
         aria-label="Navegación principal"
         className="flex-1 px-4 py-4 space-y-1.5 overflow-y-auto"
       >
-        {visibleItems.map((item) => {
-          const isActive =
-            pathname === item.href || pathname.startsWith(item.href + "/");
-          const isSos = item.href === "/panico";
-
-          if (isSos) {
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? "page" : undefined}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-base font-semibold transition-all min-h-[48px] ${
-                  isActive
-                    ? "bg-red-600 text-white"
-                    : "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200"
-                }`}
-              >
-                <span>{item.icon}</span>
-                <span>{item.label}</span>
-              </Link>
-            );
-          }
-
-          const estilo = item.seccion ? SECCIONES[item.seccion] : null;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive ? "page" : undefined}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${
-                isActive
-                  ? `border font-semibold ${estilo?.activo ?? "bg-blue-50 text-blue-700 border-blue-200"}`
-                  : "border border-transparent text-gray-700 hover:bg-gray-100 hover:text-gray-900"
-              }`}
-            >
-              <span
-                className={
-                  estilo
-                    ? estilo.texto
-                    : isActive
-                      ? "text-blue-600"
-                      : "text-gray-500"
-                }
-              >
-                {item.icon}
-              </span>
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
+        {visibleItems.filter((item) => !item.cuenta).map(renderItem)}
+        <div
+          role="group"
+          aria-labelledby="grupo-cuenta-rotulo"
+          className="border-t border-gray-200 pt-3 space-y-1.5"
+        >
+          <p
+            id="grupo-cuenta-rotulo"
+            className="px-4 text-base font-semibold text-gray-600"
+          >
+            Tu cuenta
+          </p>
+          {visibleItems.filter((item) => item.cuenta).map(renderItem)}
+        </div>
       </nav>
 
       {/* Footer con usuario */}
