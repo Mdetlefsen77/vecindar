@@ -173,7 +173,7 @@ export default function Sidebar({
         aria-current={isActive ? "page" : undefined}
         className={`flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all min-h-[48px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${
           isActive
-            ? `border font-semibold ${estilo?.activo ?? "bg-gray-100 text-gray-900 border-gray-300"}`
+            ? `border font-semibold ${estilo?.activo ?? "bg-gray-100 text-gray-900 border-gray-500"}`
             : "border border-transparent text-gray-700 hover:bg-gray-50 hover:text-gray-900"
         }`}
       >

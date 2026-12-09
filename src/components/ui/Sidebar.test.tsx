@@ -171,7 +171,7 @@ describe("Sidebar", () => {
       expect(activos).toHaveLength(1);
       const activo = activos[0];
       expect(activo.textContent).toBe(label);
-      for (const c of ["bg-gray-100", "text-gray-900", "border-gray-300"]) {
+      for (const c of ["bg-gray-100", "text-gray-900", "border-gray-500"]) {
         expect(activo.classList.contains(c)).toBe(true);
       }
       const icono = activo.querySelector("span") as HTMLElement;
@@ -183,6 +183,15 @@ describe("Sidebar", () => {
       }
     },
   );
+  it("I-336 en /inicio el activo que no es sección tiene border-gray-500 y no border-gray-300", () => {
+    ruta.actual = "/inicio";
+    render(<Sidebar userName="Ana" userEmail="ana@x.com" userRole="VECINO" />);
+    const activo = screen
+      .getAllByRole("link")
+      .find((a) => a.getAttribute("aria-current") === "page") as HTMLElement;
+    expect(activo.classList.contains("border-gray-500")).toBe(true);
+    expect(activo.classList.contains("border-gray-300")).toBe(false);
+  });
   it("I-334 el rótulo 'Tu cuenta' es text-base y no text-sm", () => {
     render(<Sidebar userName="Ana" userEmail="ana@x.com" userRole="VECINO" />);
     const grupo = screen.getByRole("group", { name: "Tu cuenta" });
