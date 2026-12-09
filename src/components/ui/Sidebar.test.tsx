@@ -139,7 +139,7 @@ describe("Sidebar", () => {
       expect(id).toBeTruthy();
       const rotulo = document.getElementById(id) as HTMLElement;
       expect(rotulo.textContent).toBe("Tu cuenta");
-      for (const c of ["text-sm", "font-semibold", "text-gray-600"]) {
+      for (const c of ["text-base", "font-semibold", "text-gray-600"]) {
         expect(rotulo.classList.contains(c)).toBe(true);
       }
       expect(rotulo.classList.contains("sr-only")).toBe(false);
@@ -183,6 +183,16 @@ describe("Sidebar", () => {
       }
     },
   );
+  it("I-334 el rótulo 'Tu cuenta' es text-base y no text-sm", () => {
+    render(<Sidebar userName="Ana" userEmail="ana@x.com" userRole="VECINO" />);
+    const grupo = screen.getByRole("group", { name: "Tu cuenta" });
+    const rotulo = document.getElementById(
+      grupo.getAttribute("aria-labelledby") as string,
+    ) as HTMLElement;
+    expect(rotulo.classList.contains("text-base")).toBe(true);
+    expect(rotulo.classList.contains("text-sm")).toBe(false);
+  });
+
   it.each([
     ["ADMIN", ["Inicio", "Mi suscripción", "Administración", "Reportes"]],
     [

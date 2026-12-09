@@ -212,7 +212,7 @@ export default function Sidebar({
         >
           <p
             id="grupo-cuenta-rotulo"
-            className="px-4 text-sm font-semibold text-gray-600"
+            className="px-4 text-base font-semibold text-gray-600"
           >
             Tu cuenta
           </p>
