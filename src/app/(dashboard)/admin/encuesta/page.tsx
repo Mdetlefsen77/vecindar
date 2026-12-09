@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma/client";
 import { esGestor, GESTORES_ENCUESTA } from "@/lib/permisos";
@@ -42,9 +43,14 @@ export default async function AdminEncuestaPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-8">
-      <h1 className="text-2xl font-bold text-gray-900">
-        Resultados de la encuesta
-      </h1>
+      <div>
+        <Link href="/admin" className="text-base text-gray-600">
+          ← Admin
+        </Link>
+        <h1 className="text-2xl font-bold text-gray-900 mt-1">
+          Resultados de la encuesta
+        </h1>
+      </div>
       {[...porRonda]
         .sort(([a], [b]) => b.localeCompare(a))
         .map(([ronda, lista]) => {

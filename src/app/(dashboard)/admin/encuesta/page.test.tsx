@@ -188,6 +188,17 @@ describe("/admin/encuesta", () => {
     expect(salida).not.toContain("2025-T4");
   });
 
+  it("I-343 · antes del título hay un enlace \u201C← Admin\u201D al panel, en 16 px y gris oscuro", async () => {
+    findMany.mockResolvedValue([]);
+    const salida = await html();
+    const enlace = salida.match(/<a ([^>]*)>([^<]*)<\/a>/);
+    expect(enlace).not.toBeNull();
+    expect(enlace![2]).toBe("\u2190 Admin");
+    expect(enlace![1]).toContain('href="/admin"');
+    expect(enlace![1]).toContain('class="text-base text-gray-600"');
+    expect(salida.indexOf("<a ")).toBeLessThan(salida.indexOf("<h1"));
+  });
+
   it("I-183 · no muestra el nombre de quien respondió", async () => {
     findMany.mockResolvedValue([
       {
