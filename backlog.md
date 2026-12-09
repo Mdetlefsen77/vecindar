@@ -285,7 +285,7 @@ Como **admin** quiero **ver en cada ronda los tres resultados con la misma forma
 - UX-13: el NPS explica debajo los cortes y la escala (promotores 9-10, pasivos 7-8, detractores 0-6; va de −100 a 100).
 - UX-12: el mensaje de ronda sin respuestas (`page.tsx:54`) pasa a `text-gray-600`.
 
-## HU-35 · La pantalla de la encuesta se recorre sin cajas vacías
+## ✅ HU-35 · La pantalla de la encuesta se recorre sin cajas vacías
 Como **admin** quiero **volver al panel, saber de qué ronda se trata y no ver listas vacías** para **recorrer la pantalla sin confundirme**.
 - UX-10: arriba del título hay un "← Admin" que vuelve a `/admin`, como en cobranza.
 - UX-11: cada ronda se nombra en castellano ("4.º trimestre de 2026") y no con la clave interna "2026-T4".
@@ -445,3 +445,4 @@ Como **admin** quiero **borrar una nota vieja o equivocada** para **que en El Ni
 - 2026-12-08 · (HU-33, UX) El chip del rol (`bg-blue-50 text-blue-700`, `Sidebar.tsx:239`) y el avatar (`Sidebar.tsx:226-227`) siguen en azul; desde HU-33 el azul queda solo para Mapa y pueden leerse como algo de esa sección.
 - 2026-12-08 · (HU-33, UX) El enlace SOS de la barra lateral no tiene `focus-visible:ring-*` propio (`Sidebar.tsx:156`), a diferencia del resto (`:174`): posible WCAG 2.4.7 si el foco del navegador no se ve sobre `bg-red-50`.
 - 2026-12-08 · (HU-33, UX) Los bordes de las secciones activas (`border-*-300` en `src/lib/secciones.ts`, por ejemplo blue-300 1.81:1 sobre blanco) no llegan a 3:1 (WCAG 1.4.11), y desde HU-33 pesan menos que el activo gris (`border-gray-500`, 4.84:1). Subirlos a `-400`/`-500` para que todos los activos pesen igual.
+- 2026-12-09 · (HU-35, UX) El enlace "← Admin" de `/admin/cobranza` (`page.tsx:202-207`) es `text-sm text-gray-500` (14 px, 4.6:1); en `/admin/encuesta` se hizo `text-base text-gray-600` (16 px, 7.56:1). Unificar los enlaces de vuelta del admin: cobranza, oficios (`admin/oficios/page.tsx:65-67`) y usuarios (`admin/usuarios/page.tsx:117-124`) siguen en `text-sm text-gray-500`, y el de encuesta no tiene hover (UX-1 de la revisión de código de HU-35: `hover:text-gray-900 hover:underline`; I-343 mide la clase exacta, hay que ajustarlo).

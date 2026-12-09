@@ -51,7 +51,7 @@ describe("/admin/encuesta", () => {
       respuesta("2026-T4", 4, "NO", 3),
     ]);
     const salida = await html();
-    expect(salida).toContain("2026-T4");
+    expect(salida).toContain("4.\u00BA trimestre de 2026");
     expect(salida).toContain("3 respuestas");
     expect(salida).toContain("4,3");
     expect(salida).toContain("67%");
@@ -162,9 +162,92 @@ describe("/admin/encuesta", () => {
       respuesta("2026-T4", 5, "SI", 10),
     ]);
     const salida = await html();
-    expect(salida.indexOf("2026-T4")).toBeGreaterThan(-1);
-    expect(salida.indexOf("2026-T3")).toBeGreaterThan(-1);
-    expect(salida.indexOf("2026-T4")).toBeLessThan(salida.indexOf("2026-T3"));
+    expect(salida.indexOf("4.\u00BA trimestre de 2026")).toBeGreaterThan(-1);
+    expect(salida.indexOf("3.\u00BA trimestre de 2026")).toBeGreaterThan(-1);
+    expect(salida.indexOf("4.\u00BA trimestre de 2026")).toBeLessThan(
+      salida.indexOf("3.\u00BA trimestre de 2026"),
+    );
+  });
+
+  it("I-342 · los títulos de ronda dicen el trimestre en castellano y no la clave", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T1", 4, "SI", 9),
+      respuesta("2025-T4", 5, "SI", 10),
+    ]);
+    const salida = await html();
+    const titulos = [...salida.matchAll(/<h2 [^>]*>([^<]*)<\/h2>/g)].map(
+      (m) => m[1],
+    );
+    expect(titulos).toEqual([
+      "4.º trimestre de 2026",
+      "1.º trimestre de 2026",
+      "4.º trimestre de 2025",
+    ]);
+    expect(salida).not.toContain("2026-T4");
+    expect(salida).not.toContain("2026-T1");
+    expect(salida).not.toContain("2025-T4");
+  });
+
+  it("I-343 · antes del título hay un enlace \u201C← Admin\u201D al panel, en 16 px y gris oscuro", async () => {
+    findMany.mockResolvedValue([]);
+    const salida = await html();
+    const enlace = salida.match(/<a ([^>]*)>([^<]*)<\/a>/);
+    expect(enlace).not.toBeNull();
+    expect(enlace![2]).toBe("\u2190 Admin");
+    expect(enlace![1]).toContain('href="/admin"');
+    expect(enlace![1]).toContain('class="text-base text-gray-600"');
+    expect(salida.indexOf("<a ")).toBeLessThan(salida.indexOf("<h1"));
+  });
+
+  it("I-344 · la pregunta sin comentarios lo dice en gris oscuro y sin lista; la otra los muestra", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10, null, "Más letra"),
+      respuesta("2026-T3", 4, "SI", 10, "Los avisos", null),
+      respuesta("2026-T2", 4, "SI", 10),
+    ]);
+    const secciones = (await html()).split("<section").slice(1);
+    const mensaje =
+      '<p class="text-base text-gray-600">Nadie escribió en esta pregunta</p>';
+    const tramos = (seccion: string) => {
+      const g = seccion.indexOf(PREGUNTAS_ENCUESTA.gusta);
+      const c = seccion.indexOf(PREGUNTAS_ENCUESTA.cambiaria);
+      return [seccion.slice(g, c), seccion.slice(c)];
+    };
+    // 2026-T4: solo "gusta" vacío
+    const [gusta4, cambiaria4] = tramos(secciones[0]);
+    expect(gusta4).toContain(mensaje);
+    expect(gusta4).not.toContain("<ul");
+    expect(cambiaria4).not.toContain("Nadie escribió");
+    expect(cambiaria4).toContain("<ul");
+    expect(cambiaria4).toContain("Más letra");
+    // 2026-T3: solo "cambiaría" vacío
+    const [gusta3, cambiaria3] = tramos(secciones[1]);
+    expect(gusta3).not.toContain("Nadie escribió");
+    expect(gusta3).toContain("<ul");
+    expect(gusta3).toContain("Los avisos");
+    expect(cambiaria3).toContain(mensaje);
+    expect(cambiaria3).not.toContain("<ul");
+    // 2026-T2: las dos vacías
+    const [gusta2, cambiaria2] = tramos(secciones[2]);
+    expect(gusta2).toContain(mensaje);
+    expect(gusta2).not.toContain("<ul");
+    expect(cambiaria2).toContain(mensaje);
+    expect(cambiaria2).not.toContain("<ul");
+  });
+
+  it("I-345 · un comentario largo sin espacios no desborda: cada comentario lleva break-words", async () => {
+    const largo = "x".repeat(80);
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10, largo, largo),
+    ]);
+    const salida = await html();
+    const g = salida.indexOf(PREGUNTAS_ENCUESTA.gusta);
+    const c = salida.indexOf(PREGUNTAS_ENCUESTA.cambiaria);
+    for (const tramo of [salida.slice(g, c), salida.slice(c)]) {
+      const items = [...tramo.matchAll(/<li [^>]*class="([^"]*)"/g)];
+      expect(items).toHaveLength(1);
+      expect(items[0][1].split(" ")).toContain("break-words");
+    }
   });
 
   it("I-183 · no muestra el nombre de quien respondió", async () => {
@@ -208,7 +291,7 @@ describe("/admin/encuesta", () => {
   it("I-188 · sin respuestas muestra la ronda actual vacía, sin NaN", async () => {
     findMany.mockResolvedValue([]);
     const salida = await html();
-    expect(salida).toContain("2026-T4");
+    expect(salida).toContain("4.\u00BA trimestre de 2026");
     expect(salida).toContain("Todavía no hay respuestas en esta ronda");
     expect(salida).not.toContain("NaN");
   });
@@ -220,8 +303,8 @@ describe("/admin/encuesta", () => {
     ]);
     const salida = await html();
     const mensaje = "Todavía no hay respuestas en esta ronda";
-    const t4 = salida.indexOf("2026-T4");
-    const t3 = salida.indexOf("2026-T3");
+    const t4 = salida.indexOf("4.\u00BA trimestre de 2026");
+    const t3 = salida.indexOf("3.\u00BA trimestre de 2026");
     expect(salida.split(mensaje)).toHaveLength(2);
     expect(t4).toBeGreaterThan(-1);
     expect(t3).toBeGreaterThan(t4);

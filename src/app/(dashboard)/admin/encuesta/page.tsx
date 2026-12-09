@@ -1,8 +1,10 @@
 import { auth } from "@/lib/auth";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma/client";
 import { esGestor, GESTORES_ENCUESTA } from "@/lib/permisos";
 import {
+  etiquetaRonda,
   OPCIONES_SE_LEE,
   PREGUNTAS_ENCUESTA,
   rondaActual,
@@ -41,9 +43,14 @@ export default async function AdminEncuestaPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-8">
-      <h1 className="text-2xl font-bold text-gray-900">
-        Resultados de la encuesta
-      </h1>
+      <div>
+        <Link href="/admin" className="text-base text-gray-600">
+          ← Admin
+        </Link>
+        <h1 className="text-2xl font-bold text-gray-900 mt-1">
+          Resultados de la encuesta
+        </h1>
+      </div>
       {[...porRonda]
         .sort(([a], [b]) => b.localeCompare(a))
         .map(([ronda, lista]) => {
@@ -53,7 +60,9 @@ export default async function AdminEncuestaPage() {
                 key={ronda}
                 className="border-2 border-gray-200 bg-white rounded-xl p-4 space-y-3"
               >
-                <h2 className="text-xl font-semibold text-gray-800">{ronda}</h2>
+                <h2 className="text-xl font-semibold text-gray-800">
+                  {etiquetaRonda(ronda)}
+                </h2>
                 <p className="bg-gray-50 rounded-xl p-6 text-center text-gray-600 text-base">
                   Todavía no hay respuestas en esta ronda
                 </p>
@@ -67,7 +76,9 @@ export default async function AdminEncuestaPage() {
               key={ronda}
               className="border-2 border-gray-200 bg-white rounded-xl p-4 space-y-4"
             >
-              <h2 className="text-xl font-semibold text-gray-800">{ronda}</h2>
+              <h2 className="text-xl font-semibold text-gray-800">
+                {etiquetaRonda(ronda)}
+              </h2>
               <p className="text-base text-gray-600 font-medium">
                 {r.total} {plural(r.total, "respuesta")}
               </p>
@@ -112,23 +123,41 @@ export default async function AdminEncuestaPage() {
               <h3 className="font-semibold text-gray-800 text-lg">
                 {PREGUNTAS_ENCUESTA.gusta}
               </h3>
-              <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 overflow-hidden">
-                {r.gusta.map((t, i) => (
-                  <li key={i} className="p-3 bg-white text-base text-gray-900">
-                    {t}
-                  </li>
-                ))}
-              </ul>
+              {r.gusta.length === 0 ? (
+                <p className="text-base text-gray-600">
+                  Nadie escribió en esta pregunta
+                </p>
+              ) : (
+                <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 overflow-hidden">
+                  {r.gusta.map((t, i) => (
+                    <li
+                      key={i}
+                      className="p-3 bg-white text-base text-gray-900 break-words"
+                    >
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <h3 className="font-semibold text-gray-800 text-lg">
                 {PREGUNTAS_ENCUESTA.cambiaria}
               </h3>
-              <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 overflow-hidden">
-                {r.cambiaria.map((t, i) => (
-                  <li key={i} className="p-3 bg-white text-base text-gray-900">
-                    {t}
-                  </li>
-                ))}
-              </ul>
+              {r.cambiaria.length === 0 ? (
+                <p className="text-base text-gray-600">
+                  Nadie escribió en esta pregunta
+                </p>
+              ) : (
+                <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 overflow-hidden">
+                  {r.cambiaria.map((t, i) => (
+                    <li
+                      key={i}
+                      className="p-3 bg-white text-base text-gray-900 break-words"
+                    >
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
           );
         })}

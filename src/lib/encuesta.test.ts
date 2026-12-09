@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resultadosRonda, rondaActual } from "@/lib/encuesta";
+import { etiquetaRonda, resultadosRonda, rondaActual } from "@/lib/encuesta";
 import type { RespuestaRonda } from "@/lib/encuesta";
 
 describe("rondaActual", () => {
@@ -41,6 +41,17 @@ const resp = (o: Partial<RespuestaRonda> = {}): RespuestaRonda => ({
   gusta: null,
   cambiaria: null,
   ...o,
+});
+
+describe("etiquetaRonda", () => {
+  it.each([
+    ["2026-T1", "1.\u00BA trimestre de 2026"],
+    ["2026-T2", "2.\u00BA trimestre de 2026"],
+    ["2026-T3", "3.\u00BA trimestre de 2026"],
+    ["2025-T4", "4.\u00BA trimestre de 2025"],
+  ])("%s se nombra %s", (ronda, etiqueta) => {
+    expect(etiquetaRonda(ronda)).toBe(etiqueta);
+  });
 });
 
 describe("resultadosRonda", () => {
