@@ -117,4 +117,29 @@ describe("Sidebar", () => {
       }
     },
   );
+
+  it.each(POR_ROL)(
+    "I-328 %s ve en el grupo 'Tu cuenta' solo sus accesos de cuenta, con rótulo visible y separador",
+    (rol, esperados) => {
+      render(<Sidebar userName="Ana" userEmail="ana@x.com" userRole={rol} />);
+      const grupo = screen.getByRole("group", { name: "Tu cuenta" });
+      const enlaces = within(grupo)
+        .getAllByRole("link")
+        .map((a) => a.textContent);
+      expect(enlaces).toHaveLength(esperados.length);
+      expect([...enlaces].sort()).toEqual(esperados.map((e) => e.label).sort());
+
+      const id = grupo.getAttribute("aria-labelledby") as string;
+      expect(id).toBeTruthy();
+      const rotulo = document.getElementById(id) as HTMLElement;
+      expect(rotulo.textContent).toBe("Tu cuenta");
+      for (const c of ["text-sm", "font-semibold", "text-gray-600"]) {
+        expect(rotulo.classList.contains(c)).toBe(true);
+      }
+      expect(rotulo.classList.contains("sr-only")).toBe(false);
+      expect(grupo.getAttribute("aria-label")).toBeNull();
+      expect(grupo.classList.contains("border-t")).toBe(true);
+      expect(grupo.classList.contains("border-gray-200")).toBe(true);
+    },
+  );
 });
