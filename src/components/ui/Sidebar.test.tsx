@@ -217,6 +217,24 @@ describe("Sidebar", () => {
       }
     },
   );
+  it("I-335 en /mapa (ADMIN) los enlaces inactivos que no son sección tienen hover:bg-gray-50 y no hover:bg-gray-100", () => {
+    ruta.actual = "/mapa";
+    render(<Sidebar userName="Ana" userEmail="ana@x.com" userRole="ADMIN" />);
+    const nav = screen.getByRole("navigation", {
+      name: "Navegación principal",
+    });
+    for (const label of [
+      "Inicio",
+      "Mi suscripción",
+      "Reportes",
+      "Administración",
+    ]) {
+      const enlace = within(nav).getByRole("link", { name: label });
+      expect(enlace.getAttribute("aria-current")).toBeNull();
+      expect(enlace.classList.contains("hover:bg-gray-50")).toBe(true);
+      expect(enlace.classList.contains("hover:bg-gray-100")).toBe(false);
+    }
+  });
   it("I-331 el svg del botón Salir tiene w-6 h-6", () => {
     render(<Sidebar userName="Ana" userEmail="ana@x.com" userRole="VECINO" />);
     const salir = screen.getByRole("button", { name: /Salir/ });
