@@ -278,7 +278,7 @@ Como **vecino o gestor** quiero **ver aparte lo que es de mi cuenta y de la gest
 - El chip de esos accesos es gris (`bg-gray-100 text-gray-700`), igual que en `/mas`.
 - ✅ _Pendiente de HU-32 (cubierto por HU-33, I-331 e I-332):_ "Salir" tiene un ícono de 20 px (`w-5 h-5`, `MobileHeader.tsx:14` y `Sidebar.tsx`) y los accesos de arriba de 24 px: en el menú de cuenta su texto arranca 4 px más a la izquierda. Llevarlo a `w-6 h-6` en los dos menús (o un ancho fijo para los íconos).
 
-## HU-34 · Los resultados de la encuesta se leen de un vistazo
+## ✅ HU-34 · Los resultados de la encuesta se leen de un vistazo
 Como **admin** quiero **ver en cada ronda los tres resultados con la misma forma y su escala** para **entenderlos sin adivinar**.
 - UX-7: las tres tarjetas (facilidad, "se lee bien" y NPS, `src/app/(dashboard)/admin/encuesta/page.tsx:72-92`) tienen la misma estructura: rótulo, número grande y desglose.
 - UX-8: la facilidad dice su escala ("4,2 de 5").

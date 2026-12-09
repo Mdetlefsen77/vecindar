@@ -15,6 +15,9 @@ export const metadata = { title: "Encuesta — resultados" };
 const plural = (n: number, palabra: string) =>
   n === 1 ? palabra : palabra.endsWith("r") ? `${palabra}es` : `${palabra}s`;
 
+const conSigno = (nps: string) =>
+  nps.startsWith("-") ? `\u2212${nps.slice(1)}` : nps === "0" ? nps : `+${nps}`;
+
 export default async function AdminEncuestaPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
@@ -51,7 +54,7 @@ export default async function AdminEncuestaPage() {
                 className="border-2 border-gray-200 bg-white rounded-xl p-4 space-y-3"
               >
                 <h2 className="text-xl font-semibold text-gray-800">{ronda}</h2>
-                <p className="bg-gray-50 rounded-xl p-6 text-center text-gray-500 text-base">
+                <p className="bg-gray-50 rounded-xl p-6 text-center text-gray-600 text-base">
                   Todavía no hay respuestas en esta ronda
                 </p>
               </section>
@@ -70,24 +73,39 @@ export default async function AdminEncuestaPage() {
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="border-2 border-gray-200 bg-gray-50 rounded-xl p-4 flex flex-col gap-2">
-                  <p className="text-2xl font-bold text-gray-900 leading-none">
-                    Facilidad: {r.facilidad}
+                  <p className="text-base font-medium text-gray-600">
+                    Facilidad
+                  </p>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {r.facilidad} de 5
                   </p>
                 </div>
                 <div className="border-2 border-gray-200 bg-gray-50 rounded-xl p-4 flex flex-col gap-2">
-                  <p className="text-base text-gray-600 font-medium">
-                    Se lee bien: {r.seLeePct} · {si[1]} {r.seLee.si} · {mom[1]}{" "}
-                    {r.seLee.masOMenos} · {no[1]} {r.seLee.no}
+                  <p className="text-base font-medium text-gray-600">
+                    Se lee bien
+                  </p>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {r.seLeePct}
+                  </p>
+                  <p className="text-base text-gray-600">
+                    {si[1]} {r.seLee.si} · {mom[1]} {r.seLee.masOMenos} ·{" "}
+                    {no[1]} {r.seLee.no}
                   </p>
                 </div>
                 <div className="border-2 border-gray-200 bg-gray-50 rounded-xl p-4 flex flex-col gap-2">
-                  <p className="text-2xl text-gray-900 leading-none">
-                    NPS: <strong className="text-3xl font-bold">{r.nps}</strong>
+                  <p className="text-base font-medium text-gray-600">NPS</p>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {conSigno(r.nps)}
                   </p>
-                  <p className="text-base text-gray-600 font-medium">
+                  <p className="text-base text-gray-600">
                     {r.promotores} {plural(r.promotores, "promotor")} ·{" "}
                     {r.pasivos} {plural(r.pasivos, "pasivo")} · {r.detractores}{" "}
                     {plural(r.detractores, "detractor")}
+                  </p>
+                  <p className="text-base text-gray-600">
+                    {
+                      "Promotores 9-10 · pasivos 7-8 · detractores 0-6. Va de \u2212100 a 100."
+                    }
                   </p>
                 </div>
               </div>
