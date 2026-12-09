@@ -14,6 +14,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("./PushNotificationToggle", () => ({ default: () => null }));
 
 import Sidebar from "./Sidebar";
+import { SECCIONES, type Seccion } from "@/lib/secciones";
 import IconoSeccion, { type IconoNombre } from "./IconoSeccion";
 
 afterEach(() => {
@@ -213,4 +214,37 @@ describe("Sidebar", () => {
     expect(svg.classList.contains("w-6")).toBe(true);
     expect(svg.classList.contains("h-6")).toBe(true);
   });
+  it.each([
+    ["avisos", "/avisos"],
+    ["incidentes", "/incidentes"],
+    ["mapa", "/mapa"],
+    ["requerimientos", "/requerimientos"],
+    ["mascotas", "/mascotas"],
+    ["oficios", "/oficios"],
+    ["partes", "/partes"],
+  ] as [Seccion, string][])(
+    "I-333 en %s (%s) el enlace activo lleva el color de su sección y su ícono el texto",
+    (seccion, pathname) => {
+      ruta.actual = pathname;
+      render(
+        <Sidebar userName="Ana" userEmail="ana@x.com" userRole="VECINO" />,
+      );
+      const nav = screen.getByRole("navigation", {
+        name: "Navegación principal",
+      });
+      const activos = within(nav)
+        .getAllByRole("link")
+        .filter((a) => a.getAttribute("aria-current") === "page");
+      expect(activos).toHaveLength(1);
+      const activo = activos[0];
+      expect(activo.getAttribute("href")).toBe(SECCIONES[seccion].href);
+      for (const c of SECCIONES[seccion].activo.split(" ")) {
+        expect(activo.classList.contains(c)).toBe(true);
+      }
+      const icono = activo.querySelector("span") as HTMLElement;
+      for (const c of SECCIONES[seccion].texto.split(" ")) {
+        expect(icono.classList.contains(c)).toBe(true);
+      }
+    },
+  );
 });
