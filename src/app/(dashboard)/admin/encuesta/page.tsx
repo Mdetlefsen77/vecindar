@@ -102,6 +102,11 @@ export default async function AdminEncuestaPage() {
                     {r.pasivos} {plural(r.pasivos, "pasivo")} · {r.detractores}{" "}
                     {plural(r.detractores, "detractor")}
                   </p>
+                  <p className="text-base text-gray-600">
+                    {
+                      "Promotores 9-10 · pasivos 7-8 · detractores 0-6. Va de \u2212100 a 100."
+                    }
+                  </p>
                 </div>
               </div>
               <h3 className="font-semibold text-gray-800 text-lg">

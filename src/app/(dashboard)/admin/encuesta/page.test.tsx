@@ -133,6 +133,29 @@ describe("/admin/encuesta", () => {
     expect(cero[cero.indexOf("NPS") + 1]).toBe("0");
   });
 
+  it("I-339 · la tarjeta NPS explica la escala después del desglose", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10),
+      respuesta("2026-T4", 5, "SI", 8),
+      respuesta("2026-T4", 4, "NO", 3),
+    ]);
+    const salida = await html();
+    const desde = salida.indexOf(">NPS</p>");
+    expect(desde).toBeGreaterThan(-1);
+    const tarjeta = salida.slice(desde, salida.indexOf("</div>", desde));
+    const explicacion = tarjeta.match(
+      /<p class="([^"]*)">Promotores 9-10 · pasivos 7-8 · detractores 0-6\. Va de \u2212100 a 100\.<\/p>/,
+    );
+    expect(explicacion).not.toBeNull();
+    expect(explicacion![1].split(" ")).toEqual(
+      expect.arrayContaining(["text-base", "text-gray-600"]),
+    );
+    expect(tarjeta.indexOf("1 promotor")).toBeGreaterThan(-1);
+    expect(tarjeta.indexOf("1 promotor")).toBeLessThan(
+      tarjeta.indexOf("Promotores 9-10"),
+    );
+  });
+
   it("I-182 · la ronda más nueva aparece arriba", async () => {
     findMany.mockResolvedValue([
       respuesta("2026-T3", 4, "SI", 9),
