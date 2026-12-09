@@ -15,6 +15,9 @@ export const metadata = { title: "Encuesta — resultados" };
 const plural = (n: number, palabra: string) =>
   n === 1 ? palabra : palabra.endsWith("r") ? `${palabra}es` : `${palabra}s`;
 
+const conSigno = (nps: string) =>
+  nps.startsWith("-") ? `\u2212${nps.slice(1)}` : nps === "0" ? nps : `+${nps}`;
+
 export default async function AdminEncuestaPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
@@ -91,7 +94,9 @@ export default async function AdminEncuestaPage() {
                 </div>
                 <div className="border-2 border-gray-200 bg-gray-50 rounded-xl p-4 flex flex-col gap-2">
                   <p className="text-base font-medium text-gray-600">NPS</p>
-                  <p className="text-3xl font-bold text-gray-900">{r.nps}</p>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {conSigno(r.nps)}
+                  </p>
                   <p className="text-base text-gray-600">
                     {r.promotores} {plural(r.promotores, "promotor")} ·{" "}
                     {r.pasivos} {plural(r.pasivos, "pasivo")} · {r.detractores}{" "}

@@ -105,6 +105,34 @@ describe("/admin/encuesta", () => {
     }
   });
 
+  it("I-338 · la facilidad lleva su escala, el porcentaje su valor y el NPS su signo", async () => {
+    const ronda = (r: string, f: number[], s: string[], n: number[]) =>
+      f.map((x, i) => respuesta(r, x, s[i], n[i]));
+    findMany.mockResolvedValue([
+      ...ronda("2026-T4", [5, 5, 4], ["SI", "SI", "SI"], [10, 9, 3]),
+      ...ronda("2026-T3", [3, 3, 4], ["SI", "NO", "NO"], [10, 8, 3]),
+      ...ronda("2026-T2", [2, 2, 2], ["NO", "NO", "NO"], [10, 3, 3]),
+    ]);
+    const salida = await html();
+    const textos = [...salida.matchAll(/<p class="[^"]*">([^<]*)<\/p>/g)].map(
+      (m) => m[1],
+    );
+    const despues = (rotulo: string) =>
+      textos.flatMap((t, i) => (t === rotulo ? [textos[i + 1]] : []));
+    expect(despues("Facilidad")).toEqual(["4,7 de 5", "3,3 de 5", "2,0 de 5"]);
+    expect(despues("Se lee bien")).toEqual(["100%", "33%", "0%"]);
+    expect(despues("NPS")).toEqual(["+33", "0", "\u221233"]);
+
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 3),
+      ...Array.from({ length: 300 }, () => respuesta("2026-T4", 4, "SI", 8)),
+    ]);
+    const cero = [
+      ...(await html()).matchAll(/<p class="[^"]*">([^<]*)<\/p>/g),
+    ].map((m) => m[1]);
+    expect(cero[cero.indexOf("NPS") + 1]).toBe("0");
+  });
+
   it("I-182 · la ronda más nueva aparece arriba", async () => {
     findMany.mockResolvedValue([
       respuesta("2026-T3", 4, "SI", 9),
@@ -210,7 +238,7 @@ describe("/admin/encuesta", () => {
       respuesta("2026-T4", 4, "SI", 3),
     ]);
     const salida = await html();
-    expect(salida).toMatch(/NPS<\/p><p[^>]*>33<\/p>/);
+    expect(salida).toMatch(/NPS<\/p><p[^>]*>\+33<\/p>/);
     expect(salida).toContain("Los avisos");
     expect(salida).toContain("El mapa");
   });
