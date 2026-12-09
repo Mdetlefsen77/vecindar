@@ -206,4 +206,11 @@ describe("Sidebar", () => {
       }
     },
   );
+  it("I-331 el svg del botón Salir tiene w-6 h-6", () => {
+    render(<Sidebar userName="Ana" userEmail="ana@x.com" userRole="VECINO" />);
+    const salir = screen.getByRole("button", { name: /Salir/ });
+    const svg = salir.querySelector("svg") as SVGElement;
+    expect(svg.classList.contains("w-6")).toBe(true);
+    expect(svg.classList.contains("h-6")).toBe(true);
+  });
 });
