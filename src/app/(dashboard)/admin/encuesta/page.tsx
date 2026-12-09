@@ -70,21 +70,29 @@ export default async function AdminEncuestaPage() {
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="border-2 border-gray-200 bg-gray-50 rounded-xl p-4 flex flex-col gap-2">
-                  <p className="text-2xl font-bold text-gray-900 leading-none">
-                    Facilidad: {r.facilidad}
+                  <p className="text-base font-medium text-gray-600">
+                    Facilidad
+                  </p>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {r.facilidad} de 5
                   </p>
                 </div>
                 <div className="border-2 border-gray-200 bg-gray-50 rounded-xl p-4 flex flex-col gap-2">
-                  <p className="text-base text-gray-600 font-medium">
-                    Se lee bien: {r.seLeePct} · {si[1]} {r.seLee.si} · {mom[1]}{" "}
-                    {r.seLee.masOMenos} · {no[1]} {r.seLee.no}
+                  <p className="text-base font-medium text-gray-600">
+                    Se lee bien
+                  </p>
+                  <p className="text-3xl font-bold text-gray-900">
+                    {r.seLeePct}
+                  </p>
+                  <p className="text-base text-gray-600">
+                    {si[1]} {r.seLee.si} · {mom[1]} {r.seLee.masOMenos} ·{" "}
+                    {no[1]} {r.seLee.no}
                   </p>
                 </div>
                 <div className="border-2 border-gray-200 bg-gray-50 rounded-xl p-4 flex flex-col gap-2">
-                  <p className="text-2xl text-gray-900 leading-none">
-                    NPS: <strong className="text-3xl font-bold">{r.nps}</strong>
-                  </p>
-                  <p className="text-base text-gray-600 font-medium">
+                  <p className="text-base font-medium text-gray-600">NPS</p>
+                  <p className="text-3xl font-bold text-gray-900">{r.nps}</p>
+                  <p className="text-base text-gray-600">
                     {r.promotores} {plural(r.promotores, "promotor")} ·{" "}
                     {r.pasivos} {plural(r.pasivos, "pasivo")} · {r.detractores}{" "}
                     {plural(r.detractores, "detractor")}
