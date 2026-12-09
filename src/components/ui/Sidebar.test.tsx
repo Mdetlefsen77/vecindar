@@ -2,19 +2,24 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const ruta = vi.hoisted(() => ({ actual: "/inicio" }));
+
 vi.mock("next-auth/react", () => ({ signOut: vi.fn() }));
 vi.mock("next/navigation", () => ({
   redirect: vi.fn(() => {
     throw new Error("NEXT_REDIRECT");
   }),
-  usePathname: () => "/inicio",
+  usePathname: () => ruta.actual,
 }));
 vi.mock("./PushNotificationToggle", () => ({ default: () => null }));
 
 import Sidebar from "./Sidebar";
 import IconoSeccion, { type IconoNombre } from "./IconoSeccion";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  ruta.actual = "/inicio";
+});
 
 describe("Sidebar", () => {
   it.each([
@@ -140,6 +145,41 @@ describe("Sidebar", () => {
       expect(grupo.getAttribute("aria-label")).toBeNull();
       expect(grupo.classList.contains("border-t")).toBe(true);
       expect(grupo.classList.contains("border-gray-200")).toBe(true);
+    },
+  );
+
+  it.each([
+    ["/inicio", "VECINO", "Inicio"],
+    ["/mi-suscripcion", "VECINO", "Mi suscripción"],
+    ["/seguridad", "SEGURIDAD", "Panel de Seguridad"],
+    ["/admin/cobranza", "TESORERO", "Cobranza"],
+    ["/reportes", "ADMIN", "Reportes"],
+    ["/admin", "ADMIN", "Administración"],
+    ["/admin/usuarios", "ADMIN", "Administración"],
+  ])(
+    "I-329 en %s (%s) el activo '%s' es gris y no tiene clases azules",
+    (pathname, rol, label) => {
+      ruta.actual = pathname;
+      render(<Sidebar userName="Ana" userEmail="ana@x.com" userRole={rol} />);
+      const nav = screen.getByRole("navigation", {
+        name: "Navegación principal",
+      });
+      const activos = within(nav)
+        .getAllByRole("link")
+        .filter((a) => a.getAttribute("aria-current") === "page");
+      expect(activos).toHaveLength(1);
+      const activo = activos[0];
+      expect(activo.textContent).toBe(label);
+      for (const c of ["bg-gray-100", "text-gray-900", "border-gray-300"]) {
+        expect(activo.classList.contains(c)).toBe(true);
+      }
+      const icono = activo.querySelector("span") as HTMLElement;
+      expect(icono.classList.contains("text-gray-700")).toBe(true);
+      for (const el of [activo, icono]) {
+        expect(
+          [...el.classList].filter((c) => /^(bg|text|border)-blue-/.test(c)),
+        ).toEqual([]);
+      }
     },
   );
 });
