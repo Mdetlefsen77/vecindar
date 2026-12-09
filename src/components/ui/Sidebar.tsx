@@ -177,11 +177,7 @@ export default function Sidebar({
             : "border border-transparent text-gray-700 hover:bg-gray-100 hover:text-gray-900"
         }`}
       >
-        <span
-          className={
-            estilo ? estilo.texto : isActive ? "text-gray-700" : "text-gray-500"
-          }
-        >
+        <span className={estilo ? estilo.texto : "text-gray-700"}>
           {item.icon}
         </span>
         <span>{item.label}</span>

@@ -182,4 +182,28 @@ describe("Sidebar", () => {
       }
     },
   );
+  it.each([
+    ["ADMIN", ["Inicio", "Mi suscripción", "Administración", "Reportes"]],
+    [
+      "SEGURIDAD",
+      ["Inicio", "Mi suscripción", "Panel de Seguridad", "Reportes"],
+    ],
+    ["TESORERO", ["Inicio", "Mi suscripción", "Cobranza"]],
+  ])(
+    "I-330 en /mapa (%s) los íconos inactivos de Inicio y de Tu cuenta son gris oscuro",
+    (rol, labels) => {
+      ruta.actual = "/mapa";
+      render(<Sidebar userName="Ana" userEmail="ana@x.com" userRole={rol} />);
+      const nav = screen.getByRole("navigation", {
+        name: "Navegación principal",
+      });
+      for (const label of labels) {
+        const enlace = within(nav).getByRole("link", { name: label });
+        expect(enlace.getAttribute("aria-current")).toBeNull();
+        const icono = enlace.querySelector("span") as HTMLElement;
+        expect(icono.classList.contains("text-gray-700")).toBe(true);
+        expect(icono.classList.contains("text-gray-500")).toBe(false);
+      }
+    },
+  );
 });
