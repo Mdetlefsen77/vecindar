@@ -231,6 +231,18 @@ describe("/admin/encuesta", () => {
     expect(salida.slice(t3)).not.toContain(mensaje);
   });
 
+  it("I-340 · el mensaje de ronda vacía va en gris oscuro, no en text-gray-500", async () => {
+    findMany.mockResolvedValue([]);
+    const salida = await html();
+    const m = salida.match(
+      /<p class="([^"]*)">Todavía no hay respuestas en esta ronda<\/p>/,
+    );
+    expect(m).not.toBeNull();
+    const clases = m![1].split(" ");
+    expect(clases).toContain("text-gray-600");
+    expect(clases).not.toContain("text-gray-500");
+  });
+
   it.each(["REFERENTE_MANZANA", "SEGURIDAD", "TESORERO"])(
     "I-187 · el rol %s va a / y no lee las respuestas",
     async (role) => {

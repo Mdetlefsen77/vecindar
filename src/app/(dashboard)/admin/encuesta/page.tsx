@@ -54,7 +54,7 @@ export default async function AdminEncuestaPage() {
                 className="border-2 border-gray-200 bg-white rounded-xl p-4 space-y-3"
               >
                 <h2 className="text-xl font-semibold text-gray-800">{ronda}</h2>
-                <p className="bg-gray-50 rounded-xl p-6 text-center text-gray-500 text-base">
+                <p className="bg-gray-50 rounded-xl p-6 text-center text-gray-600 text-base">
                   Todavía no hay respuestas en esta ronda
                 </p>
               </section>
