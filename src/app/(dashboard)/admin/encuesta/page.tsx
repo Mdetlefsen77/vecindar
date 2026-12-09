@@ -123,23 +123,41 @@ export default async function AdminEncuestaPage() {
               <h3 className="font-semibold text-gray-800 text-lg">
                 {PREGUNTAS_ENCUESTA.gusta}
               </h3>
-              <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 overflow-hidden">
-                {r.gusta.map((t, i) => (
-                  <li key={i} className="p-3 bg-white text-base text-gray-900">
-                    {t}
-                  </li>
-                ))}
-              </ul>
+              {r.gusta.length === 0 ? (
+                <p className="text-base text-gray-600">
+                  Nadie escribió en esta pregunta
+                </p>
+              ) : (
+                <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 overflow-hidden">
+                  {r.gusta.map((t, i) => (
+                    <li
+                      key={i}
+                      className="p-3 bg-white text-base text-gray-900"
+                    >
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <h3 className="font-semibold text-gray-800 text-lg">
                 {PREGUNTAS_ENCUESTA.cambiaria}
               </h3>
-              <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 overflow-hidden">
-                {r.cambiaria.map((t, i) => (
-                  <li key={i} className="p-3 bg-white text-base text-gray-900">
-                    {t}
-                  </li>
-                ))}
-              </ul>
+              {r.cambiaria.length === 0 ? (
+                <p className="text-base text-gray-600">
+                  Nadie escribió en esta pregunta
+                </p>
+              ) : (
+                <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 overflow-hidden">
+                  {r.cambiaria.map((t, i) => (
+                    <li
+                      key={i}
+                      className="p-3 bg-white text-base text-gray-900"
+                    >
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
           );
         })}

@@ -199,6 +199,42 @@ describe("/admin/encuesta", () => {
     expect(salida.indexOf("<a ")).toBeLessThan(salida.indexOf("<h1"));
   });
 
+  it("I-344 · la pregunta sin comentarios lo dice en gris oscuro y sin lista; la otra los muestra", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10, null, "Más letra"),
+      respuesta("2026-T3", 4, "SI", 10, "Los avisos", null),
+      respuesta("2026-T2", 4, "SI", 10),
+    ]);
+    const secciones = (await html()).split("<section").slice(1);
+    const mensaje =
+      '<p class="text-base text-gray-600">Nadie escribió en esta pregunta</p>';
+    const tramos = (seccion: string) => {
+      const g = seccion.indexOf(PREGUNTAS_ENCUESTA.gusta);
+      const c = seccion.indexOf(PREGUNTAS_ENCUESTA.cambiaria);
+      return [seccion.slice(g, c), seccion.slice(c)];
+    };
+    // 2026-T4: solo "gusta" vacío
+    const [gusta4, cambiaria4] = tramos(secciones[0]);
+    expect(gusta4).toContain(mensaje);
+    expect(gusta4).not.toContain("<ul");
+    expect(cambiaria4).not.toContain("Nadie escribió");
+    expect(cambiaria4).toContain("<ul");
+    expect(cambiaria4).toContain("Más letra");
+    // 2026-T3: solo "cambiaría" vacío
+    const [gusta3, cambiaria3] = tramos(secciones[1]);
+    expect(gusta3).not.toContain("Nadie escribió");
+    expect(gusta3).toContain("<ul");
+    expect(gusta3).toContain("Los avisos");
+    expect(cambiaria3).toContain(mensaje);
+    expect(cambiaria3).not.toContain("<ul");
+    // 2026-T2: las dos vacías
+    const [gusta2, cambiaria2] = tramos(secciones[2]);
+    expect(gusta2).toContain(mensaje);
+    expect(gusta2).not.toContain("<ul");
+    expect(cambiaria2).toContain(mensaje);
+    expect(cambiaria2).not.toContain("<ul");
+  });
+
   it("I-183 · no muestra el nombre de quien respondió", async () => {
     findMany.mockResolvedValue([
       {
