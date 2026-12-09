@@ -11,7 +11,7 @@ import { esGestor, GESTORES_REPORTES } from "@/lib/permisos";
 const LogoutIcon = () => (
   <svg
     aria-hidden="true"
-    className="w-5 h-5"
+    className="w-6 h-6"
     fill="none"
     viewBox="0 0 24 24"
     stroke="currentColor"
