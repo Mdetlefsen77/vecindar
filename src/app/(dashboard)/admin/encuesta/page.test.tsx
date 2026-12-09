@@ -253,6 +253,19 @@ describe("/admin/encuesta", () => {
     },
   );
 
+  it("I-341 · el desglose de Se lee bien cuenta cada opción por separado", async () => {
+    findMany.mockResolvedValue([
+      respuesta("2026-T4", 4, "SI", 10),
+      respuesta("2026-T4", 4, "MAS_O_MENOS", 8),
+      respuesta("2026-T4", 4, "MAS_O_MENOS", 8),
+      respuesta("2026-T4", 4, "NO", 3),
+      respuesta("2026-T4", 4, "NO", 3),
+      respuesta("2026-T4", 4, "NO", 3),
+    ]);
+    const salida = await html();
+    expect(salida).toContain(">Sí 1 · Más o menos 2 · No 3<");
+  });
+
   it("I-192 · los textos van en singular o plural según el número", async () => {
     findMany.mockResolvedValue([
       respuesta("2026-T4", 4, "SI", 10),
