@@ -424,3 +424,9 @@ describe("esHoraDeOpenMeteo, el resto de los bordes", () => {
     expect(esHoraDeOpenMeteo(valor)).toBe(false);
   });
 });
+
+describe("esHoraDeOpenMeteo, un solo separador de fecha distinto", () => {
+  it.each(["2026/11-04T06:04", "2026-11/04T06:04"])("%j -> false", (valor) => {
+    expect(esHoraDeOpenMeteo(valor)).toBe(false);
+  });
+});
