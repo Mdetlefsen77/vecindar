@@ -49,6 +49,9 @@ export default async function ClimaPage() {
   const d = data?.daily;
   if (!d || !d.time || d.time.length < 4) return error;
 
+  const c = data.current;
+  const estadoAhora = estadoDelCielo(c?.weather_code);
+
   const dias = [1, 2, 3].map((i) => {
     const estado = estadoDelCielo(d.weather_code?.[i]);
     const max = d.temperature_2m_max?.[i];
@@ -79,6 +82,19 @@ export default async function ClimaPage() {
           Los próximos 3 días en el barrio
         </p>
       </div>
+      {c && (
+        <section
+          className={`rounded-2xl ${fondoDelCielo(estadoAhora)} text-white px-4 py-3 shadow-md`}
+        >
+          <h2 className="text-lg font-semibold">Ahora</h2>
+          <p className="text-4xl font-bold">{`${Math.round(c.temperature_2m)}°C`}</p>
+          <p className="text-base font-medium">{estadoAhora?.texto}</p>
+          <p className="text-base">{`Sensación ${Math.round(c.apparent_temperature)}°C`}</p>
+          <p className="text-base">{`Humedad ${c.relative_humidity_2m}%`}</p>
+          <p className="text-base">{`Viento ${Math.round(c.wind_speed_10m)} km/h del oeste`}</p>
+          <p className="text-base">{`Ráfagas ${Math.round(c.wind_gusts_10m)} km/h`}</p>
+        </section>
+      )}
       <ul className="space-y-2.5">
         {dias.map((dia) => (
           <li

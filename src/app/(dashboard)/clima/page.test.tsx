@@ -70,6 +70,43 @@ describe("/clima", () => {
     expect(html).not.toContain("red-");
   });
 
+  it("I-346 el bloque Ahora muestra temperatura, cielo, sensación, humedad, viento con dirección y ráfagas, con el fondo del cielo actual", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            current: {
+              temperature_2m: 19.1,
+              apparent_temperature: 23.6,
+              relative_humidity_2m: 86,
+              wind_speed_10m: 12.4,
+              wind_gusts_10m: 30.6,
+              wind_direction_10m: 270,
+              weather_code: 95,
+            },
+            daily: { ...DIAS, weather_code: [0, 2, 3, 61] },
+          }),
+        ),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const tarjeta = html.match(
+      /<section[^>]*from-indigo-800 to-slate-900[^>]*>.*?<\/section>/s,
+    );
+    expect(tarjeta).not.toBeNull();
+    const ahora = tarjeta![0].replace(/<[^>]+>/g, " ");
+    expect(ahora).toContain("Ahora");
+    expect(ahora).toContain("19°C");
+    expect(ahora).toContain("Tormenta");
+    expect(ahora).toContain("Sensación 24°C");
+    expect(ahora).toContain("Humedad 86%");
+    expect(ahora).toContain("Viento 12 km/h del oeste");
+    expect(ahora).toContain("Ráfagas 31 km/h");
+  });
+
   it("I-22 la consulta pide coordenadas, 4 días, zona de Córdoba, campos diarios y revalidate 1800", async () => {
     const fetchMock = vi.fn().mockResolvedValue(respuestaOpenMeteo());
     vi.stubGlobal("fetch", fetchMock);
