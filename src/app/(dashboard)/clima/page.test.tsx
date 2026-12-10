@@ -107,6 +107,68 @@ describe("/clima", () => {
     expect(ahora).toContain("Ráfagas 31 km/h");
   });
 
+  it("I-348 el bloque Hoy muestra máxima, mínima, lluvia caída, UV y sol de daily[0], en pares rótulo/valor con sus clases", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            current: { time: "2026-11-04T13:45" },
+            hourly: {
+              time: ["2026-11-04T01:00", "2026-11-04T13:00"],
+              precipitation: [0.4, 2],
+            },
+            daily: {
+              ...DIAS,
+              temperature_2m_max: [31.6, 25.2, 26.6, 22.1],
+              uv_index_max: [9.5, 4, 5, 6],
+              sunrise: [
+                "2026-11-04T06:04",
+                "2026-11-05T06:05",
+                "2026-11-06T06:06",
+                "2026-11-07T06:07",
+              ],
+              sunset: [
+                "2026-11-04T20:13",
+                "2026-11-05T20:14",
+                "2026-11-06T20:15",
+                "2026-11-07T20:16",
+              ],
+            },
+          }),
+        ),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const tarjeta = html.match(
+      /<section[^>]*>(?:(?!<section).)*?<h2[^>]*>Hoy<\/h2>.*?<\/section>/s,
+    );
+    expect(tarjeta).not.toBeNull();
+    const hoy = tarjeta![0];
+    const texto = hoy.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    const pares: [string, string][] = [
+      ["Máxima", "32°C"],
+      ["Mínima", "17°C"],
+      ["Lluvia caída", "2,4 mm"],
+      ["UV", "10 · muy alto"],
+      ["Sale el sol", "06:04"],
+      ["Se pone el sol", "20:13"],
+    ];
+    for (const [rotulo, valor] of pares) {
+      expect(texto).toContain(`${rotulo} ${valor}`);
+      expect(hoy).toMatch(
+        new RegExp(`<[^>]*class="text-base text-gray-600"[^>]*>${rotulo}<`),
+      );
+      expect(hoy).toMatch(
+        new RegExp(
+          `<[^>]*class="text-lg font-semibold text-gray-900"[^>]*>${valor}<`,
+        ),
+      );
+    }
+  });
+
   describe("I-347 la consulta pide los parámetros de current, hourly y daily", () => {
     const filas: [string, string, string][] = [
       ["current", "temperature_2m", "temperature_2m"],

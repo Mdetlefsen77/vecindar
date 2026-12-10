@@ -95,6 +95,36 @@ export default async function ClimaPage() {
           <p className="text-base">{`Ráfagas ${Math.round(c.wind_gusts_10m)} km/h`}</p>
         </section>
       )}
+      {data.hourly && (
+        <section className="rounded-2xl bg-white border border-gray-200 px-4 py-3">
+          <h2 className="text-lg font-semibold text-gray-900">Hoy</h2>
+          {(
+            [
+              ["Máxima", `${Math.round(d.temperature_2m_max[0])}°C`],
+              ["Mínima", `${Math.round(d.temperature_2m_min[0])}°C`],
+              [
+                "Lluvia caída",
+                `${String(
+                  data.hourly.precipitation.reduce(
+                    (a: number, b: number) => a + b,
+                    0,
+                  ),
+                ).replace(".", ",")} mm`,
+              ],
+              ["UV", `${Math.round(d.uv_index_max[0])} · muy alto`],
+              ["Sale el sol", d.sunrise[0].slice(11)],
+              ["Se pone el sol", d.sunset[0].slice(11)],
+            ] as [string, string][]
+          ).map(([rotulo, valor]) => (
+            <p key={rotulo} className="flex justify-between gap-3">
+              <span className="text-base text-gray-600">{rotulo}</span>
+              <span className="text-lg font-semibold text-gray-900">
+                {valor}
+              </span>
+            </p>
+          ))}
+        </section>
+      )}
       <ul className="space-y-2.5">
         {dias.map((dia) => (
           <li
