@@ -138,7 +138,7 @@ export default async function ClimaPage() {
         >
           <h2 className="text-lg font-semibold">Ahora</h2>
           {Number.isFinite(c.temperature_2m) && (
-            <p className="text-4xl font-bold">{`${Math.round(c.temperature_2m)}°C`}</p>
+            <p className="text-4xl font-semibold leading-none tracking-tight tabular-nums">{`${Math.round(c.temperature_2m)}°C`}</p>
           )}
           <p className="text-base font-medium">
             {estadoAhora && (
@@ -169,14 +169,17 @@ export default async function ClimaPage() {
       {pares.length > 0 && (
         <section className="rounded-2xl bg-white border border-gray-200 px-4 py-3">
           <h2 className="text-lg font-semibold text-gray-900">Hoy</h2>
-          {pares.map(([rotulo, valor]) => (
-            <p key={rotulo} className="flex justify-between gap-3">
-              <span className="text-base text-gray-600">{rotulo}</span>
-              <span className="text-lg font-semibold text-gray-900">
-                {valor}
-              </span>
-            </p>
-          ))}
+          <dl className="divide-y divide-gray-100">
+            {pares.map(([rotulo, valor]) => (
+              <div
+                key={rotulo}
+                className="flex justify-between items-baseline gap-3 py-1.5"
+              >
+                <dt className="text-base text-gray-600">{rotulo}</dt>
+                <dd className="text-lg font-semibold text-gray-900">{valor}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
       )}
       <h2 className="text-lg font-semibold text-gray-900">Próximos días</h2>
