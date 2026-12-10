@@ -54,6 +54,15 @@ export default async function ClimaPage() {
   const c = data.current;
   const estadoAhora = estadoDelCielo(c?.weather_code);
   const aviso = climaFuerte(d);
+  const hayAhora =
+    estadoAhora ||
+    [
+      c?.temperature_2m,
+      c?.apparent_temperature,
+      c?.relative_humidity_2m,
+      c?.wind_speed_10m,
+      c?.wind_gusts_10m,
+    ].some((v) => Number.isFinite(v));
 
   const lluvia = (() => {
     const h = data.hourly;
@@ -99,7 +108,7 @@ export default async function ClimaPage() {
         </div>
       </div>
       {aviso && <AvisoClimaFuerte aviso={aviso} />}
-      {c && (
+      {hayAhora && (
         <section
           className={`rounded-2xl ${fondoDelCielo(estadoAhora)} text-white px-4 py-3 shadow-md`}
         >

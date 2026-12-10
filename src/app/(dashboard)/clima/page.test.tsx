@@ -450,6 +450,79 @@ describe("/clima", () => {
     });
   });
 
+  describe("I-353 un bloque sin datos no muestra su título", () => {
+    const HOY = {
+      time: ["2026-11-04T01:00"],
+      precipitation: [0.4],
+    };
+    const DIARIO = {
+      ...DIAS,
+      uv_index_max: [9.5, 4, 5, 6],
+      sunrise: ["2026-11-04T06:04", "", "", ""],
+      sunset: ["2026-11-04T20:13", "", "", ""],
+    };
+    const TODO_NULL = {
+      time: null,
+      temperature_2m: null,
+      apparent_temperature: null,
+      relative_humidity_2m: null,
+      wind_speed_10m: null,
+      wind_gusts_10m: null,
+      wind_direction_10m: null,
+      weather_code: null,
+    };
+
+    it.each([
+      { nombre: "sin current", extra: {} },
+      { nombre: "current con todo en null", extra: { current: TODO_NULL } },
+    ])("$nombre: no hay Ahora, sí Hoy y los 3 días", async ({ extra }) => {
+      vi.stubGlobal(
+        "fetch",
+        vi
+          .fn()
+          .mockResolvedValue(
+            new Response(
+              JSON.stringify({ ...extra, hourly: HOY, daily: DIARIO }),
+            ),
+          ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html).not.toContain(">Ahora<");
+      expect(html).toContain(">Hoy<");
+      expect(html).toContain("Mañana");
+      expect(html).toContain("Viernes 6");
+      expect(html).toContain("Sábado 7");
+      expect(html).not.toContain("No pudimos traer el pronóstico");
+    });
+
+    it("sin ningún dato de hoy no hay Hoy", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              daily: {
+                ...DIAS,
+                temperature_2m_max: [null, 25.2, 26.6, 22.1],
+                temperature_2m_min: [null, 15.2, 16.1, 14.3],
+                uv_index_max: [null, 4, 5, 6],
+                sunrise: [null, "", "", ""],
+                sunset: [null, "", "", ""],
+              },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html).not.toContain(">Hoy<");
+      expect(html).toContain("Mañana");
+    });
+  });
+
   it("I-350 sin clima fuerte no hay aviso con role status", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
 
