@@ -66,8 +66,9 @@ describe("/clima", () => {
     expect(html).toContain("Lluvia 10%");
     expect(html).not.toContain("Miércoles 4");
     expect(html).not.toContain("Jueves 5");
-    expect(html).not.toContain("31°C");
-    expect(html).not.toContain("Despejado");
+    const lista = html.slice(html.indexOf("<ul"));
+    expect(lista).not.toContain("31°C");
+    expect(lista).not.toContain("Despejado");
     expect(html).not.toContain("red-");
   });
 
@@ -524,6 +525,65 @@ describe("/clima", () => {
         vi.fn().mockResolvedValue(
           new Response(
             JSON.stringify({
+              daily: {
+                ...DIAS,
+                temperature_2m_max: [null, 25.2, 26.6, 22.1],
+                temperature_2m_min: [null, 15.2, 16.1, 14.3],
+                uv_index_max: [null, 4, 5, 6],
+                sunrise: [null, "", "", ""],
+                sunset: [null, "", "", ""],
+              },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html).not.toContain(">Hoy<");
+      expect(html).toContain("Mañana");
+    });
+  });
+
+  describe("I-355 cuándo se muestra Hoy", () => {
+    const DIARIO = {
+      ...DIAS,
+      uv_index_max: [9.5, 4, 5, 6],
+      sunrise: ["2026-11-04T06:04", "", "", ""],
+      sunset: ["2026-11-04T20:13", "", "", ""],
+    };
+
+    it("sin hourly y con daily[0] válido hay Hoy, sin Lluvia caída", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi
+          .fn()
+          .mockResolvedValue(new Response(JSON.stringify({ daily: DIARIO }))),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const texto = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+      expect(html).toContain(">Hoy<");
+      for (const rotulo of [
+        "Máxima",
+        "Mínima",
+        "UV",
+        "Sale el sol",
+        "Se pone el sol",
+      ])
+        expect(texto).toContain(rotulo);
+      expect(texto).not.toContain("Lluvia caída");
+    });
+
+    it("con hourly, current.time null y daily[0] todo en null no hay Hoy", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: { time: null },
+              hourly: { time: ["2026-11-04T01:00"], precipitation: [0.4] },
               daily: {
                 ...DIAS,
                 temperature_2m_max: [null, 25.2, 26.6, 22.1],

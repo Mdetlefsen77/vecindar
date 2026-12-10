@@ -80,6 +80,29 @@ export default async function ClimaPage() {
       ? v.slice(11)
       : false;
 
+  const pares = (
+    [
+      [
+        "Máxima",
+        Number.isFinite(d.temperature_2m_max?.[0]) &&
+          `${Math.round(d.temperature_2m_max?.[0])}°C`,
+      ],
+      [
+        "Mínima",
+        Number.isFinite(d.temperature_2m_min?.[0]) &&
+          `${Math.round(d.temperature_2m_min?.[0])}°C`,
+      ],
+      ["Lluvia caída", lluvia],
+      [
+        "UV",
+        Number.isFinite(d.uv_index_max?.[0]) &&
+          `${Math.round(d.uv_index_max[0])} · muy alto`,
+      ],
+      ["Sale el sol", hora(d.sunrise?.[0])],
+      ["Se pone el sol", hora(d.sunset?.[0])],
+    ] as [string, string | false][]
+  ).filter(([, valor]) => valor !== false);
+
   const dias = [1, 2, 3].map((i) => {
     const estado = estadoDelCielo(d.weather_code?.[i]);
     const max = d.temperature_2m_max?.[i];
@@ -137,40 +160,17 @@ export default async function ClimaPage() {
           )}
         </section>
       )}
-      {data.hourly && (
+      {pares.length > 0 && (
         <section className="rounded-2xl bg-white border border-gray-200 px-4 py-3">
           <h2 className="text-lg font-semibold text-gray-900">Hoy</h2>
-          {(
-            [
-              [
-                "Máxima",
-                Number.isFinite(d.temperature_2m_max[0]) &&
-                  `${Math.round(d.temperature_2m_max[0])}°C`,
-              ],
-              [
-                "Mínima",
-                Number.isFinite(d.temperature_2m_min[0]) &&
-                  `${Math.round(d.temperature_2m_min[0])}°C`,
-              ],
-              ["Lluvia caída", lluvia],
-              [
-                "UV",
-                Number.isFinite(d.uv_index_max[0]) &&
-                  `${Math.round(d.uv_index_max[0])} · muy alto`,
-              ],
-              ["Sale el sol", hora(d.sunrise[0])],
-              ["Se pone el sol", hora(d.sunset[0])],
-            ] as [string, string | false][]
-          )
-            .filter(([, valor]) => valor !== false)
-            .map(([rotulo, valor]) => (
-              <p key={rotulo} className="flex justify-between gap-3">
-                <span className="text-base text-gray-600">{rotulo}</span>
-                <span className="text-lg font-semibold text-gray-900">
-                  {valor}
-                </span>
-              </p>
-            ))}
+          {pares.map(([rotulo, valor]) => (
+            <p key={rotulo} className="flex justify-between gap-3">
+              <span className="text-base text-gray-600">{rotulo}</span>
+              <span className="text-lg font-semibold text-gray-900">
+                {valor}
+              </span>
+            </p>
+          ))}
         </section>
       )}
       <h2 className="text-lg font-semibold text-gray-900">Próximos días</h2>
