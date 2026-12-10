@@ -138,3 +138,14 @@ export function categoriaDelUv(
             : "extremo";
   return { valor, categoria };
 }
+
+export function lluviaCaida(
+  hourly: { time: string[]; precipitation: unknown[] },
+  ahora: string,
+): number | null {
+  const pasadas = hourly.precipitation.filter(
+    (_, i) => hourly.time[i] <= ahora,
+  );
+  if (!pasadas.every((v) => Number.isFinite(v))) return null;
+  return (pasadas as number[]).reduce((a, b) => a + b, 0);
+}

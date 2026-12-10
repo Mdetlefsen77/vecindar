@@ -6,6 +6,7 @@ import {
   fondoDelCielo,
   direccionDelViento,
   categoriaDelUv,
+  lluviaCaida,
 } from "@/lib/clima";
 
 describe("estadoDelCielo", () => {
@@ -349,5 +350,45 @@ describe("categoriaDelUv", () => {
     [-1, null],
   ])("UV %s → %j", (uv, esperado) => {
     expect(categoriaDelUv(uv)).toEqual(esperado);
+  });
+});
+
+describe("lluviaCaida", () => {
+  const time = [
+    "2026-11-04T01:00",
+    "2026-11-04T13:00",
+    "2026-11-04T14:00",
+    "2026-11-05T01:00",
+  ];
+  it.each([
+    [
+      "con las 13:45 suma hasta las 13:00",
+      "2026-11-04T13:45",
+      [0.4, 2, 5, 9],
+      2.4,
+    ],
+    [
+      "la hora igual a la actual entra",
+      "2026-11-04T13:00",
+      [0.4, 2, 5, 9],
+      2.4,
+    ],
+    [
+      "una hora futura en null no importa",
+      "2026-11-04T13:45",
+      [0.4, 2, null, 9],
+      2.4,
+    ],
+    [
+      "una hora pasada en null no da valor",
+      "2026-11-04T13:45",
+      [null, 2, 5, 9],
+      null,
+    ],
+    ["todo en 0 da 0", "2026-11-04T13:45", [0, 0, 0, 0], 0],
+  ])("%s", (_nombre, ahora, precipitation, esperado) => {
+    const mm = lluviaCaida({ time, precipitation }, ahora);
+    if (esperado === null) expect(mm).toBeNull();
+    else expect(mm).toBeCloseTo(esperado, 10);
   });
 });
