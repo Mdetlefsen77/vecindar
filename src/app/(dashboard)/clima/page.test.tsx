@@ -339,7 +339,7 @@ describe("/clima", () => {
     },
   );
 
-  describe("I-352 un dato que falta no se muestra", () => {
+  {
     const LINEAS: Record<string, [RegExp, string]> = {
       temperatura: [/19°C/, "19°C"],
       estado: [/Tormenta/, "Tormenta"],
@@ -352,6 +352,8 @@ describe("/clima", () => {
       salida: [/Sale el sol/, "Sale el sol 06:04"],
       puesta: [/Se pone el sol/, "Se pone el sol 20:13"],
       lluvia: [/Lluvia caída/, "Lluvia caída 2,4 mm"],
+      maxima: [/Máxima/, "Máxima 32°C"],
+      minima: [/Mínima/, "Mínima 17°C"],
     };
 
     function cuerpo(
@@ -432,7 +434,13 @@ describe("/clima", () => {
       },
     ];
 
-    it.each(filas)("$nombre", async ({ cuerpo, falta }) => {
+    const verificar = async ({
+      cuerpo,
+      falta,
+    }: {
+      cuerpo: unknown;
+      falta: string[];
+    }) => {
       vi.stubGlobal(
         "fetch",
         vi.fn().mockResolvedValue(new Response(JSON.stringify(cuerpo))),
@@ -447,8 +455,21 @@ describe("/clima", () => {
       }
       expect(texto).not.toMatch(/(^|[^\d])0°C/);
       expect(html).not.toMatch(/undefined|NaN|null/);
+    };
+
+    describe("I-352 un dato que falta no se muestra", () => {
+      it.each(filas)("$nombre", verificar);
     });
-  });
+
+    describe("I-354 Hoy sin máxima o sin mínima", () => {
+      it.each(
+        [null, "x"].flatMap((v) => [
+          enDaily("temperature_2m_max", v, ["maxima"]),
+          enDaily("temperature_2m_min", v, ["minima"]),
+        ]),
+      )("$nombre", verificar);
+    });
+  }
 
   describe("I-353 un bloque sin datos no muestra su título", () => {
     const HOY = {

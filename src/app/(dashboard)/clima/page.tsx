@@ -142,8 +142,16 @@ export default async function ClimaPage() {
           <h2 className="text-lg font-semibold text-gray-900">Hoy</h2>
           {(
             [
-              ["Máxima", `${Math.round(d.temperature_2m_max[0])}°C`],
-              ["Mínima", `${Math.round(d.temperature_2m_min[0])}°C`],
+              [
+                "Máxima",
+                Number.isFinite(d.temperature_2m_max[0]) &&
+                  `${Math.round(d.temperature_2m_max[0])}°C`,
+              ],
+              [
+                "Mínima",
+                Number.isFinite(d.temperature_2m_min[0]) &&
+                  `${Math.round(d.temperature_2m_min[0])}°C`,
+              ],
               ["Lluvia caída", lluvia],
               [
                 "UV",
