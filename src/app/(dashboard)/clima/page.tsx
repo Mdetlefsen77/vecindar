@@ -10,6 +10,7 @@ import {
   direccionDelViento,
   estadoDelCielo,
   fondoDelCielo,
+  lluviaCaida,
   nombreDelDia,
 } from "@/lib/clima";
 
@@ -67,14 +68,10 @@ export default async function ClimaPage() {
     ].some((v) => Number.isFinite(v));
 
   const lluvia = (() => {
-    const h = data.hourly;
-    if (!h || typeof c?.time !== "string") return false;
-    const pasadas = h.precipitation.filter(
-      (_: unknown, i: number) => h.time[i] <= c.time,
-    );
-    if (!pasadas.every((v: unknown) => Number.isFinite(v))) return false;
-    const mm =
-      Math.round(pasadas.reduce((a: number, b: number) => a + b, 0) * 10) / 10;
+    if (!data.hourly || typeof c?.time !== "string") return false;
+    const total = lluviaCaida(data.hourly, c.time);
+    if (total === null) return false;
+    const mm = Math.round(total * 10) / 10;
     return mm === 0 ? "No llovió" : `${String(mm).replace(".", ",")} mm`;
   })();
   const hora = (v: unknown) =>
