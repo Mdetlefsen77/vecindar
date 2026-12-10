@@ -120,3 +120,21 @@ export function direccionDelViento(grados: number | null): string | null {
   if (grados === null || !(grados >= 0 && grados <= 360)) return null;
   return SECTORES_VIENTO[Math.round(grados / 45) % 8];
 }
+
+export function categoriaDelUv(
+  uv: number | null,
+): { valor: number; categoria: string } | null {
+  if (uv === null || !(uv >= 0)) return null;
+  const valor = Math.round(uv);
+  const categoria =
+    valor <= 2
+      ? "bajo"
+      : valor <= 5
+        ? "moderado"
+        : valor <= 7
+          ? "alto"
+          : valor <= 10
+            ? "muy alto"
+            : "extremo";
+  return { valor, categoria };
+}

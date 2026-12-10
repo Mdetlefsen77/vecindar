@@ -5,6 +5,7 @@ import {
   nombreDelDia,
   fondoDelCielo,
   direccionDelViento,
+  categoriaDelUv,
 } from "@/lib/clima";
 
 describe("estadoDelCielo", () => {
@@ -327,5 +328,26 @@ describe("direccionDelViento", () => {
     [NaN, null],
   ])("%s grados → %s", (grados, esperado) => {
     expect(direccionDelViento(grados)).toBe(esperado);
+  });
+});
+
+describe("categoriaDelUv", () => {
+  it.each([
+    [0, { valor: 0, categoria: "bajo" }],
+    [2, { valor: 2, categoria: "bajo" }],
+    [2.4, { valor: 2, categoria: "bajo" }],
+    [2.5, { valor: 3, categoria: "moderado" }],
+    [5, { valor: 5, categoria: "moderado" }],
+    [6, { valor: 6, categoria: "alto" }],
+    [7, { valor: 7, categoria: "alto" }],
+    [8, { valor: 8, categoria: "muy alto" }],
+    [9.4, { valor: 9, categoria: "muy alto" }],
+    [10, { valor: 10, categoria: "muy alto" }],
+    [11, { valor: 11, categoria: "extremo" }],
+    [14, { valor: 14, categoria: "extremo" }],
+    [null, null],
+    [-1, null],
+  ])("UV %s → %j", (uv, esperado) => {
+    expect(categoriaDelUv(uv)).toEqual(esperado);
   });
 });
