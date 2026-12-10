@@ -109,6 +109,35 @@ describe("/clima", () => {
     expect(ahora).toContain("Ráfagas 31 km/h");
   });
 
+  it.each([
+    [90, "Viento 12 km/h del este"],
+    [0, "Viento 12 km/h del norte"],
+  ])(
+    "I-356 la dirección del viento sale de los grados: %s → %s",
+    async (grados, esperado) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: {
+                temperature_2m: 19.1,
+                wind_speed_10m: 12.4,
+                wind_direction_10m: grados,
+                weather_code: 0,
+              },
+              daily: { ...DIAS },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html.replace(/<[^>]+>/g, " ")).toContain(esperado);
+    },
+  );
+
   it("I-351 los h2 son Ahora, Hoy y Próximos días en ese orden, Mañana va después y la bajada vieja no está", async () => {
     vi.stubGlobal(
       "fetch",

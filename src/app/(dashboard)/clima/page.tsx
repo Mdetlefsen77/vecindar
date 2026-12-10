@@ -6,6 +6,7 @@ import { BARRIO_CENTER } from "@/lib/barrio/constantes";
 import {
   COLOR_CLIMA,
   climaFuerte,
+  direccionDelViento,
   estadoDelCielo,
   fondoDelCielo,
   nombreDelDia,
@@ -149,9 +150,8 @@ export default async function ClimaPage() {
           {Number.isFinite(c.wind_speed_10m) && (
             <p className="text-base">{`Viento ${Math.round(c.wind_speed_10m)} km/h${
               Number.isFinite(c.wind_direction_10m) &&
-              c.wind_direction_10m >= 0 &&
-              c.wind_direction_10m <= 360
-                ? " del oeste"
+              direccionDelViento(c.wind_direction_10m)
+                ? ` del ${direccionDelViento(c.wind_direction_10m)}`
                 : ""
             }`}</p>
           )}
