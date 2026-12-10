@@ -38,7 +38,7 @@ export default async function ClimaPage() {
   setTimeout(() => controller.abort(), 3000);
   try {
     res = await fetch(
-      `${base}/v1/forecast?latitude=${lat}&longitude=${lng}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=4&timezone=America/Argentina/Cordoba${apikey}`,
+      `${base}/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,sunrise,sunset&forecast_days=4&timezone=America/Argentina/Cordoba${apikey}`,
       { next: { revalidate: 1800 }, signal: controller.signal },
     );
     if (!res.ok) return error;

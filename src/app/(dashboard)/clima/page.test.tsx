@@ -107,21 +107,55 @@ describe("/clima", () => {
     expect(ahora).toContain("Ráfagas 31 km/h");
   });
 
-  it("I-22 la consulta pide coordenadas, 4 días, zona de Córdoba, campos diarios y revalidate 1800", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(respuestaOpenMeteo());
-    vi.stubGlobal("fetch", fetchMock);
+  describe("I-347 la consulta pide los parámetros de current, hourly y daily", () => {
+    const filas: [string, string, string][] = [
+      ["current", "temperature_2m", "temperature_2m"],
+      ["current", "apparent_temperature", "apparent_temperature"],
+      ["current", "relative_humidity_2m", "relative_humidity_2m"],
+      ["current", "wind_speed_10m", "wind_speed_10m"],
+      ["current", "wind_gusts_10m", "wind_gusts_10m"],
+      ["current", "wind_direction_10m", "wind_direction_10m"],
+      ["current", "weather_code", "weather_code"],
+      ["hourly", "precipitation", "precipitation"],
+      ["daily", "weather_code", "weather_code"],
+      ["daily", "temperature_2m_max", "temperature_2m_max"],
+      ["daily", "temperature_2m_min", "temperature_2m_min"],
+      [
+        "daily",
+        "precipitation_probability_max",
+        "precipitation_probability_max",
+      ],
+      ["daily", "wind_gusts_10m_max", "wind_gusts_10m_max"],
+      ["daily", "uv_index_max", "uv_index_max"],
+      ["daily", "sunrise", "sunrise"],
+      ["daily", "sunset", "sunset"],
+    ];
 
-    await ClimaPage();
+    it.each(filas)("%s pide %s", async (grupo, parametro) => {
+      const fetchMock = vi.fn().mockResolvedValue(respuestaOpenMeteo());
+      vi.stubGlobal("fetch", fetchMock);
 
-    const url = new URL(String(fetchMock.mock.calls[0][0]));
-    expect(url.searchParams.get("latitude")).toBe("-31.495963");
-    expect(url.searchParams.get("longitude")).toBe("-64.277734");
-    expect(url.searchParams.get("forecast_days")).toBe("4");
-    expect(url.searchParams.get("timezone")).toBe("America/Argentina/Cordoba");
-    expect(url.searchParams.get("daily")).toBe(
-      "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
-    );
-    expect(fetchMock.mock.calls[0][1].next.revalidate).toBe(1800);
+      await ClimaPage();
+
+      const url = new URL(String(fetchMock.mock.calls[0][0]));
+      expect(url.searchParams.get(grupo)?.split(",")).toContain(parametro);
+    });
+
+    it("coordenadas, 4 días, zona de Córdoba y revalidate 1800 no cambian", async () => {
+      const fetchMock = vi.fn().mockResolvedValue(respuestaOpenMeteo());
+      vi.stubGlobal("fetch", fetchMock);
+
+      await ClimaPage();
+
+      const url = new URL(String(fetchMock.mock.calls[0][0]));
+      expect(url.searchParams.get("latitude")).toBe("-31.495963");
+      expect(url.searchParams.get("longitude")).toBe("-64.277734");
+      expect(url.searchParams.get("forecast_days")).toBe("4");
+      expect(url.searchParams.get("timezone")).toBe(
+        "America/Argentina/Cordoba",
+      );
+      expect(fetchMock.mock.calls[0][1].next.revalidate).toBe(1800);
+    });
   });
 
   it("I-31 con OPEN_METEO_URL y OPEN_METEO_API_KEY la consulta va a esa base con apikey; sin ellas, al host por defecto sin apikey", async () => {
