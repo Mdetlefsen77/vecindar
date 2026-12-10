@@ -138,6 +138,31 @@ describe("/clima", () => {
     },
   );
 
+  it.each([
+    [3, "UV 3 · moderado"],
+    [0, "UV 0 · bajo"],
+  ])(
+    "I-357 el UV de Hoy con uv_index_max[0] %s dice %s",
+    async (uv, esperado) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              daily: { ...DIAS, uv_index_max: [uv, 4, 5, 6] },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain(
+        esperado,
+      );
+    },
+  );
+
   it("I-351 los h2 son Ahora, Hoy y Próximos días en ese orden, Mañana va después y la bajada vieja no está", async () => {
     vi.stubGlobal(
       "fetch",

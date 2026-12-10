@@ -5,6 +5,7 @@ import { AvisoClimaFuerte } from "@/components/clima/AvisoClimaFuerte";
 import { BARRIO_CENTER } from "@/lib/barrio/constantes";
 import {
   COLOR_CLIMA,
+  categoriaDelUv,
   climaFuerte,
   direccionDelViento,
   estadoDelCielo,
@@ -81,6 +82,10 @@ export default async function ClimaPage() {
       ? v.slice(11)
       : false;
 
+  const uv = categoriaDelUv(
+    Number.isFinite(d.uv_index_max?.[0]) ? d.uv_index_max[0] : null,
+  );
+
   const pares = (
     [
       [
@@ -94,11 +99,7 @@ export default async function ClimaPage() {
           `${Math.round(d.temperature_2m_min?.[0])}°C`,
       ],
       ["Lluvia caída", lluvia],
-      [
-        "UV",
-        Number.isFinite(d.uv_index_max?.[0]) &&
-          `${Math.round(d.uv_index_max[0])} · muy alto`,
-      ],
+      ["UV", uv !== null && `${uv.valor} · ${uv.categoria}`],
       ["Sale el sol", hora(d.sunrise?.[0])],
       ["Se pone el sol", hora(d.sunset?.[0])],
     ] as [string, string | false][]
