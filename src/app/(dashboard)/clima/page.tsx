@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { AvisoClimaFuerte } from "@/components/clima/AvisoClimaFuerte";
 import { BARRIO_CENTER } from "@/lib/barrio/constantes";
 import {
   COLOR_CLIMA,
@@ -84,24 +85,7 @@ export default async function ClimaPage() {
           Los próximos 3 días en el barrio
         </p>
       </div>
-      {aviso && (
-        <div
-          role="status"
-          className="flex items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 text-amber-900 px-4 py-3 min-h-[60px]"
-        >
-          <span aria-hidden="true" className="text-3xl leading-none">
-            {aviso.icono}
-          </span>
-          <span className="flex-1 min-w-0">
-            <span className="block text-lg font-bold leading-snug">
-              {aviso.titulo}
-            </span>
-            <span className="block text-base text-amber-800">
-              {aviso.consejo}
-            </span>
-          </span>
-        </div>
-      )}
+      {aviso && <AvisoClimaFuerte aviso={aviso} />}
       {c && (
         <section
           className={`rounded-2xl ${fondoDelCielo(estadoAhora)} text-white px-4 py-3 shadow-md`}
