@@ -422,6 +422,33 @@ describe("/clima", () => {
     },
   );
 
+  it.each([
+    ["tormenta", { weather_code: [95, 0, 0, 0] }, "Entrá las cosas de afuera"],
+    ["granizo", { weather_code: [96, 0, 0, 0] }, "Guardá el auto bajo techo"],
+    [
+      "viento fuerte",
+      { wind_gusts_10m_max: [65, 10, 10, 10] },
+      "Asegurá lo que se pueda volar",
+    ],
+  ])("I-361 con %s el aviso aconseja: %s", async (_caso, cambios, consejo) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            current: { temperature_2m: 20, weather_code: 0 },
+            daily: { ...DIAS, weather_code: [0, 0, 0, 0], ...cambios },
+          }),
+        ),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const aviso = html.match(/<div[^>]*role="status"[^>]*>.*?<\/div>/s);
+    expect(aviso![0]).toContain(consejo);
+  });
+
   {
     const LINEAS: Record<string, [RegExp, string]> = {
       temperatura: [/19°C/, "19°C"],
