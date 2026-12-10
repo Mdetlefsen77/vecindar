@@ -140,14 +140,14 @@ export default async function ClimaPage() {
           {Number.isFinite(c.temperature_2m) && (
             <p className="text-4xl font-semibold leading-none tracking-tight tabular-nums">{`${Math.round(c.temperature_2m)}°C`}</p>
           )}
-          <p className="text-lg font-medium leading-snug mt-1.5">
-            {estadoAhora && (
+          {estadoAhora && (
+            <p className="text-lg font-medium leading-snug mt-1.5">
               <span aria-hidden="true" className="mr-2">
                 {estadoAhora.icono}
               </span>
-            )}
-            {estadoAhora?.texto}
-          </p>
+              {estadoAhora.texto}
+            </p>
+          )}
           {Number.isFinite(c.apparent_temperature) && (
             <p className="text-base">{`Sensación ${Math.round(c.apparent_temperature)}°C`}</p>
           )}
