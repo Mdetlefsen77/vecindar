@@ -11,6 +11,7 @@ import {
   estadoDelCielo,
   fondoDelCielo,
   lluviaCaida,
+  esHoraDeOpenMeteo,
   nombreDelDia,
 } from "@/lib/clima";
 
@@ -80,10 +81,7 @@ export default async function ClimaPage() {
     const mm = Math.round(total * 10) / 10;
     return mm === 0 ? "No llovió" : `${String(mm).replace(".", ",")} mm`;
   })();
-  const hora = (v: unknown) =>
-    typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)
-      ? v.slice(11)
-      : false;
+  const hora = (v: unknown) => (esHoraDeOpenMeteo(v) ? v.slice(11) : false);
 
   const uv = categoriaDelUv(
     Number.isFinite(d.uv_index_max?.[0]) ? d.uv_index_max[0] : null,

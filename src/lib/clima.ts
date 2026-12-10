@@ -149,3 +149,7 @@ export function lluviaCaida(
   if (!pasadas.every((v) => Number.isFinite(v))) return null;
   return (pasadas as number[]).reduce((a, b) => a + b, 0);
 }
+
+export function esHoraDeOpenMeteo(v: unknown): v is string {
+  return typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v);
+}

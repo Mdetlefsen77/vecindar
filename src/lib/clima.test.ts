@@ -7,6 +7,7 @@ import {
   direccionDelViento,
   categoriaDelUv,
   lluviaCaida,
+  esHoraDeOpenMeteo,
 } from "@/lib/clima";
 
 describe("estadoDelCielo", () => {
@@ -390,5 +391,22 @@ describe("lluviaCaida", () => {
     const mm = lluviaCaida({ time, precipitation }, ahora);
     if (esperado === null) expect(mm).toBeNull();
     else expect(mm).toBeCloseTo(esperado, 10);
+  });
+});
+
+describe("esHoraDeOpenMeteo", () => {
+  it.each([
+    ["2026-11-04T06:04", true],
+    ["2026-11-04T06:04:00", false],
+    ["x2026-11-04T06:04", false],
+    ["2026-11-4T06:04", false],
+    ["2026-11-04 06:04", false],
+    ["2026-11-04T6:04", false],
+    ["2026-11-04", false],
+    ["", false],
+    [null, false],
+    [600, false],
+  ])("%j -> %s", (valor, esperado) => {
+    expect(esHoraDeOpenMeteo(valor)).toBe(esperado);
   });
 });
