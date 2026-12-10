@@ -55,6 +55,22 @@ export default async function ClimaPage() {
   const estadoAhora = estadoDelCielo(c?.weather_code);
   const aviso = climaFuerte(d);
 
+  const lluvia = (() => {
+    const h = data.hourly;
+    if (!h || typeof c?.time !== "string") return false;
+    const pasadas = h.precipitation.filter(
+      (_: unknown, i: number) => h.time[i] <= c.time,
+    );
+    if (!pasadas.every((v: unknown) => Number.isFinite(v))) return false;
+    const mm =
+      Math.round(pasadas.reduce((a: number, b: number) => a + b, 0) * 10) / 10;
+    return mm === 0 ? "No llovió" : `${String(mm).replace(".", ",")} mm`;
+  })();
+  const hora = (v: unknown) =>
+    typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)
+      ? v.slice(11)
+      : false;
+
   const dias = [1, 2, 3].map((i) => {
     const estado = estadoDelCielo(d.weather_code?.[i]);
     const max = d.temperature_2m_max?.[i];
@@ -88,12 +104,28 @@ export default async function ClimaPage() {
           className={`rounded-2xl ${fondoDelCielo(estadoAhora)} text-white px-4 py-3 shadow-md`}
         >
           <h2 className="text-lg font-semibold">Ahora</h2>
-          <p className="text-4xl font-bold">{`${Math.round(c.temperature_2m)}°C`}</p>
+          {Number.isFinite(c.temperature_2m) && (
+            <p className="text-4xl font-bold">{`${Math.round(c.temperature_2m)}°C`}</p>
+          )}
           <p className="text-base font-medium">{estadoAhora?.texto}</p>
-          <p className="text-base">{`Sensación ${Math.round(c.apparent_temperature)}°C`}</p>
-          <p className="text-base">{`Humedad ${c.relative_humidity_2m}%`}</p>
-          <p className="text-base">{`Viento ${Math.round(c.wind_speed_10m)} km/h del oeste`}</p>
-          <p className="text-base">{`Ráfagas ${Math.round(c.wind_gusts_10m)} km/h`}</p>
+          {Number.isFinite(c.apparent_temperature) && (
+            <p className="text-base">{`Sensación ${Math.round(c.apparent_temperature)}°C`}</p>
+          )}
+          {Number.isFinite(c.relative_humidity_2m) && (
+            <p className="text-base">{`Humedad ${c.relative_humidity_2m}%`}</p>
+          )}
+          {Number.isFinite(c.wind_speed_10m) && (
+            <p className="text-base">{`Viento ${Math.round(c.wind_speed_10m)} km/h${
+              Number.isFinite(c.wind_direction_10m) &&
+              c.wind_direction_10m >= 0 &&
+              c.wind_direction_10m <= 360
+                ? " del oeste"
+                : ""
+            }`}</p>
+          )}
+          {Number.isFinite(c.wind_gusts_10m) && (
+            <p className="text-base">{`Ráfagas ${Math.round(c.wind_gusts_10m)} km/h`}</p>
+          )}
         </section>
       )}
       {data.hourly && (
@@ -103,33 +135,25 @@ export default async function ClimaPage() {
             [
               ["Máxima", `${Math.round(d.temperature_2m_max[0])}°C`],
               ["Mínima", `${Math.round(d.temperature_2m_min[0])}°C`],
+              ["Lluvia caída", lluvia],
               [
-                "Lluvia caída",
-                (() => {
-                  const mm =
-                    Math.round(
-                      data.hourly.precipitation.reduce(
-                        (a: number, b: number) => a + b,
-                        0,
-                      ) * 10,
-                    ) / 10;
-                  return mm === 0
-                    ? "No llovió"
-                    : `${String(mm).replace(".", ",")} mm`;
-                })(),
+                "UV",
+                Number.isFinite(d.uv_index_max[0]) &&
+                  `${Math.round(d.uv_index_max[0])} · muy alto`,
               ],
-              ["UV", `${Math.round(d.uv_index_max[0])} · muy alto`],
-              ["Sale el sol", d.sunrise[0].slice(11)],
-              ["Se pone el sol", d.sunset[0].slice(11)],
-            ] as [string, string][]
-          ).map(([rotulo, valor]) => (
-            <p key={rotulo} className="flex justify-between gap-3">
-              <span className="text-base text-gray-600">{rotulo}</span>
-              <span className="text-lg font-semibold text-gray-900">
-                {valor}
-              </span>
-            </p>
-          ))}
+              ["Sale el sol", hora(d.sunrise[0])],
+              ["Se pone el sol", hora(d.sunset[0])],
+            ] as [string, string | false][]
+          )
+            .filter(([, valor]) => valor !== false)
+            .map(([rotulo, valor]) => (
+              <p key={rotulo} className="flex justify-between gap-3">
+                <span className="text-base text-gray-600">{rotulo}</span>
+                <span className="text-lg font-semibold text-gray-900">
+                  {valor}
+                </span>
+              </p>
+            ))}
         </section>
       )}
       <h2 className="text-lg font-semibold text-gray-900">Próximos días</h2>

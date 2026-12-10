@@ -339,6 +339,117 @@ describe("/clima", () => {
     },
   );
 
+  describe("I-352 un dato que falta no se muestra", () => {
+    const LINEAS: Record<string, [RegExp, string]> = {
+      temperatura: [/19°C/, "19°C"],
+      estado: [/Tormenta/, "Tormenta"],
+      sensacion: [/Sensación/, "Sensación 24°C"],
+      humedad: [/Humedad/, "Humedad 86%"],
+      viento: [/Viento/, "Viento 12 km/h"],
+      direccion: [/del oeste/, "del oeste"],
+      rafagas: [/Ráfagas/, "Ráfagas 31 km/h"],
+      uv: [/UV/, "UV 10 · muy alto"],
+      salida: [/Sale el sol/, "Sale el sol 06:04"],
+      puesta: [/Se pone el sol/, "Se pone el sol 20:13"],
+      lluvia: [/Lluvia caída/, "Lluvia caída 2,4 mm"],
+    };
+
+    function cuerpo(
+      cambioCurrent: Record<string, unknown>,
+      cambioDaily: Record<string, unknown[]>,
+      precipitation: unknown[],
+    ) {
+      return {
+        current: {
+          time: "2026-11-04T13:45",
+          temperature_2m: 19.1,
+          apparent_temperature: 23.6,
+          relative_humidity_2m: 86,
+          wind_speed_10m: 12.4,
+          wind_gusts_10m: 30.6,
+          wind_direction_10m: 270,
+          weather_code: 95,
+          ...cambioCurrent,
+        },
+        hourly: {
+          time: ["2026-11-04T01:00", "2026-11-04T13:00", "2026-11-04T15:00"],
+          precipitation,
+        },
+        daily: {
+          ...DIAS,
+          temperature_2m_max: [31.6, 25.2, 26.6, 22.1],
+          uv_index_max: [9.5, 4, 5, 6],
+          sunrise: ["2026-11-04T06:04", "", "", ""],
+          sunset: ["2026-11-04T20:13", "", "", ""],
+          ...cambioDaily,
+        },
+      };
+    }
+
+    const enCurrent = (campo: string, valor: unknown, falta: string[]) => ({
+      nombre: `current.${campo} = ${JSON.stringify(valor)}`,
+      cuerpo: cuerpo({ [campo]: valor }, {}, [0.4, 2, 5]),
+      falta,
+    });
+    const enDaily = (campo: string, valor: unknown, falta: string[]) => ({
+      nombre: `daily.${campo}[0] = ${JSON.stringify(valor)}`,
+      cuerpo: cuerpo(
+        {},
+        { [campo]: [valor, "", "", ""].map((v, i) => (i ? "" : v)) },
+        [0.4, 2, 5],
+      ),
+      falta,
+    });
+    const enLluvia = (nombre: string, precipitation: unknown[]) => ({
+      nombre,
+      cuerpo: cuerpo({}, {}, precipitation),
+      falta: ["lluvia"],
+    });
+
+    const filas = [
+      ...[null, "x"].flatMap((v) => [
+        enCurrent("temperature_2m", v, ["temperatura"]),
+        enCurrent("apparent_temperature", v, ["sensacion"]),
+        enCurrent("relative_humidity_2m", v, ["humedad"]),
+        enCurrent("wind_speed_10m", v, ["viento", "direccion"]),
+        enCurrent("wind_gusts_10m", v, ["rafagas"]),
+        enCurrent("wind_direction_10m", v, ["direccion"]),
+        enCurrent("weather_code", v, ["estado"]),
+        enDaily("uv_index_max", v, ["uv"]),
+      ]),
+      enCurrent("wind_direction_10m", 400, ["direccion"]),
+      enCurrent("weather_code", 999, ["estado"]),
+      enDaily("sunrise", null, ["salida"]),
+      enDaily("sunrise", "06:04", ["salida"]),
+      enDaily("sunset", null, ["puesta"]),
+      enDaily("sunset", "06:04", ["puesta"]),
+      enLluvia("una hora pasada de lluvia en null", [null, 2, 5]),
+      enLluvia("una hora pasada de lluvia en x", [0.4, "x", 5]),
+      {
+        nombre: "current.time = null",
+        cuerpo: cuerpo({ time: null }, {}, [0.4, 2, 5]),
+        falta: ["lluvia"],
+      },
+    ];
+
+    it.each(filas)("$nombre", async ({ cuerpo, falta }) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(new Response(JSON.stringify(cuerpo))),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const texto = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+      for (const [clave, [ausente, presente]] of Object.entries(LINEAS)) {
+        if (falta.includes(clave)) expect(texto).not.toMatch(ausente);
+        else expect(texto).toContain(presente);
+      }
+      expect(texto).not.toMatch(/(^|[^\d])0°C/);
+      expect(html).not.toMatch(/undefined|NaN|null/);
+    });
+  });
+
   it("I-350 sin clima fuerte no hay aviso con role status", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
 
