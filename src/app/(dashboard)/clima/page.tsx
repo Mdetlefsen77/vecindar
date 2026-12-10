@@ -140,7 +140,7 @@ export default async function ClimaPage() {
           {Number.isFinite(c.temperature_2m) && (
             <p className="text-4xl font-semibold leading-none tracking-tight tabular-nums">{`${Math.round(c.temperature_2m)}°C`}</p>
           )}
-          <p className="text-base font-medium">
+          <p className="text-lg font-medium leading-snug mt-1.5">
             {estadoAhora && (
               <span aria-hidden="true" className="mr-2">
                 {estadoAhora.icono}
