@@ -696,6 +696,33 @@ describe("/clima", () => {
       },
     );
 
+    it.each([{ hora: "2026-11-04" }, { hora: "" }])(
+      "I-360 current.time sin la forma de Open-Meteo ($hora): no hay Lluvia caída ni No llovió",
+      async ({ hora }) => {
+        vi.stubGlobal(
+          "fetch",
+          vi.fn().mockResolvedValue(
+            new Response(
+              JSON.stringify({
+                current: { time: hora },
+                hourly: {
+                  time: ["2026-11-04T01:00"],
+                  precipitation: [0.4],
+                },
+                daily: DIARIO,
+              }),
+            ),
+          ),
+        );
+
+        const html = renderToStaticMarkup(await ClimaPage());
+
+        const texto = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+        expect(texto).not.toContain("Lluvia caída");
+        expect(texto).not.toContain("No llovió");
+      },
+    );
+
     it("con hourly, current.time null y daily[0] todo en null no hay Hoy", async () => {
       vi.stubGlobal(
         "fetch",

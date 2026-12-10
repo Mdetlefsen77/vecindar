@@ -73,7 +73,7 @@ export default async function ClimaPage() {
     if (
       !Array.isArray(h?.time) ||
       !Array.isArray(h?.precipitation) ||
-      typeof c?.time !== "string"
+      !esHoraDeOpenMeteo(c?.time)
     )
       return false;
     const total = lluviaCaida(h, c.time);
