@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import ClimaPage from "@/app/(dashboard)/clima/page";
+import { climaFuerte } from "@/lib/clima";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -257,6 +258,51 @@ describe("/clima", () => {
       );
       expect(fetchMock.mock.calls[0][1].next.revalidate).toBe(1800);
     });
+  });
+
+  it.each([
+    ["tormenta hoy", { weather_code: [95, 0, 0, 0] }, "Tormenta hoy"],
+    ["granizo mañana", { weather_code: [0, 96, 0, 0] }, "Granizo mañana"],
+    [
+      "ráfagas de 65 hoy",
+      { wind_gusts_10m_max: [65, 10, 10, 10] },
+      "Viento fuerte hoy",
+    ],
+  ])(
+    "I-350 con %s el aviso dice el título, con el aspecto del inicio y antes de Ahora",
+    async (_caso, cambios, titulo) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: { temperature_2m: 20, weather_code: 0 },
+              daily: { ...DIAS, weather_code: [0, 0, 0, 0], ...cambios },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const aviso = html.match(/<div[^>]*role="status"[^>]*>.*?<\/div>/s);
+      expect(aviso).not.toBeNull();
+      expect(aviso![0]).toContain(
+        "border-amber-300 bg-amber-50 text-amber-900",
+      );
+      expect(aviso![0]).toContain(titulo);
+      const consejo = climaFuerte({ ...DIAS, ...cambios })!.consejo;
+      expect(aviso![0]).toContain(consejo);
+      expect(html.indexOf('role="status"')).toBeLessThan(html.indexOf("Ahora"));
+    },
+  );
+
+  it("I-350 sin clima fuerte no hay aviso con role status", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    expect(html).not.toContain('role="status"');
   });
 
   it("I-31 con OPEN_METEO_URL y OPEN_METEO_API_KEY la consulta va a esa base con apikey; sin ellas, al host por defecto sin apikey", async () => {
