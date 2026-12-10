@@ -110,6 +110,41 @@ describe("/clima", () => {
   });
 
   it.each([
+    [95, "⛈️"],
+    [0, "☀️"],
+    [999, null],
+  ])(
+    "I-362 la tarjeta Ahora muestra el ícono del cielo actual con aria-hidden: código %s → %s",
+    async (codigo, icono) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: { temperature_2m: 19.1, weather_code: codigo },
+              daily: { ...DIAS, weather_code: [61, 2, 3, 61] },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const tarjeta = html.match(
+        /<section[^>]*>(?:(?!<\/section>).)*<h2[^>]*>Ahora<\/h2>.*?<\/section>/s,
+      );
+      expect(tarjeta).not.toBeNull();
+      if (icono === null) {
+        expect(tarjeta![0]).not.toContain("aria-hidden");
+      } else {
+        expect(tarjeta![0]).toMatch(
+          new RegExp(`<span[^>]*aria-hidden="true"[^>]*>${icono}</span>`),
+        );
+      }
+    },
+  );
+
+  it.each([
     [90, "Viento 12 km/h del este"],
     [0, "Viento 12 km/h del norte"],
   ])(
