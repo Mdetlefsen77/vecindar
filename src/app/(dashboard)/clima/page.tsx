@@ -104,12 +104,18 @@ export default async function ClimaPage() {
               ["Mínima", `${Math.round(d.temperature_2m_min[0])}°C`],
               [
                 "Lluvia caída",
-                `${String(
-                  data.hourly.precipitation.reduce(
-                    (a: number, b: number) => a + b,
-                    0,
-                  ),
-                ).replace(".", ",")} mm`,
+                (() => {
+                  const mm =
+                    Math.round(
+                      data.hourly.precipitation.reduce(
+                        (a: number, b: number) => a + b,
+                        0,
+                      ) * 10,
+                    ) / 10;
+                  return mm === 0
+                    ? "No llovió"
+                    : `${String(mm).replace(".", ",")} mm`;
+                })(),
               ],
               ["UV", `${Math.round(d.uv_index_max[0])} · muy alto`],
               ["Sale el sol", d.sunrise[0].slice(11)],

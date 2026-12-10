@@ -169,6 +169,45 @@ describe("/clima", () => {
     }
   });
 
+  it.each([
+    [[0, 0], "No llovió"],
+    [[0.4, 0], "0,4 mm"],
+    [[12.04, 0], "12 mm"],
+    [[0.1, 0.7], "0,8 mm"],
+  ])(
+    "I-349 la lluvia caída de Hoy con horas %j dice %s",
+    async (horas, esperado) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: { time: "2026-11-04T13:45" },
+              hourly: {
+                time: ["2026-11-04T01:00", "2026-11-04T13:00"],
+                precipitation: horas,
+              },
+              daily: {
+                ...DIAS,
+                uv_index_max: [9.5, 4, 5, 6],
+                sunrise: ["2026-11-04T06:04", "", "", ""],
+                sunset: ["2026-11-04T20:13", "", "", ""],
+              },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const hoy = html.match(
+        /<section[^>]*>(?:(?!<section).)*?<h2[^>]*>Hoy<\/h2>.*?<\/section>/s,
+      )![0];
+      const texto = hoy.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+      expect(texto).toContain(`Lluvia caída ${esperado} `);
+    },
+  );
+
   describe("I-347 la consulta pide los parámetros de current, hourly y daily", () => {
     const filas: [string, string, string][] = [
       ["current", "temperature_2m", "temperature_2m"],
