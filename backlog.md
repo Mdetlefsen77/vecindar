@@ -292,7 +292,7 @@ Como **admin** quiero **volver al panel, saber de qué ronda se trata y no ver l
 - UX-9: si nadie escribió en "¿Qué te gusta?" o "¿Qué cambiarías?", aparece "Nadie escribió en esta pregunta" en vez de una caja vacía.
 - Un comentario largo sin espacios no desborda a 320 px de ancho (`page.tsx:99,109`, WCAG 1.4.10).
 
-## HU-36 · El clima muestra el detalle de hoy
+## ✅ HU-36 · El clima muestra el detalle de hoy
 Como **vecino** quiero **ver en `/clima` cómo está el día ahora: viento, lluvia caída y más datos** para **decidir si salgo, riego o guardo el auto**.
 - `/clima` muestra arriba "Ahora" y "Hoy": temperatura y sensación térmica, viento en km/h y ráfagas, humedad, máxima y mínima, y milímetros de lluvia caídos en el día, además de lo que ya muestra. La lista final de datos de Open-Meteo se decide en `/story`.
 - Si hay clima fuerte hoy o mañana (la misma regla que el aviso del inicio, `climaFuerte`), el aviso aparece arriba de `/clima`.
@@ -446,3 +446,4 @@ Como **admin** quiero **borrar una nota vieja o equivocada** para **que en El Ni
 - 2026-12-08 · (HU-33, UX) El enlace SOS de la barra lateral no tiene `focus-visible:ring-*` propio (`Sidebar.tsx:156`), a diferencia del resto (`:174`): posible WCAG 2.4.7 si el foco del navegador no se ve sobre `bg-red-50`.
 - 2026-12-08 · (HU-33, UX) Los bordes de las secciones activas (`border-*-300` en `src/lib/secciones.ts`, por ejemplo blue-300 1.81:1 sobre blanco) no llegan a 3:1 (WCAG 1.4.11), y desde HU-33 pesan menos que el activo gris (`border-gray-500`, 4.84:1). Subirlos a `-400`/`-500` para que todos los activos pesen igual.
 - 2026-12-09 · (HU-35, UX) El enlace "← Admin" de `/admin/cobranza` (`page.tsx:202-207`) es `text-sm text-gray-500` (14 px, 4.6:1); en `/admin/encuesta` se hizo `text-base text-gray-600` (16 px, 7.56:1). Unificar los enlaces de vuelta del admin: cobranza, oficios (`admin/oficios/page.tsx:65-67`) y usuarios (`admin/usuarios/page.tsx:117-124`) siguen en `text-sm text-gray-500`, y el de encuesta no tiene hover (UX-1 de la revisión de código de HU-35: `hover:text-gray-900 hover:underline`; I-343 mide la clase exacta, hay que ajustarlo).
+- 2026-12-10 · (HU-36, UX) Retoque de estilos de `/clima`: los valores de "Hoy" (`page.tsx:179`, `<dd>`) no llevan `tabular-nums`, y son las únicas cifras del clima sin él (revisión de UX de `314e681`); la atribución "Datos: Open-Meteo" sigue en `text-xs` (12 px) en `/clima` y en la tarjeta del inicio. Ideas que quedaron sin decidir: el brillo decorativo en la tarjeta "Ahora" y si los `h2` de "Ahora", "Hoy" y "Próximos días" van todos dentro o fuera de sus tarjetas.
