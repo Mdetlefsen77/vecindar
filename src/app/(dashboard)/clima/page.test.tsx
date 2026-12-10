@@ -108,6 +108,48 @@ describe("/clima", () => {
     expect(ahora).toContain("Ráfagas 31 km/h");
   });
 
+  it("I-351 los h2 son Ahora, Hoy y Próximos días en ese orden, Mañana va después y la bajada vieja no está", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            current: {
+              temperature_2m: 19.1,
+              apparent_temperature: 23.6,
+              relative_humidity_2m: 86,
+              wind_speed_10m: 12.4,
+              wind_gusts_10m: 30.6,
+              wind_direction_10m: 270,
+              weather_code: 95,
+            },
+            hourly: {
+              time: ["2026-11-04T01:00"],
+              precipitation: [0.4],
+            },
+            daily: {
+              ...DIAS,
+              uv_index_max: [9.5, 4, 5, 6],
+              sunrise: ["2026-11-04T06:04", "", "", ""],
+              sunset: ["2026-11-04T20:13", "", "", ""],
+            },
+          }),
+        ),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const titulos = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(
+      (m) => m[1],
+    );
+    expect(titulos).toEqual(["Ahora", "Hoy", "Próximos días"]);
+    expect(html.indexOf("Mañana")).toBeGreaterThan(
+      html.indexOf("Próximos días"),
+    );
+    expect(html).not.toContain("Los próximos 3 días en el barrio");
+  });
+
   it("I-348 el bloque Hoy muestra máxima, mínima, lluvia caída, UV y sol de daily[0], en pares rótulo/valor con sus clases", async () => {
     vi.stubGlobal(
       "fetch",

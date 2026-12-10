@@ -81,9 +81,6 @@ export default async function ClimaPage() {
           </span>
           <h1 className="text-2xl font-bold text-gray-900">Pronóstico</h1>
         </div>
-        <p className="text-sm text-gray-500">
-          Los próximos 3 días en el barrio
-        </p>
       </div>
       {aviso && <AvisoClimaFuerte aviso={aviso} />}
       {c && (
@@ -135,6 +132,7 @@ export default async function ClimaPage() {
           ))}
         </section>
       )}
+      <h2 className="text-lg font-semibold text-gray-900">Próximos días</h2>
       <ul className="space-y-2.5">
         {dias.map((dia) => (
           <li
