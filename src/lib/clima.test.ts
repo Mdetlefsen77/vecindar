@@ -4,6 +4,7 @@ import {
   estadoDelCielo,
   nombreDelDia,
   fondoDelCielo,
+  direccionDelViento,
 } from "@/lib/clima";
 
 describe("estadoDelCielo", () => {
@@ -302,5 +303,29 @@ describe("climaFuerte ráfagas con decimales", () => {
       climaFuerte({ weather_code: [0, 0], wind_gusts_10m_max: [60.5, 10] })
         ?.titulo,
     ).toBe("Viento fuerte hoy");
+  });
+});
+
+describe("direccionDelViento", () => {
+  it.each([
+    [0, "norte"],
+    [45, "noreste"],
+    [90, "este"],
+    [135, "sureste"],
+    [180, "sur"],
+    [225, "suroeste"],
+    [270, "oeste"],
+    [315, "noroeste"],
+    [22.4, "norte"],
+    [22.5, "noreste"],
+    [337.4, "noroeste"],
+    [337.5, "norte"],
+    [360, "norte"],
+    [null, null],
+    [-1, null],
+    [361, null],
+    [NaN, null],
+  ])("%s grados → %s", (grados, esperado) => {
+    expect(direccionDelViento(grados)).toBe(esperado);
   });
 });

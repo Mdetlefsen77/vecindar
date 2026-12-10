@@ -104,3 +104,19 @@ export function climaFuerte(daily: DailyClima): ClimaFuerte | null {
     climaFuerteDelDia(daily, 0, "hoy") ?? climaFuerteDelDia(daily, 1, "mañana")
   );
 }
+
+const SECTORES_VIENTO = [
+  "norte",
+  "noreste",
+  "este",
+  "sureste",
+  "sur",
+  "suroeste",
+  "oeste",
+  "noroeste",
+];
+
+export function direccionDelViento(grados: number | null): string | null {
+  if (grados === null || !(grados >= 0 && grados <= 360)) return null;
+  return SECTORES_VIENTO[Math.round(grados / 45) % 8];
+}
