@@ -144,6 +144,53 @@ describe("/clima", () => {
     },
   );
 
+  const CURRENT_NULO = {
+    temperature_2m: null,
+    apparent_temperature: null,
+    relative_humidity_2m: null,
+    wind_speed_10m: null,
+    wind_gusts_10m: null,
+    wind_direction_10m: null,
+    weather_code: null,
+  };
+
+  it.each([
+    ["weather_code", 95, "Tormenta"],
+    ["temperature_2m", 19, "19°C"],
+    ["apparent_temperature", 24, "Sensación 24°C"],
+    ["relative_humidity_2m", 86, "Humedad 86%"],
+    ["wind_speed_10m", 12, "Viento 12 km/h"],
+    ["wind_gusts_10m", 40, "Ráfagas 40 km/h"],
+    ["wind_direction_10m", 90, null],
+  ])(
+    "I-363 con un solo dato válido en current (%s = %s), Ahora sale solo si es un dato que se muestra",
+    async (campo, valor, texto) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: { ...CURRENT_NULO, [campo]: valor },
+              daily: DIAS,
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      if (texto === null) {
+        expect(html).not.toContain(">Ahora<");
+      } else {
+        const tarjeta = html.match(
+          /<section[^>]*>(?:(?!<\/section>).)*<h2[^>]*>Ahora<\/h2>.*?<\/section>/s,
+        );
+        expect(tarjeta).not.toBeNull();
+        expect(tarjeta![0].replace(/<[^>]+>/g, " ")).toContain(texto);
+      }
+    },
+  );
+
   it.each([
     [90, "Viento 12 km/h del este"],
     [0, "Viento 12 km/h del norte"],
