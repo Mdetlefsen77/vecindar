@@ -163,6 +163,34 @@ describe("/clima", () => {
     },
   );
 
+  it("I-358 la lluvia de Hoy no suma horas futuras: 0,4 + 2 hasta las 13:45 es 2,4 mm", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            current: { time: "2026-11-04T13:45" },
+            hourly: {
+              time: [
+                "2026-11-04T01:00",
+                "2026-11-04T13:00",
+                "2026-11-04T14:00",
+              ],
+              precipitation: [0.4, 2, 5],
+            },
+            daily: DIAS,
+          }),
+        ),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    expect(html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain(
+      "Lluvia caída 2,4 mm",
+    );
+  });
+
   it("I-351 los h2 son Ahora, Hoy y Próximos días en ese orden, Mañana va después y la bajada vieja no está", async () => {
     vi.stubGlobal(
       "fetch",
