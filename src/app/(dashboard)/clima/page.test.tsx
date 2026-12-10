@@ -658,6 +658,44 @@ describe("/clima", () => {
       expect(texto).not.toContain("Lluvia caída");
     });
 
+    it.each([
+      { nombre: "sin time", hourly: { precipitation: [0.4] } },
+      { nombre: "sin precipitation", hourly: { time: ["2026-11-04T01:00"] } },
+      {
+        nombre: "precipitation no es un array",
+        hourly: { time: ["2026-11-04T01:00"], precipitation: "x" },
+      },
+    ])(
+      "I-359 hourly incompleto ($nombre): no lanza y no hay Lluvia caída",
+      async ({ hourly }) => {
+        vi.stubGlobal(
+          "fetch",
+          vi.fn().mockResolvedValue(
+            new Response(
+              JSON.stringify({
+                current: { time: "2026-11-04T13:45" },
+                hourly,
+                daily: DIARIO,
+              }),
+            ),
+          ),
+        );
+
+        const html = renderToStaticMarkup(await ClimaPage());
+
+        const texto = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+        for (const rotulo of [
+          "Máxima",
+          "Mínima",
+          "UV",
+          "Sale el sol",
+          "Se pone el sol",
+        ])
+          expect(texto).toContain(rotulo);
+        expect(texto).not.toContain("Lluvia caída");
+      },
+    );
+
     it("con hourly, current.time null y daily[0] todo en null no hay Hoy", async () => {
       vi.stubGlobal(
         "fetch",

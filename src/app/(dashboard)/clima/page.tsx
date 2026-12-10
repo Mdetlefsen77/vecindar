@@ -68,8 +68,14 @@ export default async function ClimaPage() {
     ].some((v) => Number.isFinite(v));
 
   const lluvia = (() => {
-    if (!data.hourly || typeof c?.time !== "string") return false;
-    const total = lluviaCaida(data.hourly, c.time);
+    const h = data.hourly;
+    if (
+      !Array.isArray(h?.time) ||
+      !Array.isArray(h?.precipitation) ||
+      typeof c?.time !== "string"
+    )
+      return false;
+    const total = lluviaCaida(h, c.time);
     if (total === null) return false;
     const mm = Math.round(total * 10) / 10;
     return mm === 0 ? "No llovió" : `${String(mm).replace(".", ",")} mm`;
