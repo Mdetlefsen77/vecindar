@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import ClimaPage from "@/app/(dashboard)/clima/page";
+import { climaFuerte } from "@/lib/clima";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -65,26 +66,830 @@ describe("/clima", () => {
     expect(html).toContain("Lluvia 10%");
     expect(html).not.toContain("Miércoles 4");
     expect(html).not.toContain("Jueves 5");
-    expect(html).not.toContain("31°C");
-    expect(html).not.toContain("Despejado");
+    const lista = html.slice(html.indexOf("<ul"));
+    expect(lista).not.toContain("31°C");
+    expect(lista).not.toContain("Despejado");
     expect(html).not.toContain("red-");
   });
 
-  it("I-22 la consulta pide coordenadas, 4 días, zona de Córdoba, campos diarios y revalidate 1800", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(respuestaOpenMeteo());
-    vi.stubGlobal("fetch", fetchMock);
-
-    await ClimaPage();
-
-    const url = new URL(String(fetchMock.mock.calls[0][0]));
-    expect(url.searchParams.get("latitude")).toBe("-31.495963");
-    expect(url.searchParams.get("longitude")).toBe("-64.277734");
-    expect(url.searchParams.get("forecast_days")).toBe("4");
-    expect(url.searchParams.get("timezone")).toBe("America/Argentina/Cordoba");
-    expect(url.searchParams.get("daily")).toBe(
-      "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+  it("I-346 el bloque Ahora muestra temperatura, cielo, sensación, humedad, viento con dirección y ráfagas, con el fondo del cielo actual", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            current: {
+              temperature_2m: 19.1,
+              apparent_temperature: 23.6,
+              relative_humidity_2m: 86,
+              wind_speed_10m: 12.4,
+              wind_gusts_10m: 30.6,
+              wind_direction_10m: 270,
+              weather_code: 95,
+            },
+            daily: { ...DIAS, weather_code: [0, 2, 3, 61] },
+          }),
+        ),
+      ),
     );
-    expect(fetchMock.mock.calls[0][1].next.revalidate).toBe(1800);
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const tarjeta = html.match(
+      /<section[^>]*from-indigo-800 to-slate-900[^>]*>.*?<\/section>/s,
+    );
+    expect(tarjeta).not.toBeNull();
+    const ahora = tarjeta![0].replace(/<[^>]+>/g, " ");
+    expect(ahora).toContain("Ahora");
+    expect(ahora).toContain("19°C");
+    expect(ahora).toContain("Tormenta");
+    expect(ahora).toContain("Sensación 24°C");
+    expect(ahora).toContain("Humedad 86%");
+    expect(ahora).toContain("Viento 12 km/h del oeste");
+    expect(ahora).toContain("Ráfagas 31 km/h");
+  });
+
+  it.each([
+    [95, "⛈️"],
+    [0, "☀️"],
+    [999, null],
+  ])(
+    "I-362 la tarjeta Ahora muestra el ícono del cielo actual con aria-hidden: código %s → %s",
+    async (codigo, icono) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: { temperature_2m: 19.1, weather_code: codigo },
+              daily: { ...DIAS, weather_code: [61, 2, 3, 61] },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const tarjeta = html.match(
+        /<section[^>]*>(?:(?!<\/section>).)*<h2[^>]*>Ahora<\/h2>.*?<\/section>/s,
+      );
+      expect(tarjeta).not.toBeNull();
+      if (icono === null) {
+        expect(tarjeta![0]).not.toContain("aria-hidden");
+      } else {
+        expect(tarjeta![0]).toMatch(
+          new RegExp(`<span[^>]*aria-hidden="true"[^>]*>${icono}</span>`),
+        );
+      }
+    },
+  );
+
+  const CURRENT_NULO = {
+    temperature_2m: null,
+    apparent_temperature: null,
+    relative_humidity_2m: null,
+    wind_speed_10m: null,
+    wind_gusts_10m: null,
+    wind_direction_10m: null,
+    weather_code: null,
+  };
+
+  it.each([
+    ["weather_code", 95, "Tormenta"],
+    ["temperature_2m", 19, "19°C"],
+    ["apparent_temperature", 24, "Sensación 24°C"],
+    ["relative_humidity_2m", 86, "Humedad 86%"],
+    ["wind_speed_10m", 12, "Viento 12 km/h"],
+    ["wind_gusts_10m", 40, "Ráfagas 40 km/h"],
+    ["wind_direction_10m", 90, null],
+  ])(
+    "I-363 con un solo dato válido en current (%s = %s), Ahora sale solo si es un dato que se muestra",
+    async (campo, valor, texto) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: { ...CURRENT_NULO, [campo]: valor },
+              daily: DIAS,
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      if (texto === null) {
+        expect(html).not.toContain(">Ahora<");
+      } else {
+        const tarjeta = html.match(
+          /<section[^>]*>(?:(?!<\/section>).)*<h2[^>]*>Ahora<\/h2>.*?<\/section>/s,
+        );
+        expect(tarjeta).not.toBeNull();
+        expect(tarjeta![0].replace(/<[^>]+>/g, " ")).toContain(texto);
+      }
+    },
+  );
+
+  it.each([
+    [90, "Viento 12 km/h del este"],
+    [0, "Viento 12 km/h del norte"],
+  ])(
+    "I-356 la dirección del viento sale de los grados: %s → %s",
+    async (grados, esperado) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: {
+                temperature_2m: 19.1,
+                wind_speed_10m: 12.4,
+                wind_direction_10m: grados,
+                weather_code: 0,
+              },
+              daily: { ...DIAS },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html.replace(/<[^>]+>/g, " ")).toContain(esperado);
+    },
+  );
+
+  it.each([
+    [3, "UV 3 · moderado"],
+    [0, "UV 0 · bajo"],
+  ])(
+    "I-357 el UV de Hoy con uv_index_max[0] %s dice %s",
+    async (uv, esperado) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              daily: { ...DIAS, uv_index_max: [uv, 4, 5, 6] },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain(
+        esperado,
+      );
+    },
+  );
+
+  it("I-358 la lluvia de Hoy no suma horas futuras: 0,4 + 2 hasta las 13:45 es 2,4 mm", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            current: { time: "2026-11-04T13:45" },
+            hourly: {
+              time: [
+                "2026-11-04T01:00",
+                "2026-11-04T13:00",
+                "2026-11-04T14:00",
+              ],
+              precipitation: [0.4, 2, 5],
+            },
+            daily: DIAS,
+          }),
+        ),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    expect(html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain(
+      "Lluvia caída 2,4 mm",
+    );
+  });
+
+  it("I-364 una lluvia pasada que suma 0,04 mm dice No llovió", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            current: { time: "2026-11-04T13:45" },
+            hourly: {
+              time: ["2026-11-04T01:00"],
+              precipitation: [0.04],
+            },
+            daily: DIAS,
+          }),
+        ),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    expect(html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain(
+      "Lluvia caída No llovió",
+    );
+  });
+
+  it("I-351 los h2 son Ahora, Hoy y Próximos días en ese orden, Mañana va después y la bajada vieja no está", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            current: {
+              temperature_2m: 19.1,
+              apparent_temperature: 23.6,
+              relative_humidity_2m: 86,
+              wind_speed_10m: 12.4,
+              wind_gusts_10m: 30.6,
+              wind_direction_10m: 270,
+              weather_code: 95,
+            },
+            hourly: {
+              time: ["2026-11-04T01:00"],
+              precipitation: [0.4],
+            },
+            daily: {
+              ...DIAS,
+              uv_index_max: [9.5, 4, 5, 6],
+              sunrise: ["2026-11-04T06:04", "", "", ""],
+              sunset: ["2026-11-04T20:13", "", "", ""],
+            },
+          }),
+        ),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const titulos = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(
+      (m) => m[1],
+    );
+    expect(titulos).toEqual(["Ahora", "Hoy", "Próximos días"]);
+    expect(html.indexOf("Mañana")).toBeGreaterThan(
+      html.indexOf("Próximos días"),
+    );
+    expect(html).not.toContain("Los próximos 3 días en el barrio");
+  });
+
+  it("I-348 el bloque Hoy muestra máxima, mínima, lluvia caída, UV y sol de daily[0], en pares rótulo/valor con sus clases", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            current: { time: "2026-11-04T13:45" },
+            hourly: {
+              time: ["2026-11-04T01:00", "2026-11-04T13:00"],
+              precipitation: [0.4, 2],
+            },
+            daily: {
+              ...DIAS,
+              temperature_2m_max: [31.6, 25.2, 26.6, 22.1],
+              uv_index_max: [9.5, 4, 5, 6],
+              sunrise: [
+                "2026-11-04T06:04",
+                "2026-11-05T06:05",
+                "2026-11-06T06:06",
+                "2026-11-07T06:07",
+              ],
+              sunset: [
+                "2026-11-04T20:13",
+                "2026-11-05T20:14",
+                "2026-11-06T20:15",
+                "2026-11-07T20:16",
+              ],
+            },
+          }),
+        ),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const tarjeta = html.match(
+      /<section[^>]*>(?:(?!<section).)*?<h2[^>]*>Hoy<\/h2>.*?<\/section>/s,
+    );
+    expect(tarjeta).not.toBeNull();
+    const hoy = tarjeta![0];
+    const texto = hoy.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    const pares: [string, string][] = [
+      ["Máxima", "32°C"],
+      ["Mínima", "17°C"],
+      ["Lluvia caída", "2,4 mm"],
+      ["UV", "10 · muy alto"],
+      ["Sale el sol", "06:04"],
+      ["Se pone el sol", "20:13"],
+    ];
+    for (const [rotulo, valor] of pares) {
+      expect(texto).toContain(`${rotulo} ${valor}`);
+      expect(hoy).toMatch(
+        new RegExp(`<[^>]*class="text-base text-gray-600"[^>]*>${rotulo}<`),
+      );
+      expect(hoy).toMatch(
+        new RegExp(
+          `<[^>]*class="text-lg font-semibold text-gray-900"[^>]*>${valor}<`,
+        ),
+      );
+    }
+  });
+
+  it.each([
+    [[0, 0], "No llovió"],
+    [[0.4, 0], "0,4 mm"],
+    [[12.04, 0], "12 mm"],
+    [[0.1, 0.7], "0,8 mm"],
+  ])(
+    "I-349 la lluvia caída de Hoy con horas %j dice %s",
+    async (horas, esperado) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: { time: "2026-11-04T13:45" },
+              hourly: {
+                time: ["2026-11-04T01:00", "2026-11-04T13:00"],
+                precipitation: horas,
+              },
+              daily: {
+                ...DIAS,
+                uv_index_max: [9.5, 4, 5, 6],
+                sunrise: ["2026-11-04T06:04", "", "", ""],
+                sunset: ["2026-11-04T20:13", "", "", ""],
+              },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const hoy = html.match(
+        /<section[^>]*>(?:(?!<section).)*?<h2[^>]*>Hoy<\/h2>.*?<\/section>/s,
+      )![0];
+      const texto = hoy.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+      expect(texto).toContain(`Lluvia caída ${esperado} `);
+    },
+  );
+
+  describe("I-347 la consulta pide los parámetros de current, hourly y daily", () => {
+    const filas: [string, string, string][] = [
+      ["current", "temperature_2m", "temperature_2m"],
+      ["current", "apparent_temperature", "apparent_temperature"],
+      ["current", "relative_humidity_2m", "relative_humidity_2m"],
+      ["current", "wind_speed_10m", "wind_speed_10m"],
+      ["current", "wind_gusts_10m", "wind_gusts_10m"],
+      ["current", "wind_direction_10m", "wind_direction_10m"],
+      ["current", "weather_code", "weather_code"],
+      ["hourly", "precipitation", "precipitation"],
+      ["daily", "weather_code", "weather_code"],
+      ["daily", "temperature_2m_max", "temperature_2m_max"],
+      ["daily", "temperature_2m_min", "temperature_2m_min"],
+      [
+        "daily",
+        "precipitation_probability_max",
+        "precipitation_probability_max",
+      ],
+      ["daily", "wind_gusts_10m_max", "wind_gusts_10m_max"],
+      ["daily", "uv_index_max", "uv_index_max"],
+      ["daily", "sunrise", "sunrise"],
+      ["daily", "sunset", "sunset"],
+    ];
+
+    it.each(filas)("%s pide %s", async (grupo, parametro) => {
+      const fetchMock = vi.fn().mockResolvedValue(respuestaOpenMeteo());
+      vi.stubGlobal("fetch", fetchMock);
+
+      await ClimaPage();
+
+      const url = new URL(String(fetchMock.mock.calls[0][0]));
+      expect(url.searchParams.get(grupo)?.split(",")).toContain(parametro);
+    });
+
+    it("coordenadas, 4 días, zona de Córdoba y revalidate 1800 no cambian", async () => {
+      const fetchMock = vi.fn().mockResolvedValue(respuestaOpenMeteo());
+      vi.stubGlobal("fetch", fetchMock);
+
+      await ClimaPage();
+
+      const url = new URL(String(fetchMock.mock.calls[0][0]));
+      expect(url.searchParams.get("latitude")).toBe("-31.495963");
+      expect(url.searchParams.get("longitude")).toBe("-64.277734");
+      expect(url.searchParams.get("forecast_days")).toBe("4");
+      expect(url.searchParams.get("timezone")).toBe(
+        "America/Argentina/Cordoba",
+      );
+      expect(fetchMock.mock.calls[0][1].next.revalidate).toBe(1800);
+    });
+  });
+
+  it.each([
+    ["tormenta hoy", { weather_code: [95, 0, 0, 0] }, "Tormenta hoy"],
+    ["granizo mañana", { weather_code: [0, 96, 0, 0] }, "Granizo mañana"],
+    [
+      "ráfagas de 65 hoy",
+      { wind_gusts_10m_max: [65, 10, 10, 10] },
+      "Viento fuerte hoy",
+    ],
+  ])(
+    "I-350 con %s el aviso dice el título, con el aspecto del inicio y antes de Ahora",
+    async (_caso, cambios, titulo) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: { temperature_2m: 20, weather_code: 0 },
+              daily: { ...DIAS, weather_code: [0, 0, 0, 0], ...cambios },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const aviso = html.match(/<div[^>]*role="status"[^>]*>.*?<\/div>/s);
+      expect(aviso).not.toBeNull();
+      expect(aviso![0]).toContain(
+        "border-amber-300 bg-amber-50 text-amber-900",
+      );
+      expect(aviso![0]).toContain(titulo);
+      const consejo = climaFuerte({ ...DIAS, ...cambios })!.consejo;
+      expect(aviso![0]).toContain(consejo);
+      expect(html.indexOf('role="status"')).toBeLessThan(html.indexOf("Ahora"));
+    },
+  );
+
+  it.each([
+    ["tormenta", { weather_code: [95, 0, 0, 0] }, "Entrá las cosas de afuera"],
+    ["granizo", { weather_code: [96, 0, 0, 0] }, "Guardá el auto bajo techo"],
+    [
+      "viento fuerte",
+      { wind_gusts_10m_max: [65, 10, 10, 10] },
+      "Asegurá lo que se pueda volar",
+    ],
+  ])("I-361 con %s el aviso aconseja: %s", async (_caso, cambios, consejo) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            current: { temperature_2m: 20, weather_code: 0 },
+            daily: { ...DIAS, weather_code: [0, 0, 0, 0], ...cambios },
+          }),
+        ),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const aviso = html.match(/<div[^>]*role="status"[^>]*>.*?<\/div>/s);
+    expect(aviso![0]).toContain(consejo);
+  });
+
+  {
+    const LINEAS: Record<string, [RegExp, string]> = {
+      temperatura: [/19°C/, "19°C"],
+      estado: [/Tormenta/, "Tormenta"],
+      sensacion: [/Sensación/, "Sensación 24°C"],
+      humedad: [/Humedad/, "Humedad 86%"],
+      viento: [/Viento/, "Viento 12 km/h"],
+      direccion: [/del oeste/, "del oeste"],
+      rafagas: [/Ráfagas/, "Ráfagas 31 km/h"],
+      uv: [/UV/, "UV 10 · muy alto"],
+      salida: [/Sale el sol/, "Sale el sol 06:04"],
+      puesta: [/Se pone el sol/, "Se pone el sol 20:13"],
+      lluvia: [/Lluvia caída/, "Lluvia caída 2,4 mm"],
+      maxima: [/Máxima/, "Máxima 32°C"],
+      minima: [/Mínima/, "Mínima 17°C"],
+    };
+
+    function cuerpo(
+      cambioCurrent: Record<string, unknown>,
+      cambioDaily: Record<string, unknown[]>,
+      precipitation: unknown[],
+    ) {
+      return {
+        current: {
+          time: "2026-11-04T13:45",
+          temperature_2m: 19.1,
+          apparent_temperature: 23.6,
+          relative_humidity_2m: 86,
+          wind_speed_10m: 12.4,
+          wind_gusts_10m: 30.6,
+          wind_direction_10m: 270,
+          weather_code: 95,
+          ...cambioCurrent,
+        },
+        hourly: {
+          time: ["2026-11-04T01:00", "2026-11-04T13:00", "2026-11-04T15:00"],
+          precipitation,
+        },
+        daily: {
+          ...DIAS,
+          temperature_2m_max: [31.6, 25.2, 26.6, 22.1],
+          uv_index_max: [9.5, 4, 5, 6],
+          sunrise: ["2026-11-04T06:04", "", "", ""],
+          sunset: ["2026-11-04T20:13", "", "", ""],
+          ...cambioDaily,
+        },
+      };
+    }
+
+    const enCurrent = (campo: string, valor: unknown, falta: string[]) => ({
+      nombre: `current.${campo} = ${JSON.stringify(valor)}`,
+      cuerpo: cuerpo({ [campo]: valor }, {}, [0.4, 2, 5]),
+      falta,
+    });
+    const enDaily = (campo: string, valor: unknown, falta: string[]) => ({
+      nombre: `daily.${campo}[0] = ${JSON.stringify(valor)}`,
+      cuerpo: cuerpo(
+        {},
+        { [campo]: [valor, "", "", ""].map((v, i) => (i ? "" : v)) },
+        [0.4, 2, 5],
+      ),
+      falta,
+    });
+    const enLluvia = (nombre: string, precipitation: unknown[]) => ({
+      nombre,
+      cuerpo: cuerpo({}, {}, precipitation),
+      falta: ["lluvia"],
+    });
+
+    const filas = [
+      ...[null, "x"].flatMap((v) => [
+        enCurrent("temperature_2m", v, ["temperatura"]),
+        enCurrent("apparent_temperature", v, ["sensacion"]),
+        enCurrent("relative_humidity_2m", v, ["humedad"]),
+        enCurrent("wind_speed_10m", v, ["viento", "direccion"]),
+        enCurrent("wind_gusts_10m", v, ["rafagas"]),
+        enCurrent("wind_direction_10m", v, ["direccion"]),
+        enCurrent("weather_code", v, ["estado"]),
+        enDaily("uv_index_max", v, ["uv"]),
+      ]),
+      enCurrent("wind_direction_10m", 400, ["direccion"]),
+      enCurrent("weather_code", 999, ["estado"]),
+      enDaily("sunrise", null, ["salida"]),
+      enDaily("sunrise", "06:04", ["salida"]),
+      enDaily("sunset", null, ["puesta"]),
+      enDaily("sunset", "06:04", ["puesta"]),
+      enLluvia("una hora pasada de lluvia en null", [null, 2, 5]),
+      enLluvia("una hora pasada de lluvia en x", [0.4, "x", 5]),
+      {
+        nombre: "current.time = null",
+        cuerpo: cuerpo({ time: null }, {}, [0.4, 2, 5]),
+        falta: ["lluvia"],
+      },
+    ];
+
+    const verificar = async ({
+      cuerpo,
+      falta,
+    }: {
+      cuerpo: unknown;
+      falta: string[];
+    }) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(new Response(JSON.stringify(cuerpo))),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const texto = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+      for (const [clave, [ausente, presente]] of Object.entries(LINEAS)) {
+        if (falta.includes(clave)) expect(texto).not.toMatch(ausente);
+        else expect(texto).toContain(presente);
+      }
+      expect(texto).not.toMatch(/(^|[^\d])0°C/);
+      expect(html).not.toMatch(/undefined|NaN|null/);
+    };
+
+    describe("I-352 un dato que falta no se muestra", () => {
+      it.each(filas)("$nombre", verificar);
+    });
+
+    describe("I-354 Hoy sin máxima o sin mínima", () => {
+      it.each(
+        [null, "x"].flatMap((v) => [
+          enDaily("temperature_2m_max", v, ["maxima"]),
+          enDaily("temperature_2m_min", v, ["minima"]),
+        ]),
+      )("$nombre", verificar);
+    });
+  }
+
+  describe("I-353 un bloque sin datos no muestra su título", () => {
+    const HOY = {
+      time: ["2026-11-04T01:00"],
+      precipitation: [0.4],
+    };
+    const DIARIO = {
+      ...DIAS,
+      uv_index_max: [9.5, 4, 5, 6],
+      sunrise: ["2026-11-04T06:04", "", "", ""],
+      sunset: ["2026-11-04T20:13", "", "", ""],
+    };
+    const TODO_NULL = {
+      time: null,
+      temperature_2m: null,
+      apparent_temperature: null,
+      relative_humidity_2m: null,
+      wind_speed_10m: null,
+      wind_gusts_10m: null,
+      wind_direction_10m: null,
+      weather_code: null,
+    };
+
+    it.each([
+      { nombre: "sin current", extra: {} },
+      { nombre: "current con todo en null", extra: { current: TODO_NULL } },
+    ])("$nombre: no hay Ahora, sí Hoy y los 3 días", async ({ extra }) => {
+      vi.stubGlobal(
+        "fetch",
+        vi
+          .fn()
+          .mockResolvedValue(
+            new Response(
+              JSON.stringify({ ...extra, hourly: HOY, daily: DIARIO }),
+            ),
+          ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html).not.toContain(">Ahora<");
+      expect(html).toContain(">Hoy<");
+      expect(html).toContain("Mañana");
+      expect(html).toContain("Viernes 6");
+      expect(html).toContain("Sábado 7");
+      expect(html).not.toContain("No pudimos traer el pronóstico");
+    });
+
+    it("sin ningún dato de hoy no hay Hoy", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              daily: {
+                ...DIAS,
+                temperature_2m_max: [null, 25.2, 26.6, 22.1],
+                temperature_2m_min: [null, 15.2, 16.1, 14.3],
+                uv_index_max: [null, 4, 5, 6],
+                sunrise: [null, "", "", ""],
+                sunset: [null, "", "", ""],
+              },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html).not.toContain(">Hoy<");
+      expect(html).toContain("Mañana");
+    });
+  });
+
+  describe("I-355 cuándo se muestra Hoy", () => {
+    const DIARIO = {
+      ...DIAS,
+      uv_index_max: [9.5, 4, 5, 6],
+      sunrise: ["2026-11-04T06:04", "", "", ""],
+      sunset: ["2026-11-04T20:13", "", "", ""],
+    };
+
+    it("sin hourly y con daily[0] válido hay Hoy, sin Lluvia caída", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi
+          .fn()
+          .mockResolvedValue(new Response(JSON.stringify({ daily: DIARIO }))),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const texto = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+      expect(html).toContain(">Hoy<");
+      for (const rotulo of [
+        "Máxima",
+        "Mínima",
+        "UV",
+        "Sale el sol",
+        "Se pone el sol",
+      ])
+        expect(texto).toContain(rotulo);
+      expect(texto).not.toContain("Lluvia caída");
+    });
+
+    it.each([
+      { nombre: "sin time", hourly: { precipitation: [0.4] } },
+      { nombre: "sin precipitation", hourly: { time: ["2026-11-04T01:00"] } },
+      {
+        nombre: "precipitation no es un array",
+        hourly: { time: ["2026-11-04T01:00"], precipitation: "x" },
+      },
+    ])(
+      "I-359 hourly incompleto ($nombre): no lanza y no hay Lluvia caída",
+      async ({ hourly }) => {
+        vi.stubGlobal(
+          "fetch",
+          vi.fn().mockResolvedValue(
+            new Response(
+              JSON.stringify({
+                current: { time: "2026-11-04T13:45" },
+                hourly,
+                daily: DIARIO,
+              }),
+            ),
+          ),
+        );
+
+        const html = renderToStaticMarkup(await ClimaPage());
+
+        const texto = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+        for (const rotulo of [
+          "Máxima",
+          "Mínima",
+          "UV",
+          "Sale el sol",
+          "Se pone el sol",
+        ])
+          expect(texto).toContain(rotulo);
+        expect(texto).not.toContain("Lluvia caída");
+      },
+    );
+
+    it.each([{ hora: "2026-11-04" }, { hora: "" }])(
+      "I-360 current.time sin la forma de Open-Meteo ($hora): no hay Lluvia caída ni No llovió",
+      async ({ hora }) => {
+        vi.stubGlobal(
+          "fetch",
+          vi.fn().mockResolvedValue(
+            new Response(
+              JSON.stringify({
+                current: { time: hora },
+                hourly: {
+                  time: ["2026-11-04T01:00"],
+                  precipitation: [0.4],
+                },
+                daily: DIARIO,
+              }),
+            ),
+          ),
+        );
+
+        const html = renderToStaticMarkup(await ClimaPage());
+
+        const texto = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+        expect(texto).not.toContain("Lluvia caída");
+        expect(texto).not.toContain("No llovió");
+      },
+    );
+
+    it("con hourly, current.time null y daily[0] todo en null no hay Hoy", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: { time: null },
+              hourly: { time: ["2026-11-04T01:00"], precipitation: [0.4] },
+              daily: {
+                ...DIAS,
+                temperature_2m_max: [null, 25.2, 26.6, 22.1],
+                temperature_2m_min: [null, 15.2, 16.1, 14.3],
+                uv_index_max: [null, 4, 5, 6],
+                sunrise: [null, "", "", ""],
+                sunset: [null, "", "", ""],
+              },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html).not.toContain(">Hoy<");
+      expect(html).toContain("Mañana");
+    });
+  });
+
+  it("I-350 sin clima fuerte no hay aviso con role status", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    expect(html).not.toContain('role="status"');
   });
 
   it("I-31 con OPEN_METEO_URL y OPEN_METEO_API_KEY la consulta va a esa base con apikey; sin ellas, al host por defecto sin apikey", async () => {

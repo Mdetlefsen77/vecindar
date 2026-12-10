@@ -1,11 +1,17 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { AvisoClimaFuerte } from "@/components/clima/AvisoClimaFuerte";
 import { BARRIO_CENTER } from "@/lib/barrio/constantes";
 import {
   COLOR_CLIMA,
+  categoriaDelUv,
+  climaFuerte,
+  direccionDelViento,
   estadoDelCielo,
   fondoDelCielo,
+  lluviaCaida,
+  esHoraDeOpenMeteo,
   nombreDelDia,
 } from "@/lib/clima";
 
@@ -38,7 +44,7 @@ export default async function ClimaPage() {
   setTimeout(() => controller.abort(), 3000);
   try {
     res = await fetch(
-      `${base}/v1/forecast?latitude=${lat}&longitude=${lng}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=4&timezone=America/Argentina/Cordoba${apikey}`,
+      `${base}/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,sunrise,sunset&forecast_days=4&timezone=America/Argentina/Cordoba${apikey}`,
       { next: { revalidate: 1800 }, signal: controller.signal },
     );
     if (!res.ok) return error;
@@ -48,6 +54,55 @@ export default async function ClimaPage() {
   }
   const d = data?.daily;
   if (!d || !d.time || d.time.length < 4) return error;
+
+  const c = data.current;
+  const estadoAhora = estadoDelCielo(c?.weather_code);
+  const aviso = climaFuerte(d);
+  const hayAhora =
+    estadoAhora ||
+    [
+      c?.temperature_2m,
+      c?.apparent_temperature,
+      c?.relative_humidity_2m,
+      c?.wind_speed_10m,
+      c?.wind_gusts_10m,
+    ].some((v) => Number.isFinite(v));
+
+  const lluvia = (() => {
+    const h = data.hourly;
+    if (
+      !Array.isArray(h?.time) ||
+      !Array.isArray(h?.precipitation) ||
+      !esHoraDeOpenMeteo(c?.time)
+    )
+      return false;
+    const total = lluviaCaida(h, c.time);
+    if (total === null) return false;
+    const mm = Math.round(total * 10) / 10;
+    return mm === 0 ? "No llovió" : `${String(mm).replace(".", ",")} mm`;
+  })();
+  const hora = (v: unknown) => (esHoraDeOpenMeteo(v) ? v.slice(11) : false);
+
+  const uv = categoriaDelUv(d.uv_index_max?.[0] ?? null);
+
+  const pares = (
+    [
+      [
+        "Máxima",
+        Number.isFinite(d.temperature_2m_max?.[0]) &&
+          `${Math.round(d.temperature_2m_max?.[0])}°C`,
+      ],
+      [
+        "Mínima",
+        Number.isFinite(d.temperature_2m_min?.[0]) &&
+          `${Math.round(d.temperature_2m_min?.[0])}°C`,
+      ],
+      ["Lluvia caída", lluvia],
+      ["UV", uv !== null && `${uv.valor} · ${uv.categoria}`],
+      ["Sale el sol", hora(d.sunrise?.[0])],
+      ["Se pone el sol", hora(d.sunset?.[0])],
+    ] as [string, string | false][]
+  ).filter(([, valor]) => valor !== false);
 
   const dias = [1, 2, 3].map((i) => {
     const estado = estadoDelCielo(d.weather_code?.[i]);
@@ -75,10 +130,59 @@ export default async function ClimaPage() {
           </span>
           <h1 className="text-2xl font-bold text-gray-900">Pronóstico</h1>
         </div>
-        <p className="text-sm text-gray-500">
-          Los próximos 3 días en el barrio
-        </p>
       </div>
+      {aviso && <AvisoClimaFuerte aviso={aviso} />}
+      {hayAhora && (
+        <section
+          className={`rounded-2xl ${fondoDelCielo(estadoAhora)} text-white px-4 py-3 shadow-md`}
+        >
+          <h2 className="text-lg font-semibold">Ahora</h2>
+          {Number.isFinite(c.temperature_2m) && (
+            <p className="text-4xl font-semibold leading-none tracking-tight tabular-nums">{`${Math.round(c.temperature_2m)}°C`}</p>
+          )}
+          {estadoAhora && (
+            <p className="text-lg font-medium leading-snug mt-1.5">
+              <span aria-hidden="true" className="mr-2">
+                {estadoAhora.icono}
+              </span>
+              {estadoAhora.texto}
+            </p>
+          )}
+          {Number.isFinite(c.apparent_temperature) && (
+            <p className="text-base">{`Sensación ${Math.round(c.apparent_temperature)}°C`}</p>
+          )}
+          {Number.isFinite(c.relative_humidity_2m) && (
+            <p className="text-base">{`Humedad ${c.relative_humidity_2m}%`}</p>
+          )}
+          {Number.isFinite(c.wind_speed_10m) && (
+            <p className="text-base">{`Viento ${Math.round(c.wind_speed_10m)} km/h${
+              direccionDelViento(c.wind_direction_10m ?? null)
+                ? ` del ${direccionDelViento(c.wind_direction_10m ?? null)}`
+                : ""
+            }`}</p>
+          )}
+          {Number.isFinite(c.wind_gusts_10m) && (
+            <p className="text-base">{`Ráfagas ${Math.round(c.wind_gusts_10m)} km/h`}</p>
+          )}
+        </section>
+      )}
+      {pares.length > 0 && (
+        <section className="rounded-2xl bg-white border border-gray-200 px-4 py-3">
+          <h2 className="text-lg font-semibold text-gray-900">Hoy</h2>
+          <dl className="divide-y divide-gray-100">
+            {pares.map(([rotulo, valor]) => (
+              <div
+                key={rotulo}
+                className="flex justify-between items-baseline gap-3 py-1.5"
+              >
+                <dt className="text-base text-gray-600">{rotulo}</dt>
+                <dd className="text-lg font-semibold text-gray-900">{valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      <h2 className="text-lg font-semibold text-gray-900">Próximos días</h2>
       <ul className="space-y-2.5">
         {dias.map((dia) => (
           <li

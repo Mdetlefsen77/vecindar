@@ -104,3 +104,52 @@ export function climaFuerte(daily: DailyClima): ClimaFuerte | null {
     climaFuerteDelDia(daily, 0, "hoy") ?? climaFuerteDelDia(daily, 1, "mañana")
   );
 }
+
+const SECTORES_VIENTO = [
+  "norte",
+  "noreste",
+  "este",
+  "sureste",
+  "sur",
+  "suroeste",
+  "oeste",
+  "noroeste",
+];
+
+export function direccionDelViento(grados: number | null): string | null {
+  if (grados === null || !(grados >= 0 && grados <= 360)) return null;
+  return SECTORES_VIENTO[Math.round(grados / 45) % 8];
+}
+
+export function categoriaDelUv(
+  uv: number | null,
+): { valor: number; categoria: string } | null {
+  if (uv === null || !(uv >= 0)) return null;
+  const valor = Math.round(uv);
+  const categoria =
+    valor <= 2
+      ? "bajo"
+      : valor <= 5
+        ? "moderado"
+        : valor <= 7
+          ? "alto"
+          : valor <= 10
+            ? "muy alto"
+            : "extremo";
+  return { valor, categoria };
+}
+
+export function lluviaCaida(
+  hourly: { time: string[]; precipitation: unknown[] },
+  ahora: string,
+): number | null {
+  const pasadas = hourly.precipitation.filter(
+    (_, i) => hourly.time[i] <= ahora,
+  );
+  if (!pasadas.every((v) => Number.isFinite(v))) return null;
+  return (pasadas as number[]).reduce((a, b) => a + b, 0);
+}
+
+export function esHoraDeOpenMeteo(v: unknown): v is string {
+  return typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v);
+}

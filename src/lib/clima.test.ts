@@ -4,6 +4,10 @@ import {
   estadoDelCielo,
   nombreDelDia,
   fondoDelCielo,
+  direccionDelViento,
+  categoriaDelUv,
+  lluviaCaida,
+  esHoraDeOpenMeteo,
 } from "@/lib/clima";
 
 describe("estadoDelCielo", () => {
@@ -302,5 +306,127 @@ describe("climaFuerte ráfagas con decimales", () => {
       climaFuerte({ weather_code: [0, 0], wind_gusts_10m_max: [60.5, 10] })
         ?.titulo,
     ).toBe("Viento fuerte hoy");
+  });
+});
+
+describe("direccionDelViento", () => {
+  it.each([
+    [0, "norte"],
+    [45, "noreste"],
+    [90, "este"],
+    [135, "sureste"],
+    [180, "sur"],
+    [225, "suroeste"],
+    [270, "oeste"],
+    [315, "noroeste"],
+    [22.4, "norte"],
+    [22.5, "noreste"],
+    [337.4, "noroeste"],
+    [337.5, "norte"],
+    [360, "norte"],
+    [null, null],
+    [-1, null],
+    [361, null],
+    [NaN, null],
+  ])("%s grados → %s", (grados, esperado) => {
+    expect(direccionDelViento(grados)).toBe(esperado);
+  });
+});
+
+describe("categoriaDelUv", () => {
+  it.each([
+    [0, { valor: 0, categoria: "bajo" }],
+    [2, { valor: 2, categoria: "bajo" }],
+    [2.4, { valor: 2, categoria: "bajo" }],
+    [2.5, { valor: 3, categoria: "moderado" }],
+    [5, { valor: 5, categoria: "moderado" }],
+    [6, { valor: 6, categoria: "alto" }],
+    [7, { valor: 7, categoria: "alto" }],
+    [8, { valor: 8, categoria: "muy alto" }],
+    [9.4, { valor: 9, categoria: "muy alto" }],
+    [10, { valor: 10, categoria: "muy alto" }],
+    [11, { valor: 11, categoria: "extremo" }],
+    [14, { valor: 14, categoria: "extremo" }],
+    [null, null],
+    [-1, null],
+  ])("UV %s → %j", (uv, esperado) => {
+    expect(categoriaDelUv(uv)).toEqual(esperado);
+  });
+});
+
+describe("lluviaCaida", () => {
+  const time = [
+    "2026-11-04T01:00",
+    "2026-11-04T13:00",
+    "2026-11-04T14:00",
+    "2026-11-05T01:00",
+  ];
+  it.each([
+    [
+      "con las 13:45 suma hasta las 13:00",
+      "2026-11-04T13:45",
+      [0.4, 2, 5, 9],
+      2.4,
+    ],
+    [
+      "la hora igual a la actual entra",
+      "2026-11-04T13:00",
+      [0.4, 2, 5, 9],
+      2.4,
+    ],
+    [
+      "una hora futura en null no importa",
+      "2026-11-04T13:45",
+      [0.4, 2, null, 9],
+      2.4,
+    ],
+    [
+      "una hora pasada en null no da valor",
+      "2026-11-04T13:45",
+      [null, 2, 5, 9],
+      null,
+    ],
+    ["todo en 0 da 0", "2026-11-04T13:45", [0, 0, 0, 0], 0],
+  ])("%s", (_nombre, ahora, precipitation, esperado) => {
+    const mm = lluviaCaida({ time, precipitation }, ahora);
+    if (esperado === null) expect(mm).toBeNull();
+    else expect(mm).toBeCloseTo(esperado, 10);
+  });
+});
+
+describe("esHoraDeOpenMeteo", () => {
+  it.each([
+    ["2026-11-04T06:04", true],
+    ["2026-11-04T06:04:00", false],
+    ["x2026-11-04T06:04", false],
+    ["2026-11-4T06:04", false],
+    ["2026-11-04 06:04", false],
+    ["2026-11-04T6:04", false],
+    ["2026-11-04", false],
+    ["", false],
+    [null, false],
+    [600, false],
+  ])("%j -> %s", (valor, esperado) => {
+    expect(esHoraDeOpenMeteo(valor)).toBe(esperado);
+  });
+});
+
+describe("esHoraDeOpenMeteo, el resto de los bordes", () => {
+  it.each([
+    "2026-1-04T06:04",
+    "2026-11-04T06:4",
+    "226-11-04T06:04",
+    "20266-11-04T06:04",
+    "2026/11/04T06:04",
+    "2026-11-04T06.04",
+    "2026-11-04Taa:04",
+  ])("%j -> false", (valor) => {
+    expect(esHoraDeOpenMeteo(valor)).toBe(false);
+  });
+});
+
+describe("esHoraDeOpenMeteo, un solo separador de fecha distinto", () => {
+  it.each(["2026/11-04T06:04", "2026-11/04T06:04"])("%j -> false", (valor) => {
+    expect(esHoraDeOpenMeteo(valor)).toBe(false);
   });
 });
