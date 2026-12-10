@@ -273,6 +273,30 @@ describe("/clima", () => {
     );
   });
 
+  it("I-364 una lluvia pasada que suma 0,04 mm dice No llovió", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            current: { time: "2026-11-04T13:45" },
+            hourly: {
+              time: ["2026-11-04T01:00"],
+              precipitation: [0.04],
+            },
+            daily: DIAS,
+          }),
+        ),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    expect(html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain(
+      "Lluvia caída No llovió",
+    );
+  });
+
   it("I-351 los h2 son Ahora, Hoy y Próximos días en ese orden, Mañana va después y la bajada vieja no está", async () => {
     vi.stubGlobal(
       "fetch",
