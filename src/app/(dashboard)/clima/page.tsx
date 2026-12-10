@@ -83,9 +83,7 @@ export default async function ClimaPage() {
   })();
   const hora = (v: unknown) => (esHoraDeOpenMeteo(v) ? v.slice(11) : false);
 
-  const uv = categoriaDelUv(
-    Number.isFinite(d.uv_index_max?.[0]) ? d.uv_index_max[0] : null,
-  );
+  const uv = categoriaDelUv(d.uv_index_max?.[0] ?? null);
 
   const pares = (
     [
@@ -158,9 +156,8 @@ export default async function ClimaPage() {
           )}
           {Number.isFinite(c.wind_speed_10m) && (
             <p className="text-base">{`Viento ${Math.round(c.wind_speed_10m)} km/h${
-              Number.isFinite(c.wind_direction_10m) &&
-              direccionDelViento(c.wind_direction_10m)
-                ? ` del ${direccionDelViento(c.wind_direction_10m)}`
+              direccionDelViento(c.wind_direction_10m ?? null)
+                ? ` del ${direccionDelViento(c.wind_direction_10m ?? null)}`
                 : ""
             }`}</p>
           )}
