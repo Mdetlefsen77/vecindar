@@ -5,7 +5,10 @@ vi.mock("@/lib/api/guard", () => ({
   getUserId: vi.fn(),
 }));
 vi.mock("@/lib/prisma/client", () => ({
-  prisma: { reporteClima: { count: vi.fn(), create: vi.fn() } },
+  prisma: {
+    reporteClima: { count: vi.fn(), create: vi.fn() },
+    $transaction: vi.fn(),
+  },
 }));
 
 import { NextRequest, NextResponse } from "next/server";
@@ -25,6 +28,10 @@ beforeEach(() => {
   vi.mocked(requireSession).mockResolvedValue({ session: {} } as never);
   vi.mocked(getUserId).mockReturnValue(7);
   vi.mocked(prisma.reporteClima.count).mockResolvedValue(0 as never);
+  vi.mocked(prisma.$transaction).mockImplementation((async (
+    cb: (tx: unknown) => Promise<unknown>,
+  ) =>
+    cb({ reporteClima: prisma.reporteClima, $executeRaw: vi.fn() })) as never);
 });
 
 describe("POST /api/clima/reportes", () => {
@@ -289,5 +296,58 @@ describe("POST /api/clima/reportes", () => {
         },
       });
     });
+  });
+
+  it("I-384 · 5 POST simultáneos con 4 reportes en 24 h: uno solo da 201, cuatro dan 429 y quedan 5", async () => {
+    vi.mocked(getUserId).mockReturnValue(42);
+    const guardados: object[] = [{}, {}, {}, {}];
+    vi.mocked(prisma.reporteClima.count).mockImplementation((async () => {
+      const n = guardados.length;
+      await Promise.resolve();
+      return n;
+    }) as never);
+    vi.mocked(prisma.reporteClima.create).mockImplementation((async ({
+      data,
+    }: {
+      data: object;
+    }) => {
+      await Promise.resolve();
+      guardados.push(data);
+      return { id: guardados.length, createdAt: new Date(), ...data };
+    }) as never);
+    // mutex por clave: el lock dura hasta que termina la transacción
+    const colas = new Map<string, Promise<void>>();
+    vi.mocked(prisma.$transaction).mockImplementation((async (
+      cb: (tx: unknown) => Promise<unknown>,
+    ) => {
+      let liberar = () => {};
+      const tx = {
+        reporteClima: prisma.reporteClima,
+        $executeRaw: async (_: unknown, ...claves: unknown[]) => {
+          const clave = claves.join(",");
+          const previa = colas.get(clave) ?? Promise.resolve();
+          colas.set(
+            clave,
+            new Promise<void>((r) => {
+              liberar = r;
+            }),
+          );
+          await previa;
+        },
+      };
+      try {
+        return await cb(tx);
+      } finally {
+        liberar();
+      }
+    }) as never);
+
+    const res = await Promise.all(
+      Array.from({ length: 5 }, () => POST(pedido(base))),
+    );
+
+    const estados = res.map((r) => r.status).sort();
+    expect(estados).toEqual([201, 429, 429, 429, 429]);
+    expect(guardados).toHaveLength(5);
   });
 });

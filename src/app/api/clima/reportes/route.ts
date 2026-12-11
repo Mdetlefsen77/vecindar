@@ -4,6 +4,8 @@ import { requireSession, getUserId } from "@/lib/api/guard";
 import { respuestaValidacion } from "@/lib/api/validation";
 import { reporteClimaSchema } from "@/lib/validation/clima";
 
+const ESPACIO_LOCK_CLIMA = 38;
+
 // POST /api/clima/reportes — un vecino reporta el clima con un punto en el mapa.
 export async function POST(req: NextRequest) {
   const guard = await requireSession();
@@ -15,22 +17,33 @@ export async function POST(req: NextRequest) {
   );
   if (!parsed.success) return respuestaValidacion(parsed.error);
 
-  const ultimas24h = await prisma.reporteClima.count({
-    where: {
-      autorId,
-      createdAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) },
-    },
-  });
-  if (ultimas24h >= 5) {
-    return NextResponse.json(
-      { error: "Podés reportar el clima hasta 5 veces por día." },
-      { status: 429 },
-    );
-  }
+  // El tope no es un constraint de la base: 5 POST simultáneos pasarían todos
+  // el `count`. Un advisory lock por autor serializa el count + create y se
+  // libera solo al terminar la transacción. Forma de dos claves (int, int) con
+  // un espacio propio para clima, para no cruzarse con el lock por `loteId`
+  // de `usuarios/route.ts` (forma de una clave).
+  const resultado = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${ESPACIO_LOCK_CLIMA}, ${autorId})`;
 
-  const reporte = await prisma.reporteClima.create({
-    data: { ...parsed.data, autorId },
+    const ultimas24h = await tx.reporteClima.count({
+      where: {
+        autorId,
+        createdAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+      },
+    });
+    if (ultimas24h >= 5) {
+      return NextResponse.json(
+        { error: "Podés reportar el clima hasta 5 veces por día." },
+        { status: 429 },
+      );
+    }
+
+    return tx.reporteClima.create({
+      data: { ...parsed.data, autorId },
+    });
   });
+  if (resultado instanceof NextResponse) return resultado;
+  const reporte = resultado;
 
   return NextResponse.json(
     {
