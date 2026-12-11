@@ -1,0 +1,115 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+
+const { push, imageUploadProps } = vi.hoisted(() => ({
+  push: vi.fn(),
+  imageUploadProps: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push, refresh: vi.fn() }),
+}));
+vi.mock("@/components/forms/ImageUpload", () => ({
+  default: (props: unknown) => {
+    imageUploadProps(props);
+    return null;
+  },
+}));
+vi.mock("@/app/(dashboard)/incidentes/nuevo/SelectorUbicacionLazy", () => ({
+  default: ({
+    onChange,
+  }: {
+    onChange: (c: { lat: number; lng: number }) => void;
+  }) => (
+    <button
+      type="button"
+      onClick={() => onChange({ lat: -31.4951, lng: -64.2788 })}
+    >
+      marcar
+    </button>
+  ),
+}));
+
+import ReportarClimaPage from "./page";
+
+afterEach(() => {
+  cleanup();
+  push.mockClear();
+  imageUploadProps.mockClear();
+  vi.unstubAllGlobals();
+});
+
+function stubFetch() {
+  const fetchMock = vi.fn().mockResolvedValue({
+    ok: true,
+    status: 201,
+    json: async () => ({ id: 1 }),
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+function subirFoto(url: string) {
+  const props = imageUploadProps.mock.calls.at(-1)![0] as {
+    onChange: (v: string | null) => void;
+  };
+  act(() => props.onChange(url));
+}
+
+describe("clima/reportar", () => {
+  it("I-382 · enviar manda tipo, detalle, foto y punto, y con 201 va a /clima", async () => {
+    const fetchMock = stubFetch();
+    render(<ReportarClimaPage />);
+    fireEvent.click(screen.getByRole("button", { name: /Calle anegada/ }));
+    fireEvent.change(screen.getByLabelText(/Detalle/), {
+      target: { value: "Agua hasta la vereda" },
+    });
+    subirFoto("https://x.supabase.co/a.jpg");
+    fireEvent.click(screen.getByRole("button", { name: "marcar" }));
+    fireEvent.click(screen.getByRole("button", { name: /Enviar/ }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/clima"));
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/clima/reportes");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body)).toEqual({
+      tipo: "CALLE_ANEGADA",
+      detalle: "Agua hasta la vereda",
+      foto: "https://x.supabase.co/a.jpg",
+      latitud: -31.4951,
+      longitud: -64.2788,
+    });
+  });
+
+  it.each([
+    ["Granizo", "GRANIZO"],
+    ["Lluvia fuerte", "LLUVIA_FUERTE"],
+    ["Viento fuerte", "VIENTO_FUERTE"],
+    ["Calle anegada", "CALLE_ANEGADA"],
+  ])("I-382 · el botón %s manda tipo %s", async (rotulo, tipo) => {
+    const fetchMock = stubFetch();
+    render(<ReportarClimaPage />);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(rotulo) }));
+    fireEvent.click(screen.getByRole("button", { name: "marcar" }));
+    fireEvent.click(screen.getByRole("button", { name: /Enviar/ }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).tipo).toBe(tipo);
+  });
+
+  it("I-382 · sin subir foto el cuerpo lleva foto: null", async () => {
+    const fetchMock = stubFetch();
+    render(<ReportarClimaPage />);
+    fireEvent.click(screen.getByRole("button", { name: /Granizo/ }));
+    fireEvent.click(screen.getByRole("button", { name: "marcar" }));
+    fireEvent.click(screen.getByRole("button", { name: /Enviar/ }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    const cuerpo = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(cuerpo.foto).toBeNull();
+  });
+});

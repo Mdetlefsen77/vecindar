@@ -1,0 +1,82 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import ImageUpload from "@/components/forms/ImageUpload";
+import SelectorUbicacion from "@/app/(dashboard)/incidentes/nuevo/SelectorUbicacionLazy";
+import { TIPO_REPORTE_CLIMA } from "@/lib/clima";
+
+type Tipo = keyof typeof TIPO_REPORTE_CLIMA;
+
+export default function ReportarClimaPage() {
+  const router = useRouter();
+  const [tipo, setTipo] = useState<Tipo | null>(null);
+  const [detalle, setDetalle] = useState("");
+  const [foto, setFoto] = useState<string | null>(null);
+  const [punto, setPunto] = useState<{ lat: number; lng: number } | null>(null);
+
+  async function enviar(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch("/api/clima/reportes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tipo,
+        detalle,
+        foto,
+        latitud: punto?.lat,
+        longitud: punto?.lng,
+      }),
+    });
+    if (res.ok) router.push("/clima");
+  }
+
+  return (
+    <div className="max-w-xl mx-auto px-4 py-6 space-y-5">
+      <h1 className="text-2xl font-bold text-gray-900">Reportar el clima</h1>
+      <form onSubmit={enviar} className="space-y-5">
+        <fieldset>
+          <legend className="text-sm font-semibold text-gray-700">
+            ¿Qué pasa?
+          </legend>
+          <div className="mt-1.5 grid grid-cols-2 gap-2">
+            {(Object.keys(TIPO_REPORTE_CLIMA) as Tipo[]).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTipo(t)}
+                aria-pressed={tipo === t}
+                className="min-h-[48px] px-3 py-2 rounded-xl border-2 text-sm font-semibold text-left"
+              >
+                <span aria-hidden="true">{TIPO_REPORTE_CLIMA[t].emoji}</span>{" "}
+                {TIPO_REPORTE_CLIMA[t].label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <label className="block text-sm font-semibold text-gray-700">
+          Detalle <span className="font-normal text-gray-500">(opcional)</span>
+          <textarea
+            value={detalle}
+            onChange={(e) => setDetalle(e.target.value)}
+            rows={3}
+            maxLength={300}
+            className="mt-1.5 block w-full border border-gray-500 rounded-xl px-3 py-2.5 text-base"
+          />
+        </label>
+
+        <ImageUpload label="Foto (opcional)" value={foto} onChange={setFoto} />
+
+        <SelectorUbicacion marcado={punto !== null} onChange={setPunto} />
+
+        <button
+          type="submit"
+          className="w-full min-h-[48px] bg-blue-600 text-white font-semibold rounded-xl"
+        >
+          Enviar reporte
+        </button>
+      </form>
+    </div>
+  );
+}
