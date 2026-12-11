@@ -603,7 +603,7 @@ describe("/clima", () => {
     );
   });
 
-  it("I-351 los h2 son Ahora, Hoy y Próximos días en ese orden, Mañana va después y la bajada vieja no está", async () => {
+  it("I-351 los h2 son Reportes del barrio, Ahora, Hoy y Próximos días en ese orden, Mañana va después y la bajada vieja no está", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
@@ -638,7 +638,12 @@ describe("/clima", () => {
     const titulos = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(
       (m) => m[1],
     );
-    expect(titulos).toEqual(["Ahora", "Hoy", "Próximos días"]);
+    expect(titulos).toEqual([
+      "Reportes del barrio",
+      "Ahora",
+      "Hoy",
+      "Próximos días",
+    ]);
     expect(html.indexOf("Mañana")).toBeGreaterThan(
       html.indexOf("Próximos días"),
     );
@@ -1792,6 +1797,18 @@ describe("/clima", () => {
         html.indexOf("Ahora"),
       );
       expect(seccion).toMatch(
+        /<a [^>]*href="\/clima\/reportar"[^>]*>Reportar el clima<\/a>/,
+      );
+    });
+
+    it("I-381 sin reportes, dice que nadie reportó en 24 h y el enlace Reportar el clima sigue", async () => {
+      vi.mocked(prisma.reporteClima.findMany).mockResolvedValue([] as never);
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html).toContain("Nadie reportó el clima en las últimas 24 horas.");
+      expect(html).toMatch(
         /<a [^>]*href="\/clima\/reportar"[^>]*>Reportar el clima<\/a>/,
       );
     });

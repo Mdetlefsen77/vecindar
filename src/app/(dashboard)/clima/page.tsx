@@ -175,17 +175,21 @@ export default async function ClimaPage() {
         </div>
       </div>
       {aviso && <AvisoClimaFuerte aviso={aviso} />}
-      {reportes.length > 0 && (
-        <section>
-          <h2 className="text-lg font-semibold text-gray-900">
-            Reportes del barrio
-          </h2>
-          <Link
-            href="/clima/reportar"
-            className={`inline-block text-base font-semibold ${COLOR_CLIMA.enlace} underline underline-offset-4`}
-          >
-            Reportar el clima
-          </Link>
+      <section>
+        <h2 className="text-lg font-semibold text-gray-900">
+          Reportes del barrio
+        </h2>
+        <Link
+          href="/clima/reportar"
+          className={`inline-block text-base font-semibold ${COLOR_CLIMA.enlace} underline underline-offset-4`}
+        >
+          Reportar el clima
+        </Link>
+        {reportes.length === 0 ? (
+          <p className="text-base text-gray-600">
+            Nadie reportó el clima en las últimas 24 horas.
+          </p>
+        ) : (
           <ul className="space-y-2.5">
             {reportes.map((r) => {
               const tipo = TIPO_REPORTE_CLIMA[r.tipo];
@@ -214,8 +218,8 @@ export default async function ClimaPage() {
               );
             })}
           </ul>
-        </section>
-      )}
+        )}
+      </section>
       {hayAhora && (
         <section
           className={`rounded-2xl ${fondoDelCielo(estadoAhora)} text-white px-4 py-3 shadow-md`}
