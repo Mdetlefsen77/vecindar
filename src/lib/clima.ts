@@ -153,3 +153,13 @@ export function lluviaCaida(
 export function esHoraDeOpenMeteo(v: unknown): v is string {
   return typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v);
 }
+
+export const TIPO_REPORTE_CLIMA: Record<
+  "GRANIZO" | "LLUVIA_FUERTE" | "VIENTO_FUERTE" | "CALLE_ANEGADA",
+  { label: string; emoji: string }
+> = {
+  GRANIZO: { label: "Granizo", emoji: "🧊" },
+  LLUVIA_FUERTE: { label: "Lluvia fuerte", emoji: "🌧️" },
+  VIENTO_FUERTE: { label: "Viento fuerte", emoji: "💨" },
+  CALLE_ANEGADA: { label: "Calle anegada", emoji: "🌊" },
+};
