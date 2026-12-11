@@ -112,4 +112,26 @@ describe("clima/reportar", () => {
     const cuerpo = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(cuerpo.foto).toBeNull();
   });
+
+  it.each([
+    [429, "Podés reportar el clima hasta 5 veces por día."],
+    [400, "Marcá en el mapa dónde es, dentro del barrio."],
+  ])(
+    "I-383 · con %i muestra el error del servidor y no navega",
+    async (status, error) => {
+      const fetchMock = vi.fn().mockResolvedValue({
+        ok: false,
+        status,
+        json: async () => ({ error }),
+      });
+      vi.stubGlobal("fetch", fetchMock);
+      render(<ReportarClimaPage />);
+      fireEvent.click(screen.getByRole("button", { name: /Granizo/ }));
+      fireEvent.click(screen.getByRole("button", { name: "marcar" }));
+      fireEvent.click(screen.getByRole("button", { name: /Enviar/ }));
+      const alerta = await screen.findByRole("alert");
+      expect(alerta.textContent).toBe(error);
+      expect(push).not.toHaveBeenCalled();
+    },
+  );
 });

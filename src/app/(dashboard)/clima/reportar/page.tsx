@@ -14,6 +14,7 @@ export default function ReportarClimaPage() {
   const [detalle, setDetalle] = useState("");
   const [foto, setFoto] = useState<string | null>(null);
   const [punto, setPunto] = useState<{ lat: number; lng: number } | null>(null);
+  const [error, setError] = useState("");
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -28,7 +29,12 @@ export default function ReportarClimaPage() {
         longitud: punto?.lng,
       }),
     });
-    if (res.ok) router.push("/clima");
+    if (res.ok) {
+      router.push("/clima");
+      return;
+    }
+    const data = await res.json();
+    setError(data.error);
   }
 
   return (
@@ -69,6 +75,15 @@ export default function ReportarClimaPage() {
         <ImageUpload label="Foto (opcional)" value={foto} onChange={setFoto} />
 
         <SelectorUbicacion marcado={punto !== null} onChange={setPunto} />
+
+        {error && (
+          <p
+            role="alert"
+            className="text-sm text-red-700 bg-red-50 rounded-lg px-4 py-2.5"
+          >
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
