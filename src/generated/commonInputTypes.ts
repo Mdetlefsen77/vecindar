@@ -749,6 +749,23 @@ export type EnumTipoConfirmacionWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumTipoConfirmacionFilter<$PrismaModel>
 }
 
+export type EnumTipoReporteClimaFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoReporteClima | Prisma.EnumTipoReporteClimaFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoReporteClima[] | Prisma.ListEnumTipoReporteClimaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoReporteClima[] | Prisma.ListEnumTipoReporteClimaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoReporteClimaFilter<$PrismaModel> | $Enums.TipoReporteClima
+}
+
+export type EnumTipoReporteClimaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoReporteClima | Prisma.EnumTipoReporteClimaFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoReporteClima[] | Prisma.ListEnumTipoReporteClimaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoReporteClima[] | Prisma.ListEnumTipoReporteClimaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoReporteClimaWithAggregatesFilter<$PrismaModel> | $Enums.TipoReporteClima
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTipoReporteClimaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTipoReporteClimaFilter<$PrismaModel>
+}
+
 export type NestedIntFilter<$PrismaModel = never> = {
   equals?: number | Prisma.IntFieldRefInput<$PrismaModel>
   in?: number[] | Prisma.ListIntFieldRefInput<$PrismaModel>
@@ -1446,6 +1463,23 @@ export type NestedEnumTipoConfirmacionWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTipoConfirmacionFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTipoConfirmacionFilter<$PrismaModel>
+}
+
+export type NestedEnumTipoReporteClimaFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoReporteClima | Prisma.EnumTipoReporteClimaFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoReporteClima[] | Prisma.ListEnumTipoReporteClimaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoReporteClima[] | Prisma.ListEnumTipoReporteClimaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoReporteClimaFilter<$PrismaModel> | $Enums.TipoReporteClima
+}
+
+export type NestedEnumTipoReporteClimaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TipoReporteClima | Prisma.EnumTipoReporteClimaFieldRefInput<$PrismaModel>
+  in?: $Enums.TipoReporteClima[] | Prisma.ListEnumTipoReporteClimaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TipoReporteClima[] | Prisma.ListEnumTipoReporteClimaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTipoReporteClimaWithAggregatesFilter<$PrismaModel> | $Enums.TipoReporteClima
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTipoReporteClimaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTipoReporteClimaFilter<$PrismaModel>
 }
 
 

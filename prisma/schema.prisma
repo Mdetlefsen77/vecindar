@@ -82,14 +82,14 @@ model Usuario {
   encuestaPospuestaEn DateTime?
 
   // Relaciones
-  incidentes         Incidente[]
-  alertasPanico      AlertaPanico[]     @relation("UsuarioAlertas")
-  alertasAtendidas   AlertaPanico[]     @relation("AtiendeAlertas")
-  requerimientos     Requerimiento[]
-  comentariosReq     ComentarioReq[]
+  incidentes            Incidente[]
+  alertasPanico         AlertaPanico[]        @relation("UsuarioAlertas")
+  alertasAtendidas      AlertaPanico[]        @relation("AtiendeAlertas")
+  requerimientos        Requerimiento[]
+  comentariosReq        ComentarioReq[]
   comentariosIncidentes ComentarioIncidente[]
-  comentariosAlertas ComentarioAlerta[]
-  mascotasPerdidas   MascotaPerdida[]
+  comentariosAlertas    ComentarioAlerta[]
+  mascotasPerdidas      MascotaPerdida[]
 
   pushSubscriptions PushSubscription[]
   vistasSecciones   VistaSeccion[]
@@ -116,13 +116,14 @@ model Usuario {
   partesTurno ParteTurno[]
 
   // Catálogo de oficios (ver src/lib/oficios.ts).
-  oficios                Oficio[]
-  recomendacionesOficio  RecomendacionOficio[]
+  oficios               Oficio[]
+  recomendacionesOficio RecomendacionOficio[]
   // Avisos del barrio (ver src/lib/avisos.ts).
-  avisos                 Aviso[]
-  confirmacionesAviso    ConfirmacionAviso[]
-  reportesOficio         ReporteOficio[]
-  respuestasEncuesta     RespuestaEncuesta[]
+  avisos                Aviso[]
+  confirmacionesAviso   ConfirmacionAviso[]
+  reportesClima         ReporteClima[]
+  reportesOficio        ReporteOficio[]
+  respuestasEncuesta    RespuestaEncuesta[]
 
   // Puente WhatsApp (Fase 0/1) — ver openspec/changes/whatsapp-bridge y
   // docs/proposal-whatsapp-bridge.md. origenRegistro: de dónde vino el alta,
@@ -250,27 +251,27 @@ enum Rol {
 // ============================================
 
 model Incidente {
-  id             Int             @id @default(autoincrement())
+  id             Int                   @id @default(autoincrement())
   tipo           TipoIncidente
   descripcion    String
-  fechaHora      DateTime        @default(now())
+  fechaHora      DateTime              @default(now())
   loteId         Int?
-  lote           Lote?           @relation(fields: [loteId], references: [id])
+  lote           Lote?                 @relation(fields: [loteId], references: [id])
   // Resuelta al crear (por loteId o point-in-polygon) — ver docs/proposal-reportes.md
   // R9. Evita recalcular geometría en cada reporte.
   manzanaId      Int?
-  manzana        Manzana?        @relation(fields: [manzanaId], references: [id])
+  manzana        Manzana?              @relation(fields: [manzanaId], references: [id])
   ubicacionText  String? // descripción textual de la ubicación
   latitud        Float?
   longitud       Float?
   reportadoPorId Int
-  reportadoPor   Usuario         @relation(fields: [reportadoPorId], references: [id])
+  reportadoPor   Usuario               @relation(fields: [reportadoPorId], references: [id])
   imagenes       String[] // array de URLs
-  estado         EstadoIncidente @default(ACTIVO)
-  prioridad      Prioridad       @default(MEDIO)
-  visibleVecinos Boolean         @default(true) // control de visibilidad
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  estado         EstadoIncidente       @default(ACTIVO)
+  prioridad      Prioridad             @default(MEDIO)
+  visibleVecinos Boolean               @default(true) // control de visibilidad
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
   comentarios    ComentarioIncidente[]
 
   @@index([loteId])
@@ -747,29 +748,29 @@ enum GrupoOficio {
 // Card que publica un vecino con su oficio o servicio. Solo la ven los demás
 // cuando un ADMIN la aprueba.
 model Oficio {
-  id                 Int                   @id @default(autoincrement())
-  usuarioId          Int
-  usuario            Usuario               @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
-  categoriaId        Int
-  categoria          CategoriaOficio       @relation(fields: [categoriaId], references: [id])
+  id                Int                   @id @default(autoincrement())
+  usuarioId         Int
+  usuario           Usuario               @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  categoriaId       Int
+  categoria         CategoriaOficio       @relation(fields: [categoriaId], references: [id])
   // "Mi rubro no está": lo que escribió el vecino. Queda en la categoría
   // "Otros" hasta que el admin cree la categoría y la reasigne.
-  categoriaSugerida  String?
-  titulo             String
-  descripcion        String
+  categoriaSugerida String?
+  titulo            String
+  descripcion       String
   // Zona de trabajo, horarios, etc. Texto libre.
-  disponibilidad     String?
-  telefono           String
-  imagenes           String[]
-  estado             EstadoOficio          @default(PENDIENTE)
+  disponibilidad    String?
+  telefono          String
+  imagenes          String[]
+  estado            EstadoOficio          @default(PENDIENTE)
   // Motivo de rechazo o pausa, que ve el dueño.
-  motivoEstado       String?
-  aprobadoAt         DateTime?
-  recomendaciones    RecomendacionOficio[]
-  reportes           ReporteOficio[]
-  promo              PromoOficio?
-  createdAt          DateTime              @default(now())
-  updatedAt          DateTime              @updatedAt
+  motivoEstado      String?
+  aprobadoAt        DateTime?
+  recomendaciones   RecomendacionOficio[]
+  reportes          ReporteOficio[]
+  promo             PromoOficio?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
 
   @@index([estado, categoriaId])
   @@index([usuarioId])
@@ -882,11 +883,11 @@ enum TipoAviso {
 // puede cambiar de opinión.
 model ConfirmacionAviso {
   avisoId   Int
-  aviso     Aviso              @relation(fields: [avisoId], references: [id], onDelete: Cascade)
+  aviso     Aviso            @relation(fields: [avisoId], references: [id], onDelete: Cascade)
   usuarioId Int
-  usuario   Usuario            @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  usuario   Usuario          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   tipo      TipoConfirmacion
-  createdAt DateTime           @default(now())
+  createdAt DateTime         @default(now())
 
   @@id([avisoId, usuarioId])
   @@map("confirmaciones_aviso")
@@ -923,4 +924,29 @@ model RespuestaEncuesta {
 
   @@unique([usuarioId, ronda])
   @@map("respuestas_encuesta")
+}
+
+// Reporte de clima de un vecino (granizo, lluvia fuerte...) con un punto en el
+// mapa. Se ve 24 horas (HU-38).
+model ReporteClima {
+  id        Int              @id @default(autoincrement())
+  autorId   Int
+  autor     Usuario          @relation(fields: [autorId], references: [id], onDelete: Cascade)
+  tipo      TipoReporteClima
+  detalle   String?
+  foto      String?
+  latitud   Float
+  longitud  Float
+  createdAt DateTime         @default(now())
+
+  @@index([createdAt])
+  @@index([autorId, createdAt])
+  @@map("reportes_clima")
+}
+
+enum TipoReporteClima {
+  GRANIZO
+  LLUVIA_FUERTE
+  VIENTO_FUERTE
+  CALLE_ANEGADA
 }

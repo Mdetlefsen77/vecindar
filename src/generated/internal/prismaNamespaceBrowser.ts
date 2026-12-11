@@ -82,7 +82,8 @@ export const ModelName = {
   Aviso: 'Aviso',
   ConfirmacionAviso: 'ConfirmacionAviso',
   AlertaClima: 'AlertaClima',
-  RespuestaEncuesta: 'RespuestaEncuesta'
+  RespuestaEncuesta: 'RespuestaEncuesta',
+  ReporteClima: 'ReporteClima'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -552,6 +553,20 @@ export const RespuestaEncuestaScalarFieldEnum = {
 } as const
 
 export type RespuestaEncuestaScalarFieldEnum = (typeof RespuestaEncuestaScalarFieldEnum)[keyof typeof RespuestaEncuestaScalarFieldEnum]
+
+
+export const ReporteClimaScalarFieldEnum = {
+  id: 'id',
+  autorId: 'autorId',
+  tipo: 'tipo',
+  detalle: 'detalle',
+  foto: 'foto',
+  latitud: 'latitud',
+  longitud: 'longitud',
+  createdAt: 'createdAt'
+} as const
+
+export type ReporteClimaScalarFieldEnum = (typeof ReporteClimaScalarFieldEnum)[keyof typeof ReporteClimaScalarFieldEnum]
 
 
 export const SortOrder = {
