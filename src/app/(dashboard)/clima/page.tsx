@@ -109,12 +109,19 @@ export default async function ClimaPage() {
     const max = d.temperature_2m_max?.[i];
     const min = d.temperature_2m_min?.[i];
     const lluvia = d.precipitation_probability_max?.[i];
+    const suma = d.precipitation_sum?.[i];
+    const mm = Math.round(suma * 10) / 10;
     return {
       nombre: i === 1 ? "Mañana" : nombreDelDia(d.time[i]),
       estado,
       max: Number.isFinite(max) ? Math.round(max) : undefined,
       min: Number.isFinite(min) ? Math.round(min) : undefined,
       lluvia: Number.isFinite(lluvia) ? lluvia : undefined,
+      mm: !Number.isFinite(suma)
+        ? undefined
+        : mm === 0
+          ? "Sin lluvia"
+          : `${String(mm).replace(".", ",")} mm`,
     };
   });
 
@@ -205,6 +212,7 @@ export default async function ClimaPage() {
                     dia.max !== undefined && `Máx ${dia.max}°C`,
                     dia.min !== undefined && `Mín ${dia.min}°C`,
                     dia.lluvia !== undefined && `Lluvia ${dia.lluvia}%`,
+                    dia.mm,
                   ]
                     .filter(Boolean)
                     .join(" · ")}

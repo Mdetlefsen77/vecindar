@@ -90,6 +90,31 @@ describe("/clima", () => {
     expect(html).not.toContain("red-");
   });
 
+  it("I-368 cada día dice sus milímetros de lluvia, con coma, redondeados y Sin lluvia si da 0", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        respuestaOpenMeteo({
+          precipitation_probability_max: [0, 68, 4, 80, 5, 15, 55],
+          precipitation_sum: [0, 19.8, 0, 2.46, 0.04, 0.05, 12],
+        }),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const lista = html.slice(html.indexOf("<ul"));
+    const filas = lista.match(/<li [\s\S]*?<\/li>/g) ?? [];
+    expect(filas).toHaveLength(6);
+    expect(filas[0]).toContain("Lluvia 68% · 19,8 mm");
+    expect(filas[1]).toContain("Lluvia 4% · Sin lluvia");
+    expect(filas[2]).toContain("2,5 mm");
+    expect(filas[3]).toContain("Sin lluvia");
+    expect(filas[4]).toContain("0,1 mm");
+    expect(filas[5]).toContain("12 mm");
+    expect(filas[5]).not.toContain("12,0");
+  });
+
   it("I-346 el bloque Ahora muestra temperatura, cielo, sensación, humedad, viento con dirección y ráfagas, con el fondo del cielo actual", async () => {
     vi.stubGlobal(
       "fetch",
