@@ -126,4 +126,55 @@ describe("POST /api/clima/reportes", () => {
       expect(prisma.reporteClima.create).not.toHaveBeenCalled();
     },
   );
+
+  const SIN_PUNTO = "Marcá en el mapa dónde es, dentro del barrio.";
+  const base = {
+    tipo: "GRANIZO",
+    detalle: "x",
+    latitud: -31.496,
+    longitud: -64.2777,
+  };
+
+  it.each([
+    ["latitud mínima", { latitud: -31.5025 }],
+    ["latitud máxima", { latitud: -31.49 }],
+    ["longitud mínima", { longitud: -64.283 }],
+    ["longitud máxima", { longitud: -64.272 }],
+  ])("I-375 · el borde %s responde 201", async (_caso, punto) => {
+    vi.mocked(prisma.reporteClima.create).mockImplementation((async ({
+      data,
+    }: {
+      data: object;
+    }) => ({
+      id: 1,
+      createdAt: new Date("2026-12-11T15:00:00.000Z"),
+      ...data,
+    })) as never);
+
+    const res = await POST(pedido({ ...base, ...punto }));
+
+    expect(res.status).toBe(201);
+  });
+
+  it.each([
+    ["latitud bajo el borde", { latitud: -31.5026 }],
+    ["latitud sobre el borde", { latitud: -31.4899 }],
+    ["longitud bajo el borde", { longitud: -64.2831 }],
+    ["longitud sobre el borde", { longitud: -64.2719 }],
+    ["latitud en texto", { latitud: "-31.4960" }],
+    ["latitud null", { latitud: null }],
+    ["latitud ausente", { latitud: undefined }],
+    ["longitud en texto", { longitud: "-64.2777" }],
+    ["longitud null", { longitud: null }],
+    ["longitud ausente", { longitud: undefined }],
+  ])(
+    "I-375 · %s responde 400 con el mensaje del punto y no guarda",
+    async (_caso, punto) => {
+      const res = await POST(pedido({ ...base, ...punto }));
+
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toBe(SIN_PUNTO);
+      expect(prisma.reporteClima.create).not.toHaveBeenCalled();
+    },
+  );
 });
