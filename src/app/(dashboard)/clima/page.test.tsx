@@ -19,11 +19,19 @@ afterEach(() => {
 });
 
 const DIAS = {
-  time: ["2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07"],
-  weather_code: [0, 2, 3, 61],
-  temperature_2m_max: [31.4, 25.2, 26.6, 22.1],
-  temperature_2m_min: [17.4, 15.2, 16.1, 14.3],
-  precipitation_probability_max: [0, 10, 30, 80],
+  time: [
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-07",
+    "2026-11-08",
+    "2026-11-09",
+    "2026-11-10",
+  ],
+  weather_code: [0, 2, 3, 61, 1, 45, 80],
+  temperature_2m_max: [31.4, 25.2, 26.6, 22.1, 28.3, 29.7, 24.8],
+  temperature_2m_min: [17.4, 15.2, 16.1, 14.3, 13.9, 17.6, 12.2],
+  precipitation_probability_max: [0, 10, 30, 80, 5, 15, 55],
 };
 
 // JSON.stringify convierte Infinity en null: se arma el texto con 1e999 literal
@@ -47,14 +55,25 @@ function esperarError(html: string) {
 }
 
 describe("/clima", () => {
-  it("I-21 muestra mañana y los dos días siguientes, sin hoy", async () => {
+  it("I-365 con 7 días muestra mañana y los 5 siguientes, 6 filas y sin hoy", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
 
     const html = renderToStaticMarkup(await ClimaPage());
 
-    expect(html).toContain("Mañana");
-    expect(html).toContain("Viernes 6");
-    expect(html).toContain("Sábado 7");
+    const lista = html.slice(html.indexOf("<ul"));
+    const filas = lista.match(/<li [\s\S]*?<\/li>/g) ?? [];
+    expect(filas).toHaveLength(6);
+    [
+      "Mañana",
+      "Viernes 6",
+      "Sábado 7",
+      "Domingo 8",
+      "Lunes 9",
+      "Martes 10",
+    ].forEach((nombre, i) => expect(filas[i]).toContain(nombre));
+    expect(html.indexOf("Datos: Open-Meteo")).toBeGreaterThan(
+      html.indexOf("Martes 10"),
+    );
     expect(html).toContain("⛅");
     expect(html).toContain("Parcialmente nublado");
     expect(html).toContain("☁️");
@@ -64,9 +83,8 @@ describe("/clima", () => {
     expect(html).toContain("Máx 25°C");
     expect(html).toContain("Mín 15°C");
     expect(html).toContain("Lluvia 10%");
-    expect(html).not.toContain("Miércoles 4");
+    expect(lista).not.toContain("Miércoles 4");
     expect(html).not.toContain("Jueves 5");
-    const lista = html.slice(html.indexOf("<ul"));
     expect(lista).not.toContain("31°C");
     expect(lista).not.toContain("Despejado");
     expect(html).not.toContain("red-");
@@ -926,17 +944,6 @@ describe("/clima", () => {
     expect(html).toContain("Datos: Open-Meteo");
   });
 
-  it("I-43 la atribución a Open-Meteo va después de la última fila", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
-
-    const html = renderToStaticMarkup(await ClimaPage());
-
-    expect(html.indexOf("Datos: Open-Meteo")).toBeGreaterThan(
-      html.indexOf("Sábado 7"),
-    );
-    expect(html.indexOf("Sábado 7")).toBeGreaterThan(-1);
-  });
-
   it("I-26 sin sesión redirige a /login y no llama a fetch", async () => {
     vi.mocked(auth).mockResolvedValueOnce(null as never);
     vi.mocked(redirect).mockImplementationOnce(() => {
@@ -1347,14 +1354,6 @@ describe("/clima", () => {
 
       expect(redirect).toHaveBeenCalledWith("/login");
       expect(fetchMock).not.toHaveBeenCalled();
-    });
-
-    it("I-39 con hoy y 3 días más muestra exactamente 3 filas", async () => {
-      responde({});
-
-      const html = renderToStaticMarkup(await ClimaPage());
-
-      expect(html.match(/<li /g)).toHaveLength(3);
     });
 
     it("I-40 la consulta va a la ruta /v1/forecast", async () => {

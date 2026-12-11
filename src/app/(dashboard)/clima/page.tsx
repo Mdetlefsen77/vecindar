@@ -104,7 +104,7 @@ export default async function ClimaPage() {
     ] as [string, string | false][]
   ).filter(([, valor]) => valor !== false);
 
-  const dias = [1, 2, 3].map((i) => {
+  const dias = [1, 2, 3, 4, 5, 6].map((i) => {
     const estado = estadoDelCielo(d.weather_code?.[i]);
     const max = d.temperature_2m_max?.[i];
     const min = d.temperature_2m_min?.[i];
