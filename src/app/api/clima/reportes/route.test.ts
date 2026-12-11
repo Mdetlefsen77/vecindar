@@ -28,6 +28,17 @@ beforeEach(() => {
 });
 
 describe("POST /api/clima/reportes", () => {
+  const eco = () =>
+    vi.mocked(prisma.reporteClima.create).mockImplementation((async ({
+      data,
+    }: {
+      data: object;
+    }) => ({
+      id: 1,
+      createdAt: new Date("2026-12-11T15:00:00.000Z"),
+      ...data,
+    })) as never);
+
   it("I-372 · un reporte válido responde 201 con el reporte guardado y el autor es el usuario de la sesión", async () => {
     vi.mocked(getUserId).mockReturnValue(42);
     const createdAt = new Date("2026-12-11T15:00:00.000Z");
@@ -90,15 +101,7 @@ describe("POST /api/clima/reportes", () => {
   it.each(["GRANIZO", "LLUVIA_FUERTE", "VIENTO_FUERTE", "CALLE_ANEGADA"])(
     "I-374 · el tipo %s responde 201 con ese tipo",
     async (tipo) => {
-      vi.mocked(prisma.reporteClima.create).mockImplementation((async ({
-        data,
-      }: {
-        data: object;
-      }) => ({
-        id: 1,
-        createdAt: new Date("2026-12-11T15:00:00.000Z"),
-        ...data,
-      })) as never);
+      eco();
 
       const res = await POST(
         pedido({ tipo, detalle: "x", latitud: -31.496, longitud: -64.2777 }),
@@ -141,15 +144,7 @@ describe("POST /api/clima/reportes", () => {
     ["longitud mínima", { longitud: -64.283 }],
     ["longitud máxima", { longitud: -64.272 }],
   ])("I-375 · el borde %s responde 201", async (_caso, punto) => {
-    vi.mocked(prisma.reporteClima.create).mockImplementation((async ({
-      data,
-    }: {
-      data: object;
-    }) => ({
-      id: 1,
-      createdAt: new Date("2026-12-11T15:00:00.000Z"),
-      ...data,
-    })) as never);
+    eco();
 
     const res = await POST(pedido({ ...base, ...punto }));
 
@@ -177,16 +172,6 @@ describe("POST /api/clima/reportes", () => {
       expect(prisma.reporteClima.create).not.toHaveBeenCalled();
     },
   );
-  const eco = () =>
-    vi.mocked(prisma.reporteClima.create).mockImplementation((async ({
-      data,
-    }: {
-      data: object;
-    }) => ({
-      id: 1,
-      createdAt: new Date("2026-12-11T15:00:00.000Z"),
-      ...data,
-    })) as never);
 
   it.each([
     ["ausente", undefined, null],
