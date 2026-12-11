@@ -215,9 +215,12 @@ export default async function ClimaPage() {
                   {[
                     dia.max !== undefined && `Máx ${dia.max}°C`,
                     dia.min !== undefined && `Mín ${dia.min}°C`,
-                    dia.lluvia !== undefined && `Lluvia ${dia.lluvia}%`,
-                    dia.mm,
                   ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                <p className="text-base text-white/90 leading-snug tabular-nums">
+                  {[dia.lluvia !== undefined && `Lluvia ${dia.lluvia}%`, dia.mm]
                     .filter(Boolean)
                     .join(" · ")}
                 </p>

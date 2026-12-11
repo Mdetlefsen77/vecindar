@@ -139,6 +139,39 @@ describe("/clima", () => {
     expect(filas[5]).toContain("Viento 41 km/h · Ráfagas 70 km/h");
   });
 
+  it("I-370 cada fila tiene tres párrafos tras el cielo: temperaturas, lluvia y viento, con sus clases", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        respuestaOpenMeteo({
+          precipitation_sum: [0, 19.8, 0, 8.2, 30.5, 5.1, 40.9],
+          wind_speed_10m_max: [0, 13.7, 22.4, 8.2, 30.5, 5.1, 40.9],
+          wind_gusts_10m_max: [0, 26.6, 46.5, 15.3, 61.2, 9.8, 70.4],
+        }),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const lista = html.slice(html.indexOf("<ul"));
+    const filas = lista.match(/<li [\s\S]*?<\/li>/g) ?? [];
+    expect(filas).toHaveLength(6);
+    const base = "text-base text-white/90 leading-snug tabular-nums";
+    for (const fila of filas) {
+      const parrafos = [...fila.matchAll(/<p class="([^"]*)">([^<]*)<\/p>/g)];
+      const ultimos = parrafos.slice(-3);
+      expect(ultimos).toHaveLength(3);
+      expect(ultimos[0][1]).toBe(
+        `${base.replace("leading-snug", "leading-snug mt-1")}`,
+      );
+      expect(ultimos[1][1]).toBe(base);
+      expect(ultimos[2][1]).toBe(base);
+      expect(ultimos[0][2]).toMatch(/^Máx \d+°C · Mín \d+°C$/);
+      expect(ultimos[1][2]).toMatch(/^Lluvia /);
+      expect(ultimos[2][2]).toMatch(/^Viento \d+ km\/h · Ráfagas \d+ km\/h$/);
+    }
+  });
+
   it("I-346 el bloque Ahora muestra temperatura, cielo, sensación, humedad, viento con dirección y ráfagas, con el fondo del cielo actual", async () => {
     vi.stubGlobal(
       "fetch",
@@ -1338,7 +1371,7 @@ describe("/clima", () => {
 
       const html = renderToStaticMarkup(await ClimaPage());
 
-      expect(html).toContain(">Mín 16°C · Lluvia 30%</p>");
+      expect(html).toContain(">Mín 16°C</p>");
       expect(html).not.toContain("false");
     });
 
@@ -1351,7 +1384,8 @@ describe("/clima", () => {
 
       const html = renderToStaticMarkup(await ClimaPage());
 
-      expect(html).toContain(">Máx 0°C · Mín 0°C · Lluvia 0%</p>");
+      expect(html).toContain(">Máx 0°C · Mín 0°C</p>");
+      expect(html).toContain(">Lluvia 0%</p>");
     });
 
     it("I-36 una mínima con fracción .5 se redondea hacia arriba", async () => {
