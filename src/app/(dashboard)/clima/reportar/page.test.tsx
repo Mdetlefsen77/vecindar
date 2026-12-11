@@ -175,4 +175,10 @@ describe("clima/reportar", () => {
     expect(grupo.textContent).toContain("✓ Punto marcado");
     expect(grupo.textContent).not.toContain("Aún no marcaste el punto");
   });
+
+  it("I-387 · ImageUpload recibe label Foto, sin repetir (opcional)", () => {
+    render(<ReportarClimaPage />);
+    const props = imageUploadProps.mock.calls.at(-1)![0] as { label: string };
+    expect(props.label).toBe("Foto");
+  });
 });

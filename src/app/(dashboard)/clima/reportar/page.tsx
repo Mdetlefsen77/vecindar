@@ -76,7 +76,7 @@ export default function ReportarClimaPage() {
           />
         </label>
 
-        <ImageUpload label="Foto (opcional)" value={foto} onChange={setFoto} />
+        <ImageUpload label="Foto" value={foto} onChange={setFoto} />
 
         <fieldset>
           <legend className="text-sm font-semibold text-gray-700">
