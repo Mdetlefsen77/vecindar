@@ -52,7 +52,11 @@ export default function ReportarClimaPage() {
                 type="button"
                 onClick={() => setTipo(t)}
                 aria-pressed={tipo === t}
-                className="min-h-[48px] px-3 py-2 rounded-xl border-2 text-sm font-semibold text-left"
+                className={`min-h-[48px] px-3 py-2 rounded-xl border-2 text-sm font-semibold text-left ${
+                  tipo === t
+                    ? "border-blue-600 bg-blue-50 text-blue-800"
+                    : "border-gray-200 text-gray-700"
+                }`}
               >
                 <span aria-hidden="true">{TIPO_REPORTE_CLIMA[t].emoji}</span>{" "}
                 {TIPO_REPORTE_CLIMA[t].label}

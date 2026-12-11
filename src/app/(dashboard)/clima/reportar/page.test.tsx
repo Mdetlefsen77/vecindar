@@ -134,4 +134,32 @@ describe("clima/reportar", () => {
       expect(push).not.toHaveBeenCalled();
     },
   );
+
+  it("I-385 · el tipo elegido queda marcado con aria-pressed y sus colores", () => {
+    render(<ReportarClimaPage />);
+    const nombres = [
+      /Granizo/,
+      /Lluvia fuerte/,
+      /Viento fuerte/,
+      /Calle anegada/,
+    ];
+    const botones = nombres.map((n) => screen.getByRole("button", { name: n }));
+    function comprobar(elegido: number) {
+      botones.forEach((b, i) => {
+        if (i === elegido) {
+          expect(b.getAttribute("aria-pressed")).toBe("true");
+          expect(b.className).toContain(
+            "border-blue-600 bg-blue-50 text-blue-800",
+          );
+        } else {
+          expect(b.getAttribute("aria-pressed")).toBe("false");
+          expect(b.className).toContain("border-gray-200 text-gray-700");
+        }
+      });
+    }
+    fireEvent.click(botones[2]);
+    comprobar(2);
+    fireEvent.click(botones[0]);
+    comprobar(0);
+  });
 });
