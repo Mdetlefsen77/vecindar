@@ -270,3 +270,13 @@ export const TipoConfirmacion = {
 } as const
 
 export type TipoConfirmacion = (typeof TipoConfirmacion)[keyof typeof TipoConfirmacion]
+
+
+export const TipoReporteClima = {
+  GRANIZO: 'GRANIZO',
+  LLUVIA_FUERTE: 'LLUVIA_FUERTE',
+  VIENTO_FUERTE: 'VIENTO_FUERTE',
+  CALLE_ANEGADA: 'CALLE_ANEGADA'
+} as const
+
+export type TipoReporteClima = (typeof TipoReporteClima)[keyof typeof TipoReporteClima]

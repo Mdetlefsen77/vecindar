@@ -177,3 +177,8 @@ export type AlertaClima = Prisma.AlertaClimaModel
  * 
  */
 export type RespuestaEncuesta = Prisma.RespuestaEncuestaModel
+/**
+ * Model ReporteClima
+ * 
+ */
+export type ReporteClima = Prisma.ReporteClimaModel

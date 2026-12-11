@@ -2,6 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { AvisoClimaFuerte } from "@/components/clima/AvisoClimaFuerte";
+import { prisma } from "@/lib/prisma/client";
+import { getUserId } from "@/lib/api/guard";
+import { nombreCorto } from "@/lib/oficios";
+import { tiempoRelativo } from "@/lib/fechas";
 import { BARRIO_CENTER } from "@/lib/barrio/constantes";
 import {
   COLOR_CLIMA,
@@ -13,6 +17,7 @@ import {
   lluviaCaida,
   esHoraDeOpenMeteo,
   nombreDelDia,
+  TIPO_REPORTE_CLIMA,
 } from "@/lib/clima";
 
 export default async function ClimaPage() {
@@ -54,6 +59,25 @@ export default async function ClimaPage() {
   }
   const d = data?.daily;
   if (!d || !d.time || d.time.length < 7) return error;
+
+  // Server Component: se renderiza una sola vez en el servidor, así que este
+  // "ahora" es determinista para la request (react-hooks/purity apunta a cliente).
+  // eslint-disable-next-line react-hooks/purity
+  const ahora = Date.now();
+  const reportes = await prisma.reporteClima.findMany({
+    where: { createdAt: { gt: new Date(ahora - 24 * 3_600_000) } },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      autorId: true,
+      tipo: true,
+      detalle: true,
+      foto: true,
+      createdAt: true,
+      autor: { select: { nombre: true, apellido: true } },
+    },
+  });
+  const usuarioId = getUserId(session);
 
   const c = data.current;
   const estadoAhora = estadoDelCielo(c?.weather_code);
@@ -151,6 +175,55 @@ export default async function ClimaPage() {
         </div>
       </div>
       {aviso && <AvisoClimaFuerte aviso={aviso} />}
+      <section className="space-y-2.5">
+        <h2 className="text-lg font-semibold text-gray-900">
+          Reportes del barrio
+        </h2>
+        <Link
+          href="/clima/reportar"
+          className={`min-h-[48px] inline-flex items-center px-4 rounded-xl ${COLOR_CLIMA.chip} text-base font-semibold`}
+        >
+          Reportar el clima
+        </Link>
+        {reportes.length === 0 ? (
+          <p className="text-base text-gray-600">
+            Nadie reportó el clima en las últimas 24 horas.
+          </p>
+        ) : (
+          <ul className="space-y-2.5">
+            {reportes.map((r) => {
+              const tipo = TIPO_REPORTE_CLIMA[r.tipo];
+              return (
+                <li
+                  key={r.id}
+                  className="rounded-2xl bg-white border border-gray-200 px-4 py-3 space-y-2"
+                >
+                  <p className="text-lg font-semibold text-gray-900">
+                    {`${tipo.emoji} ${tipo.label}`}
+                  </p>
+                  {r.detalle && (
+                    <p className="text-base text-gray-700 whitespace-pre-line">
+                      {r.detalle}
+                    </p>
+                  )}
+                  {r.foto && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={r.foto}
+                      alt="Foto del reporte"
+                      className="rounded-xl"
+                    />
+                  )}
+                  <p className="text-sm text-gray-500">
+                    {r.autorId === usuarioId ? "Vos" : nombreCorto(r.autor)} ·{" "}
+                    {tiempoRelativo(r.createdAt)}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
       {hayAhora && (
         <section
           className={`rounded-2xl ${fondoDelCielo(estadoAhora)} text-white px-4 py-3 shadow-md`}

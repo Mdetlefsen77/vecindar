@@ -8,6 +8,11 @@ vi.mock("next/navigation", () => ({
   redirect: vi.fn(),
 }));
 
+vi.mock("@/lib/prisma/client", () => ({
+  prisma: { reporteClima: { findMany: vi.fn().mockResolvedValue([]) } },
+}));
+
+import { prisma } from "@/lib/prisma/client";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import ClimaPage from "@/app/(dashboard)/clima/page";
@@ -598,7 +603,7 @@ describe("/clima", () => {
     );
   });
 
-  it("I-351 los h2 son Ahora, Hoy y Próximos días en ese orden, Mañana va después y la bajada vieja no está", async () => {
+  it("I-351 los h2 son Reportes del barrio, Ahora, Hoy y Próximos días en ese orden, Mañana va después y la bajada vieja no está", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
@@ -633,7 +638,12 @@ describe("/clima", () => {
     const titulos = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(
       (m) => m[1],
     );
-    expect(titulos).toEqual(["Ahora", "Hoy", "Próximos días"]);
+    expect(titulos).toEqual([
+      "Reportes del barrio",
+      "Ahora",
+      "Hoy",
+      "Próximos días",
+    ]);
     expect(html.indexOf("Mañana")).toBeGreaterThan(
       html.indexOf("Próximos días"),
     );
@@ -1682,6 +1692,142 @@ describe("/clima", () => {
         expect(viernes).not.toContain(etiqueta);
         expect(html).not.toContain("NaN");
         expect(html.slice(0, desde)).toContain(etiqueta);
+      });
+    }
+  });
+
+  describe("reportes del barrio", () => {
+    const AHORA = new Date("2026-12-11T15:00:00.000Z");
+    const FOTO =
+      "https://abc.supabase.co/storage/v1/object/public/images/a.jpg";
+    const hace = (ms: number) => new Date(AHORA.getTime() - ms);
+    const reporte = (tipo: string, extra: Record<string, unknown> = {}) => ({
+      id: 1,
+      autorId: 7,
+      tipo,
+      detalle: null,
+      foto: null,
+      createdAt: hace(60_000),
+      autor: { nombre: "Ana", apellido: "Pérez" },
+      ...extra,
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.mocked(prisma.reporteClima.findMany).mockResolvedValue([]);
+    });
+
+    it("I-379 lista los reportes de las últimas 24 h, del más nuevo al más viejo, con quién y hace cuánto", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(AHORA);
+      vi.mocked(auth).mockResolvedValueOnce({ user: { id: "42" } } as never);
+      vi.mocked(prisma.reporteClima.findMany).mockResolvedValue([
+        reporte("GRANIZO", {
+          autorId: 42,
+          detalle: "Piedras chicas",
+          foto: FOTO,
+          createdAt: hace(5 * 60_000),
+        }),
+        reporte("CALLE_ANEGADA", {
+          id: 2,
+          autorId: 8,
+          createdAt: hace(2 * 3_600_000),
+        }),
+      ] as never);
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const args = vi.mocked(prisma.reporteClima.findMany).mock.lastCall?.[0];
+      expect(args?.where).toEqual({
+        createdAt: { gt: new Date(AHORA.getTime() - 24 * 3_600_000) },
+      });
+      expect(args?.orderBy).toEqual({ createdAt: "desc" });
+      const seccion = html.slice(html.indexOf("Reportes del barrio"));
+      const orden = [
+        "🧊 Granizo",
+        "Piedras chicas",
+        "Foto del reporte",
+        "Vos",
+        "hace 5 min",
+        "🌊 Calle anegada",
+        "Ana P.",
+        "hace 2 h",
+      ].map((t) => seccion.indexOf(t));
+      expect(orden.every((i) => i > -1)).toBe(true);
+      expect([...orden].sort((a, b) => a - b)).toEqual(orden);
+      expect(html).toMatch(
+        new RegExp(
+          `<img [^>]*src="${FOTO}"[^>]*alt="Foto del reporte"|<img [^>]*alt="Foto del reporte"[^>]*src="${FOTO}"`,
+        ),
+      );
+    });
+
+    it("I-380 con aviso de clima fuerte, Reportes del barrio va tras el aviso y antes de Ahora, con el enlace a /clima/reportar", async () => {
+      vi.mocked(prisma.reporteClima.findMany).mockResolvedValue([
+        reporte("GRANIZO"),
+      ] as never);
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: { temperature_2m: 20, weather_code: 0 },
+              daily: { ...DIAS, weather_code: [95, 0, 0, 0, 0, 0, 0] },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const h2 = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((m) => m[1]);
+      expect(h2).toEqual([
+        "Reportes del barrio",
+        "Ahora",
+        "Hoy",
+        "Próximos días",
+      ]);
+      expect(html.indexOf('role="status"')).toBeGreaterThan(-1);
+      expect(html.indexOf('role="status"')).toBeLessThan(
+        html.indexOf("Reportes del barrio"),
+      );
+      const seccion = html.slice(
+        html.indexOf("Reportes del barrio"),
+        html.indexOf("Ahora"),
+      );
+      expect(seccion).toMatch(
+        /<a [^>]*href="\/clima\/reportar"[^>]*>Reportar el clima<\/a>/,
+      );
+    });
+
+    it("I-381 sin reportes, dice que nadie reportó en 24 h y el enlace Reportar el clima sigue", async () => {
+      vi.mocked(prisma.reporteClima.findMany).mockResolvedValue([] as never);
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html).toContain("Nadie reportó el clima en las últimas 24 horas.");
+      expect(html).toMatch(
+        /<a [^>]*href="\/clima\/reportar"[^>]*>Reportar el clima<\/a>/,
+      );
+    });
+
+    for (const [tipo, texto] of [
+      ["GRANIZO", "🧊 Granizo"],
+      ["LLUVIA_FUERTE", "🌧️ Lluvia fuerte"],
+      ["VIENTO_FUERTE", "💨 Viento fuerte"],
+      ["CALLE_ANEGADA", "🌊 Calle anegada"],
+    ]) {
+      it(`I-379 el tipo ${tipo} se muestra como "${texto}"`, async () => {
+        vi.mocked(prisma.reporteClima.findMany).mockResolvedValue([
+          reporte(tipo),
+        ] as never);
+        vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
+
+        const html = renderToStaticMarkup(await ClimaPage());
+
+        expect(html).toContain(texto);
       });
     }
   });

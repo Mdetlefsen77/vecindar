@@ -360,6 +360,7 @@ export type UsuarioWhereInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioListRelationFilter
   avisos?: Prisma.AvisoListRelationFilter
   confirmacionesAviso?: Prisma.ConfirmacionAvisoListRelationFilter
+  reportesClima?: Prisma.ReporteClimaListRelationFilter
   reportesOficio?: Prisma.ReporteOficioListRelationFilter
   respuestasEncuesta?: Prisma.RespuestaEncuestaListRelationFilter
   publicacionesExternas?: Prisma.PublicacionExternaListRelationFilter
@@ -410,6 +411,7 @@ export type UsuarioOrderByWithRelationInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioOrderByRelationAggregateInput
   avisos?: Prisma.AvisoOrderByRelationAggregateInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoOrderByRelationAggregateInput
+  reportesClima?: Prisma.ReporteClimaOrderByRelationAggregateInput
   reportesOficio?: Prisma.ReporteOficioOrderByRelationAggregateInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaOrderByRelationAggregateInput
   publicacionesExternas?: Prisma.PublicacionExternaOrderByRelationAggregateInput
@@ -463,6 +465,7 @@ export type UsuarioWhereUniqueInput = Prisma.AtLeast<{
   recomendacionesOficio?: Prisma.RecomendacionOficioListRelationFilter
   avisos?: Prisma.AvisoListRelationFilter
   confirmacionesAviso?: Prisma.ConfirmacionAvisoListRelationFilter
+  reportesClima?: Prisma.ReporteClimaListRelationFilter
   reportesOficio?: Prisma.ReporteOficioListRelationFilter
   respuestasEncuesta?: Prisma.RespuestaEncuestaListRelationFilter
   publicacionesExternas?: Prisma.PublicacionExternaListRelationFilter
@@ -562,6 +565,7 @@ export type UsuarioCreateInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -610,6 +614,7 @@ export type UsuarioUncheckedCreateInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -657,6 +662,7 @@ export type UsuarioUpdateInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -705,6 +711,7 @@ export type UsuarioUncheckedUpdateInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -1348,6 +1355,20 @@ export type UsuarioUpdateOneRequiredWithoutRespuestasEncuestaNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutRespuestasEncuestaInput, Prisma.UsuarioUpdateWithoutRespuestasEncuestaInput>, Prisma.UsuarioUncheckedUpdateWithoutRespuestasEncuestaInput>
 }
 
+export type UsuarioCreateNestedOneWithoutReportesClimaInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutReportesClimaInput, Prisma.UsuarioUncheckedCreateWithoutReportesClimaInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutReportesClimaInput
+  connect?: Prisma.UsuarioWhereUniqueInput
+}
+
+export type UsuarioUpdateOneRequiredWithoutReportesClimaNestedInput = {
+  create?: Prisma.XOR<Prisma.UsuarioCreateWithoutReportesClimaInput, Prisma.UsuarioUncheckedCreateWithoutReportesClimaInput>
+  connectOrCreate?: Prisma.UsuarioCreateOrConnectWithoutReportesClimaInput
+  upsert?: Prisma.UsuarioUpsertWithoutReportesClimaInput
+  connect?: Prisma.UsuarioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UsuarioUpdateToOneWithWhereWithoutReportesClimaInput, Prisma.UsuarioUpdateWithoutReportesClimaInput>, Prisma.UsuarioUncheckedUpdateWithoutReportesClimaInput>
+}
+
 export type UsuarioCreateWithoutLoteInput = {
   email: string
   password: string
@@ -1388,6 +1409,7 @@ export type UsuarioCreateWithoutLoteInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -1435,6 +1457,7 @@ export type UsuarioUncheckedCreateWithoutLoteInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -1532,6 +1555,7 @@ export type UsuarioCreateWithoutInvitadosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -1579,6 +1603,7 @@ export type UsuarioUncheckedCreateWithoutInvitadosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -1630,6 +1655,7 @@ export type UsuarioCreateWithoutInvitadoPorInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -1677,6 +1703,7 @@ export type UsuarioUncheckedCreateWithoutInvitadoPorInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -1744,6 +1771,7 @@ export type UsuarioUpdateWithoutInvitadosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -1791,6 +1819,7 @@ export type UsuarioUncheckedUpdateWithoutInvitadosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -1853,6 +1882,7 @@ export type UsuarioCreateWithoutSuscripcionInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -1900,6 +1930,7 @@ export type UsuarioUncheckedCreateWithoutSuscripcionInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -1962,6 +1993,7 @@ export type UsuarioUpdateWithoutSuscripcionInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -2009,6 +2041,7 @@ export type UsuarioUncheckedUpdateWithoutSuscripcionInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -2055,6 +2088,7 @@ export type UsuarioCreateWithoutPagosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -2102,6 +2136,7 @@ export type UsuarioUncheckedCreateWithoutPagosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -2153,6 +2188,7 @@ export type UsuarioCreateWithoutPagosRegistradosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -2200,6 +2236,7 @@ export type UsuarioUncheckedCreateWithoutPagosRegistradosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -2262,6 +2299,7 @@ export type UsuarioUpdateWithoutPagosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -2309,6 +2347,7 @@ export type UsuarioUncheckedUpdateWithoutPagosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -2366,6 +2405,7 @@ export type UsuarioUpdateWithoutPagosRegistradosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -2413,6 +2453,7 @@ export type UsuarioUncheckedUpdateWithoutPagosRegistradosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -2459,6 +2500,7 @@ export type UsuarioCreateWithoutVistasSeccionesInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -2506,6 +2548,7 @@ export type UsuarioUncheckedCreateWithoutVistasSeccionesInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -2568,6 +2611,7 @@ export type UsuarioUpdateWithoutVistasSeccionesInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -2615,6 +2659,7 @@ export type UsuarioUncheckedUpdateWithoutVistasSeccionesInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -2661,6 +2706,7 @@ export type UsuarioCreateWithoutIncidentesInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -2708,6 +2754,7 @@ export type UsuarioUncheckedCreateWithoutIncidentesInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -2770,6 +2817,7 @@ export type UsuarioUpdateWithoutIncidentesInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -2817,6 +2865,7 @@ export type UsuarioUncheckedUpdateWithoutIncidentesInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -2863,6 +2912,7 @@ export type UsuarioCreateWithoutAlertasPanicoInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -2910,6 +2960,7 @@ export type UsuarioUncheckedCreateWithoutAlertasPanicoInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -2961,6 +3012,7 @@ export type UsuarioCreateWithoutAlertasAtendidasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -3008,6 +3060,7 @@ export type UsuarioUncheckedCreateWithoutAlertasAtendidasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -3070,6 +3123,7 @@ export type UsuarioUpdateWithoutAlertasPanicoInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -3117,6 +3171,7 @@ export type UsuarioUncheckedUpdateWithoutAlertasPanicoInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -3174,6 +3229,7 @@ export type UsuarioUpdateWithoutAlertasAtendidasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -3221,6 +3277,7 @@ export type UsuarioUncheckedUpdateWithoutAlertasAtendidasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -3267,6 +3324,7 @@ export type UsuarioCreateWithoutComentariosAlertasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -3314,6 +3372,7 @@ export type UsuarioUncheckedCreateWithoutComentariosAlertasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -3376,6 +3435,7 @@ export type UsuarioUpdateWithoutComentariosAlertasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -3423,6 +3483,7 @@ export type UsuarioUncheckedUpdateWithoutComentariosAlertasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -3469,6 +3530,7 @@ export type UsuarioCreateWithoutPushSubscriptionsInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -3516,6 +3578,7 @@ export type UsuarioUncheckedCreateWithoutPushSubscriptionsInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -3578,6 +3641,7 @@ export type UsuarioUpdateWithoutPushSubscriptionsInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -3625,6 +3689,7 @@ export type UsuarioUncheckedUpdateWithoutPushSubscriptionsInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -3671,6 +3736,7 @@ export type UsuarioCreateWithoutRequerimientosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -3718,6 +3784,7 @@ export type UsuarioUncheckedCreateWithoutRequerimientosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -3780,6 +3847,7 @@ export type UsuarioUpdateWithoutRequerimientosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -3827,6 +3895,7 @@ export type UsuarioUncheckedUpdateWithoutRequerimientosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -3873,6 +3942,7 @@ export type UsuarioCreateWithoutComentariosReqInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -3920,6 +3990,7 @@ export type UsuarioUncheckedCreateWithoutComentariosReqInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -3982,6 +4053,7 @@ export type UsuarioUpdateWithoutComentariosReqInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -4029,6 +4101,7 @@ export type UsuarioUncheckedUpdateWithoutComentariosReqInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -4075,6 +4148,7 @@ export type UsuarioCreateWithoutComentariosIncidentesInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -4122,6 +4196,7 @@ export type UsuarioUncheckedCreateWithoutComentariosIncidentesInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -4184,6 +4259,7 @@ export type UsuarioUpdateWithoutComentariosIncidentesInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -4231,6 +4307,7 @@ export type UsuarioUncheckedUpdateWithoutComentariosIncidentesInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -4277,6 +4354,7 @@ export type UsuarioCreateWithoutMascotasPerdidasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -4324,6 +4402,7 @@ export type UsuarioUncheckedCreateWithoutMascotasPerdidasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -4386,6 +4465,7 @@ export type UsuarioUpdateWithoutMascotasPerdidasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -4433,6 +4513,7 @@ export type UsuarioUncheckedUpdateWithoutMascotasPerdidasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -4479,6 +4560,7 @@ export type UsuarioCreateWithoutCodigoInvitacionInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -4526,6 +4608,7 @@ export type UsuarioUncheckedCreateWithoutCodigoInvitacionInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -4588,6 +4671,7 @@ export type UsuarioUpdateWithoutCodigoInvitacionInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -4635,6 +4719,7 @@ export type UsuarioUncheckedUpdateWithoutCodigoInvitacionInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -4681,6 +4766,7 @@ export type UsuarioCreateWithoutTransicionesRealizadasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -4728,6 +4814,7 @@ export type UsuarioUncheckedCreateWithoutTransicionesRealizadasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -4790,6 +4877,7 @@ export type UsuarioUpdateWithoutTransicionesRealizadasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -4837,6 +4925,7 @@ export type UsuarioUncheckedUpdateWithoutTransicionesRealizadasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -4883,6 +4972,7 @@ export type UsuarioCreateWithoutReportesGeneradosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -4930,6 +5020,7 @@ export type UsuarioUncheckedCreateWithoutReportesGeneradosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -4992,6 +5083,7 @@ export type UsuarioUpdateWithoutReportesGeneradosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -5039,6 +5131,7 @@ export type UsuarioUncheckedUpdateWithoutReportesGeneradosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -5086,6 +5179,7 @@ export type UsuarioCreateWithoutPublicacionesExternasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   clicksLinks?: Prisma.ClickLinkCreateNestedManyWithoutUsuarioInput
@@ -5133,6 +5227,7 @@ export type UsuarioUncheckedCreateWithoutPublicacionesExternasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   clicksLinks?: Prisma.ClickLinkUncheckedCreateNestedManyWithoutUsuarioInput
@@ -5195,6 +5290,7 @@ export type UsuarioUpdateWithoutPublicacionesExternasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   clicksLinks?: Prisma.ClickLinkUpdateManyWithoutUsuarioNestedInput
@@ -5242,6 +5338,7 @@ export type UsuarioUncheckedUpdateWithoutPublicacionesExternasInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   clicksLinks?: Prisma.ClickLinkUncheckedUpdateManyWithoutUsuarioNestedInput
@@ -5288,6 +5385,7 @@ export type UsuarioCreateWithoutClicksLinksInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -5335,6 +5433,7 @@ export type UsuarioUncheckedCreateWithoutClicksLinksInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -5397,6 +5496,7 @@ export type UsuarioUpdateWithoutClicksLinksInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -5444,6 +5544,7 @@ export type UsuarioUncheckedUpdateWithoutClicksLinksInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -5489,6 +5590,7 @@ export type UsuarioCreateWithoutPartesTurnoInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -5536,6 +5638,7 @@ export type UsuarioUncheckedCreateWithoutPartesTurnoInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -5598,6 +5701,7 @@ export type UsuarioUpdateWithoutPartesTurnoInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -5645,6 +5749,7 @@ export type UsuarioUncheckedUpdateWithoutPartesTurnoInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -5691,6 +5796,7 @@ export type UsuarioCreateWithoutOficiosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -5738,6 +5844,7 @@ export type UsuarioUncheckedCreateWithoutOficiosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -5800,6 +5907,7 @@ export type UsuarioUpdateWithoutOficiosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -5847,6 +5955,7 @@ export type UsuarioUncheckedUpdateWithoutOficiosInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -5893,6 +6002,7 @@ export type UsuarioCreateWithoutRecomendacionesOficioInput = {
   oficios?: Prisma.OficioCreateNestedManyWithoutUsuarioInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -5940,6 +6050,7 @@ export type UsuarioUncheckedCreateWithoutRecomendacionesOficioInput = {
   oficios?: Prisma.OficioUncheckedCreateNestedManyWithoutUsuarioInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -6002,6 +6113,7 @@ export type UsuarioUpdateWithoutRecomendacionesOficioInput = {
   oficios?: Prisma.OficioUpdateManyWithoutUsuarioNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -6049,6 +6161,7 @@ export type UsuarioUncheckedUpdateWithoutRecomendacionesOficioInput = {
   oficios?: Prisma.OficioUncheckedUpdateManyWithoutUsuarioNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -6096,6 +6209,7 @@ export type UsuarioCreateWithoutReportesOficioInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
   clicksLinks?: Prisma.ClickLinkCreateNestedManyWithoutUsuarioInput
@@ -6143,6 +6257,7 @@ export type UsuarioUncheckedCreateWithoutReportesOficioInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
   clicksLinks?: Prisma.ClickLinkUncheckedCreateNestedManyWithoutUsuarioInput
@@ -6205,6 +6320,7 @@ export type UsuarioUpdateWithoutReportesOficioInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
   clicksLinks?: Prisma.ClickLinkUpdateManyWithoutUsuarioNestedInput
@@ -6252,6 +6368,7 @@ export type UsuarioUncheckedUpdateWithoutReportesOficioInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
   clicksLinks?: Prisma.ClickLinkUncheckedUpdateManyWithoutUsuarioNestedInput
@@ -6297,6 +6414,7 @@ export type UsuarioCreateWithoutAvisosInput = {
   oficios?: Prisma.OficioCreateNestedManyWithoutUsuarioInput
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -6344,6 +6462,7 @@ export type UsuarioUncheckedCreateWithoutAvisosInput = {
   oficios?: Prisma.OficioUncheckedCreateNestedManyWithoutUsuarioInput
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -6406,6 +6525,7 @@ export type UsuarioUpdateWithoutAvisosInput = {
   oficios?: Prisma.OficioUpdateManyWithoutUsuarioNestedInput
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -6453,6 +6573,7 @@ export type UsuarioUncheckedUpdateWithoutAvisosInput = {
   oficios?: Prisma.OficioUncheckedUpdateManyWithoutUsuarioNestedInput
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -6499,6 +6620,7 @@ export type UsuarioCreateWithoutConfirmacionesAvisoInput = {
   oficios?: Prisma.OficioCreateNestedManyWithoutUsuarioInput
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
@@ -6546,6 +6668,7 @@ export type UsuarioUncheckedCreateWithoutConfirmacionesAvisoInput = {
   oficios?: Prisma.OficioUncheckedCreateNestedManyWithoutUsuarioInput
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
@@ -6608,6 +6731,7 @@ export type UsuarioUpdateWithoutConfirmacionesAvisoInput = {
   oficios?: Prisma.OficioUpdateManyWithoutUsuarioNestedInput
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -6655,6 +6779,7 @@ export type UsuarioUncheckedUpdateWithoutConfirmacionesAvisoInput = {
   oficios?: Prisma.OficioUncheckedUpdateManyWithoutUsuarioNestedInput
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -6702,6 +6827,7 @@ export type UsuarioCreateWithoutRespuestasEncuestaInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
   publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
   clicksLinks?: Prisma.ClickLinkCreateNestedManyWithoutUsuarioInput
@@ -6749,6 +6875,7 @@ export type UsuarioUncheckedCreateWithoutRespuestasEncuestaInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
   avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesClima?: Prisma.ReporteClimaUncheckedCreateNestedManyWithoutAutorInput
   reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
   clicksLinks?: Prisma.ClickLinkUncheckedCreateNestedManyWithoutUsuarioInput
@@ -6811,6 +6938,7 @@ export type UsuarioUpdateWithoutRespuestasEncuestaInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
   clicksLinks?: Prisma.ClickLinkUpdateManyWithoutUsuarioNestedInput
@@ -6858,7 +6986,214 @@ export type UsuarioUncheckedUpdateWithoutRespuestasEncuestaInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
+  publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
+  clicksLinks?: Prisma.ClickLinkUncheckedUpdateManyWithoutUsuarioNestedInput
+}
+
+export type UsuarioCreateWithoutReportesClimaInput = {
+  email: string
+  password: string
+  nombre: string
+  apellido: string
+  telefono?: string | null
+  verificado?: boolean
+  rol?: $Enums.Rol
+  encuestaPospuestaEn?: Date | string | null
+  origenRegistro?: $Enums.OrigenRegistro
+  ocultarNombreEnPublicacionExterna?: boolean
+  pruebaIniciadaAt?: Date | string | null
+  pruebaHasta?: Date | string | null
+  ultimoLoginAt?: Date | string | null
+  ultimaActividadAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lote: Prisma.LoteCreateNestedOneWithoutUsuariosInput
+  incidentes?: Prisma.IncidenteCreateNestedManyWithoutReportadoPorInput
+  alertasPanico?: Prisma.AlertaPanicoCreateNestedManyWithoutUsuarioInput
+  alertasAtendidas?: Prisma.AlertaPanicoCreateNestedManyWithoutAtendioPorInput
+  requerimientos?: Prisma.RequerimientoCreateNestedManyWithoutUsuarioInput
+  comentariosReq?: Prisma.ComentarioReqCreateNestedManyWithoutUsuarioInput
+  comentariosIncidentes?: Prisma.ComentarioIncidenteCreateNestedManyWithoutUsuarioInput
+  comentariosAlertas?: Prisma.ComentarioAlertaCreateNestedManyWithoutUsuarioInput
+  mascotasPerdidas?: Prisma.MascotaPerdidaCreateNestedManyWithoutUsuarioInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUsuarioInput
+  vistasSecciones?: Prisma.VistaSeccionCreateNestedManyWithoutUsuarioInput
+  suscripcion?: Prisma.SuscripcionCreateNestedOneWithoutUsuarioInput
+  pagos?: Prisma.PagoCreateNestedManyWithoutUsuarioInput
+  pagosRegistrados?: Prisma.PagoCreateNestedManyWithoutRegistradoPorInput
+  invitadoPor?: Prisma.UsuarioCreateNestedOneWithoutInvitadosInput
+  invitados?: Prisma.UsuarioCreateNestedManyWithoutInvitadoPorInput
+  codigoInvitacion?: Prisma.CodigoInvitacionCreateNestedOneWithoutUsuarioInput
+  transicionesRealizadas?: Prisma.TransicionEstadoCreateNestedManyWithoutUsuarioInput
+  reportesGenerados?: Prisma.ReporteCreateNestedManyWithoutGeneradoPorInput
+  partesTurno?: Prisma.ParteTurnoCreateNestedManyWithoutAutorInput
+  oficios?: Prisma.OficioCreateNestedManyWithoutUsuarioInput
+  recomendacionesOficio?: Prisma.RecomendacionOficioCreateNestedManyWithoutAutorInput
+  avisos?: Prisma.AvisoCreateNestedManyWithoutAutorInput
+  confirmacionesAviso?: Prisma.ConfirmacionAvisoCreateNestedManyWithoutUsuarioInput
+  reportesOficio?: Prisma.ReporteOficioCreateNestedManyWithoutAutorInput
+  respuestasEncuesta?: Prisma.RespuestaEncuestaCreateNestedManyWithoutUsuarioInput
+  publicacionesExternas?: Prisma.PublicacionExternaCreateNestedManyWithoutPublicadaPorInput
+  clicksLinks?: Prisma.ClickLinkCreateNestedManyWithoutUsuarioInput
+}
+
+export type UsuarioUncheckedCreateWithoutReportesClimaInput = {
+  id?: number
+  email: string
+  password: string
+  nombre: string
+  apellido: string
+  telefono?: string | null
+  loteId: number
+  verificado?: boolean
+  rol?: $Enums.Rol
+  encuestaPospuestaEn?: Date | string | null
+  invitadoPorId?: number | null
+  origenRegistro?: $Enums.OrigenRegistro
+  ocultarNombreEnPublicacionExterna?: boolean
+  pruebaIniciadaAt?: Date | string | null
+  pruebaHasta?: Date | string | null
+  ultimoLoginAt?: Date | string | null
+  ultimaActividadAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  incidentes?: Prisma.IncidenteUncheckedCreateNestedManyWithoutReportadoPorInput
+  alertasPanico?: Prisma.AlertaPanicoUncheckedCreateNestedManyWithoutUsuarioInput
+  alertasAtendidas?: Prisma.AlertaPanicoUncheckedCreateNestedManyWithoutAtendioPorInput
+  requerimientos?: Prisma.RequerimientoUncheckedCreateNestedManyWithoutUsuarioInput
+  comentariosReq?: Prisma.ComentarioReqUncheckedCreateNestedManyWithoutUsuarioInput
+  comentariosIncidentes?: Prisma.ComentarioIncidenteUncheckedCreateNestedManyWithoutUsuarioInput
+  comentariosAlertas?: Prisma.ComentarioAlertaUncheckedCreateNestedManyWithoutUsuarioInput
+  mascotasPerdidas?: Prisma.MascotaPerdidaUncheckedCreateNestedManyWithoutUsuarioInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUsuarioInput
+  vistasSecciones?: Prisma.VistaSeccionUncheckedCreateNestedManyWithoutUsuarioInput
+  suscripcion?: Prisma.SuscripcionUncheckedCreateNestedOneWithoutUsuarioInput
+  pagos?: Prisma.PagoUncheckedCreateNestedManyWithoutUsuarioInput
+  pagosRegistrados?: Prisma.PagoUncheckedCreateNestedManyWithoutRegistradoPorInput
+  invitados?: Prisma.UsuarioUncheckedCreateNestedManyWithoutInvitadoPorInput
+  codigoInvitacion?: Prisma.CodigoInvitacionUncheckedCreateNestedOneWithoutUsuarioInput
+  transicionesRealizadas?: Prisma.TransicionEstadoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesGenerados?: Prisma.ReporteUncheckedCreateNestedManyWithoutGeneradoPorInput
+  partesTurno?: Prisma.ParteTurnoUncheckedCreateNestedManyWithoutAutorInput
+  oficios?: Prisma.OficioUncheckedCreateNestedManyWithoutUsuarioInput
+  recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedCreateNestedManyWithoutAutorInput
+  avisos?: Prisma.AvisoUncheckedCreateNestedManyWithoutAutorInput
+  confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedCreateNestedManyWithoutUsuarioInput
+  reportesOficio?: Prisma.ReporteOficioUncheckedCreateNestedManyWithoutAutorInput
+  respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedCreateNestedManyWithoutUsuarioInput
+  publicacionesExternas?: Prisma.PublicacionExternaUncheckedCreateNestedManyWithoutPublicadaPorInput
+  clicksLinks?: Prisma.ClickLinkUncheckedCreateNestedManyWithoutUsuarioInput
+}
+
+export type UsuarioCreateOrConnectWithoutReportesClimaInput = {
+  where: Prisma.UsuarioWhereUniqueInput
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutReportesClimaInput, Prisma.UsuarioUncheckedCreateWithoutReportesClimaInput>
+}
+
+export type UsuarioUpsertWithoutReportesClimaInput = {
+  update: Prisma.XOR<Prisma.UsuarioUpdateWithoutReportesClimaInput, Prisma.UsuarioUncheckedUpdateWithoutReportesClimaInput>
+  create: Prisma.XOR<Prisma.UsuarioCreateWithoutReportesClimaInput, Prisma.UsuarioUncheckedCreateWithoutReportesClimaInput>
+  where?: Prisma.UsuarioWhereInput
+}
+
+export type UsuarioUpdateToOneWithWhereWithoutReportesClimaInput = {
+  where?: Prisma.UsuarioWhereInput
+  data: Prisma.XOR<Prisma.UsuarioUpdateWithoutReportesClimaInput, Prisma.UsuarioUncheckedUpdateWithoutReportesClimaInput>
+}
+
+export type UsuarioUpdateWithoutReportesClimaInput = {
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  apellido?: Prisma.StringFieldUpdateOperationsInput | string
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verificado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  encuestaPospuestaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  origenRegistro?: Prisma.EnumOrigenRegistroFieldUpdateOperationsInput | $Enums.OrigenRegistro
+  ocultarNombreEnPublicacionExterna?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pruebaIniciadaAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pruebaHasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ultimoLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ultimaActividadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lote?: Prisma.LoteUpdateOneRequiredWithoutUsuariosNestedInput
+  incidentes?: Prisma.IncidenteUpdateManyWithoutReportadoPorNestedInput
+  alertasPanico?: Prisma.AlertaPanicoUpdateManyWithoutUsuarioNestedInput
+  alertasAtendidas?: Prisma.AlertaPanicoUpdateManyWithoutAtendioPorNestedInput
+  requerimientos?: Prisma.RequerimientoUpdateManyWithoutUsuarioNestedInput
+  comentariosReq?: Prisma.ComentarioReqUpdateManyWithoutUsuarioNestedInput
+  comentariosIncidentes?: Prisma.ComentarioIncidenteUpdateManyWithoutUsuarioNestedInput
+  comentariosAlertas?: Prisma.ComentarioAlertaUpdateManyWithoutUsuarioNestedInput
+  mascotasPerdidas?: Prisma.MascotaPerdidaUpdateManyWithoutUsuarioNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUsuarioNestedInput
+  vistasSecciones?: Prisma.VistaSeccionUpdateManyWithoutUsuarioNestedInput
+  suscripcion?: Prisma.SuscripcionUpdateOneWithoutUsuarioNestedInput
+  pagos?: Prisma.PagoUpdateManyWithoutUsuarioNestedInput
+  pagosRegistrados?: Prisma.PagoUpdateManyWithoutRegistradoPorNestedInput
+  invitadoPor?: Prisma.UsuarioUpdateOneWithoutInvitadosNestedInput
+  invitados?: Prisma.UsuarioUpdateManyWithoutInvitadoPorNestedInput
+  codigoInvitacion?: Prisma.CodigoInvitacionUpdateOneWithoutUsuarioNestedInput
+  transicionesRealizadas?: Prisma.TransicionEstadoUpdateManyWithoutUsuarioNestedInput
+  reportesGenerados?: Prisma.ReporteUpdateManyWithoutGeneradoPorNestedInput
+  partesTurno?: Prisma.ParteTurnoUpdateManyWithoutAutorNestedInput
+  oficios?: Prisma.OficioUpdateManyWithoutUsuarioNestedInput
+  recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
+  avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
+  confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
+  respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
+  publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
+  clicksLinks?: Prisma.ClickLinkUpdateManyWithoutUsuarioNestedInput
+}
+
+export type UsuarioUncheckedUpdateWithoutReportesClimaInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  apellido?: Prisma.StringFieldUpdateOperationsInput | string
+  telefono?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loteId?: Prisma.IntFieldUpdateOperationsInput | number
+  verificado?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rol?: Prisma.EnumRolFieldUpdateOperationsInput | $Enums.Rol
+  encuestaPospuestaEn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  invitadoPorId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  origenRegistro?: Prisma.EnumOrigenRegistroFieldUpdateOperationsInput | $Enums.OrigenRegistro
+  ocultarNombreEnPublicacionExterna?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  pruebaIniciadaAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  pruebaHasta?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ultimoLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  ultimaActividadAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  incidentes?: Prisma.IncidenteUncheckedUpdateManyWithoutReportadoPorNestedInput
+  alertasPanico?: Prisma.AlertaPanicoUncheckedUpdateManyWithoutUsuarioNestedInput
+  alertasAtendidas?: Prisma.AlertaPanicoUncheckedUpdateManyWithoutAtendioPorNestedInput
+  requerimientos?: Prisma.RequerimientoUncheckedUpdateManyWithoutUsuarioNestedInput
+  comentariosReq?: Prisma.ComentarioReqUncheckedUpdateManyWithoutUsuarioNestedInput
+  comentariosIncidentes?: Prisma.ComentarioIncidenteUncheckedUpdateManyWithoutUsuarioNestedInput
+  comentariosAlertas?: Prisma.ComentarioAlertaUncheckedUpdateManyWithoutUsuarioNestedInput
+  mascotasPerdidas?: Prisma.MascotaPerdidaUncheckedUpdateManyWithoutUsuarioNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUsuarioNestedInput
+  vistasSecciones?: Prisma.VistaSeccionUncheckedUpdateManyWithoutUsuarioNestedInput
+  suscripcion?: Prisma.SuscripcionUncheckedUpdateOneWithoutUsuarioNestedInput
+  pagos?: Prisma.PagoUncheckedUpdateManyWithoutUsuarioNestedInput
+  pagosRegistrados?: Prisma.PagoUncheckedUpdateManyWithoutRegistradoPorNestedInput
+  invitados?: Prisma.UsuarioUncheckedUpdateManyWithoutInvitadoPorNestedInput
+  codigoInvitacion?: Prisma.CodigoInvitacionUncheckedUpdateOneWithoutUsuarioNestedInput
+  transicionesRealizadas?: Prisma.TransicionEstadoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesGenerados?: Prisma.ReporteUncheckedUpdateManyWithoutGeneradoPorNestedInput
+  partesTurno?: Prisma.ParteTurnoUncheckedUpdateManyWithoutAutorNestedInput
+  oficios?: Prisma.OficioUncheckedUpdateManyWithoutUsuarioNestedInput
+  recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
+  avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
+  confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
+  respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
   clicksLinks?: Prisma.ClickLinkUncheckedUpdateManyWithoutUsuarioNestedInput
 }
@@ -6924,6 +7259,7 @@ export type UsuarioUpdateWithoutLoteInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -6971,6 +7307,7 @@ export type UsuarioUncheckedUpdateWithoutLoteInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -7059,6 +7396,7 @@ export type UsuarioUpdateWithoutInvitadoPorInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUpdateManyWithoutPublicadaPorNestedInput
@@ -7106,6 +7444,7 @@ export type UsuarioUncheckedUpdateWithoutInvitadoPorInput = {
   recomendacionesOficio?: Prisma.RecomendacionOficioUncheckedUpdateManyWithoutAutorNestedInput
   avisos?: Prisma.AvisoUncheckedUpdateManyWithoutAutorNestedInput
   confirmacionesAviso?: Prisma.ConfirmacionAvisoUncheckedUpdateManyWithoutUsuarioNestedInput
+  reportesClima?: Prisma.ReporteClimaUncheckedUpdateManyWithoutAutorNestedInput
   reportesOficio?: Prisma.ReporteOficioUncheckedUpdateManyWithoutAutorNestedInput
   respuestasEncuesta?: Prisma.RespuestaEncuestaUncheckedUpdateManyWithoutUsuarioNestedInput
   publicacionesExternas?: Prisma.PublicacionExternaUncheckedUpdateManyWithoutPublicadaPorNestedInput
@@ -7159,6 +7498,7 @@ export type UsuarioCountOutputType = {
   recomendacionesOficio: number
   avisos: number
   confirmacionesAviso: number
+  reportesClima: number
   reportesOficio: number
   respuestasEncuesta: number
   publicacionesExternas: number
@@ -7186,6 +7526,7 @@ export type UsuarioCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   recomendacionesOficio?: boolean | UsuarioCountOutputTypeCountRecomendacionesOficioArgs
   avisos?: boolean | UsuarioCountOutputTypeCountAvisosArgs
   confirmacionesAviso?: boolean | UsuarioCountOutputTypeCountConfirmacionesAvisoArgs
+  reportesClima?: boolean | UsuarioCountOutputTypeCountReportesClimaArgs
   reportesOficio?: boolean | UsuarioCountOutputTypeCountReportesOficioArgs
   respuestasEncuesta?: boolean | UsuarioCountOutputTypeCountRespuestasEncuestaArgs
   publicacionesExternas?: boolean | UsuarioCountOutputTypeCountPublicacionesExternasArgs
@@ -7345,6 +7686,13 @@ export type UsuarioCountOutputTypeCountConfirmacionesAvisoArgs<ExtArgs extends r
 /**
  * UsuarioCountOutputType without action
  */
+export type UsuarioCountOutputTypeCountReportesClimaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReporteClimaWhereInput
+}
+
+/**
+ * UsuarioCountOutputType without action
+ */
 export type UsuarioCountOutputTypeCountReportesOficioArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ReporteOficioWhereInput
 }
@@ -7415,6 +7763,7 @@ export type UsuarioSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   recomendacionesOficio?: boolean | Prisma.Usuario$recomendacionesOficioArgs<ExtArgs>
   avisos?: boolean | Prisma.Usuario$avisosArgs<ExtArgs>
   confirmacionesAviso?: boolean | Prisma.Usuario$confirmacionesAvisoArgs<ExtArgs>
+  reportesClima?: boolean | Prisma.Usuario$reportesClimaArgs<ExtArgs>
   reportesOficio?: boolean | Prisma.Usuario$reportesOficioArgs<ExtArgs>
   respuestasEncuesta?: boolean | Prisma.Usuario$respuestasEncuestaArgs<ExtArgs>
   publicacionesExternas?: boolean | Prisma.Usuario$publicacionesExternasArgs<ExtArgs>
@@ -7518,6 +7867,7 @@ export type UsuarioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   recomendacionesOficio?: boolean | Prisma.Usuario$recomendacionesOficioArgs<ExtArgs>
   avisos?: boolean | Prisma.Usuario$avisosArgs<ExtArgs>
   confirmacionesAviso?: boolean | Prisma.Usuario$confirmacionesAvisoArgs<ExtArgs>
+  reportesClima?: boolean | Prisma.Usuario$reportesClimaArgs<ExtArgs>
   reportesOficio?: boolean | Prisma.Usuario$reportesOficioArgs<ExtArgs>
   respuestasEncuesta?: boolean | Prisma.Usuario$respuestasEncuestaArgs<ExtArgs>
   publicacionesExternas?: boolean | Prisma.Usuario$publicacionesExternasArgs<ExtArgs>
@@ -7560,6 +7910,7 @@ export type $UsuarioPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     recomendacionesOficio: Prisma.$RecomendacionOficioPayload<ExtArgs>[]
     avisos: Prisma.$AvisoPayload<ExtArgs>[]
     confirmacionesAviso: Prisma.$ConfirmacionAvisoPayload<ExtArgs>[]
+    reportesClima: Prisma.$ReporteClimaPayload<ExtArgs>[]
     reportesOficio: Prisma.$ReporteOficioPayload<ExtArgs>[]
     respuestasEncuesta: Prisma.$RespuestaEncuestaPayload<ExtArgs>[]
     publicacionesExternas: Prisma.$PublicacionExternaPayload<ExtArgs>[]
@@ -8003,6 +8354,7 @@ export interface Prisma__UsuarioClient<T, Null = never, ExtArgs extends runtime.
   recomendacionesOficio<T extends Prisma.Usuario$recomendacionesOficioArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$recomendacionesOficioArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecomendacionOficioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   avisos<T extends Prisma.Usuario$avisosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$avisosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AvisoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   confirmacionesAviso<T extends Prisma.Usuario$confirmacionesAvisoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$confirmacionesAvisoArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConfirmacionAvisoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportesClima<T extends Prisma.Usuario$reportesClimaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$reportesClimaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReporteClimaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reportesOficio<T extends Prisma.Usuario$reportesOficioArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$reportesOficioArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReporteOficioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   respuestasEncuesta<T extends Prisma.Usuario$respuestasEncuestaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$respuestasEncuestaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RespuestaEncuestaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   publicacionesExternas<T extends Prisma.Usuario$publicacionesExternasArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Usuario$publicacionesExternasArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PublicacionExternaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -8985,6 +9337,30 @@ export type Usuario$confirmacionesAvisoArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.ConfirmacionAvisoScalarFieldEnum | Prisma.ConfirmacionAvisoScalarFieldEnum[]
+}
+
+/**
+ * Usuario.reportesClima
+ */
+export type Usuario$reportesClimaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReporteClima
+   */
+  select?: Prisma.ReporteClimaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReporteClima
+   */
+  omit?: Prisma.ReporteClimaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReporteClimaInclude<ExtArgs> | null
+  where?: Prisma.ReporteClimaWhereInput
+  orderBy?: Prisma.ReporteClimaOrderByWithRelationInput | Prisma.ReporteClimaOrderByWithRelationInput[]
+  cursor?: Prisma.ReporteClimaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReporteClimaScalarFieldEnum | Prisma.ReporteClimaScalarFieldEnum[]
 }
 
 /**

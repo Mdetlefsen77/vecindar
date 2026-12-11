@@ -9,7 +9,7 @@ import { TipoAviso, TipoConfirmacion } from "@/generated/enums";
 const NOMBRE_SUBIDO =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|gif|heic|heif)$/;
 
-const fotoDeLaSubida = z.url({ protocol: /^https$/ }).pipe(
+export const fotoDeLaSubida = z.url({ protocol: /^https$/ }).pipe(
   z.string().refine((foto) => {
     const origen = process.env.NEXT_PUBLIC_SUPABASE_URL;
     if (!origen) return false;

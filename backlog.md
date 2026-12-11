@@ -303,7 +303,7 @@ Como **vecino** quiero **ver para los próximos días cuánta lluvia y cuánto v
 - Cada día del pronóstico muestra, además de lo que ya tiene, los milímetros de lluvia esperados y el viento máximo en km/h.
 - Cuántos días se muestran (hoy son 3) se decide en `/story`.
 
-## HU-38 · Un vecino reporta el clima con foto y lugar
+## ✅ HU-38 · Un vecino reporta el clima con foto y lugar
 Como **vecino** quiero **avisar que en mi zona cae granizo o llueve fuerte, con una foto y el punto en el mapa** para **que el barrio sepa qué está pasando y dónde**.
 - En `/clima` hay un botón para reportar: tipo, detalle, foto y punto en el mapa.
 - `POST /api/clima/reportes` sin sesión → `401`; sin tipo o con un punto fuera del barrio → `400`; válido → `201` con el reporte.
@@ -314,6 +314,7 @@ Como **vecino** quiero **ver en un mapa dónde están lloviendo piedras o cayend
 - Los reportes de las últimas 24 horas aparecen en el mapa (dónde: en `/clima`, en `/mapa` o en los dos, se decide en `/story`), cada uno con el ícono de su tipo.
 - Tocar un punto muestra el tipo, el detalle, la foto y hace cuánto.
 - Un reporte de hace más de 24 horas no aparece en el mapa.
+- _Pendiente de HU-38:_ la foto del reporte en la lista de `/clima` (y en el detalle del punto) va en un marco de proporción fija, `aspect-[16/9]` con `object-cover` y enlace a la foto completa, como `avisos/page.tsx:97-114`: hoy una foto vertical del celular ocupa más de una pantalla y empuja "Ahora" y el pronóstico (UX-14 de la revisión de código de HU-38).
 
 ## HU-40 · Al barrio le llega un push cuando reportan el clima
 Como **vecino** quiero **recibir un aviso cuando alguien reporta granizo o lluvia fuerte** para **guardar el auto o cerrar las ventanas a tiempo**.
@@ -448,3 +449,7 @@ Como **admin** quiero **borrar una nota vieja o equivocada** para **que en El Ni
 - 2026-12-09 · (HU-35, UX) El enlace "← Admin" de `/admin/cobranza` (`page.tsx:202-207`) es `text-sm text-gray-500` (14 px, 4.6:1); en `/admin/encuesta` se hizo `text-base text-gray-600` (16 px, 7.56:1). Unificar los enlaces de vuelta del admin: cobranza, oficios (`admin/oficios/page.tsx:65-67`) y usuarios (`admin/usuarios/page.tsx:117-124`) siguen en `text-sm text-gray-500`, y el de encuesta no tiene hover (UX-1 de la revisión de código de HU-35: `hover:text-gray-900 hover:underline`; I-343 mide la clase exacta, hay que ajustarlo).
 - 2026-12-10 · (HU-36, UX) Retoque de estilos de `/clima`: los valores de "Hoy" (`page.tsx:179`, `<dd>`) no llevan `tabular-nums`, y son las únicas cifras del clima sin él (revisión de UX de `314e681`); la atribución "Datos: Open-Meteo" sigue en `text-xs` (12 px) en `/clima` y en la tarjeta del inicio. Ideas que quedaron sin decidir: el brillo decorativo en la tarjeta "Ahora" y si los `h2` de "Ahora", "Hoy" y "Próximos días" van todos dentro o fuera de sus tarjetas.
 - 2026-12-10 · (HU-37, UX) Idea para `/clima`: pegar la unidad al número (espacio duro o cada parte en `whitespace-nowrap`) en `Viento 14 km/h · Ráfagas 27 km/h` y `19,8 mm`, para que la línea solo se corte en el ` · `; y revisar si el ` · ` se lee bien en lectores de pantalla, en toda la tarjeta.
+- 2026-12-11 · (HU-38, seguridad) `POST /api/avisos` tiene la misma carrera que tenía el tope de reportes de clima: `count` y `create` sin transacción (`src/app/api/avisos/route.ts:21-37`), así que pedidos simultáneos saltan el tope de 3 avisos por día. Arreglo: `$transaction` con `pg_advisory_xact_lock` de dos claves, como el de HU-38 (I-384). También: `src/lib/api/rateLimit.ts` es en memoria y no sirve como control duro en serverless.
+- 2026-12-11 · (HU-38, UX) `ImageUpload` ya agrega "(opcional)" al rótulo, así que `label="Foto (opcional)"` se lee "Foto (opcional) (opcional)": pasa en `src/app/(dashboard)/avisos/nuevo/page.tsx:129` ("Fotos") y en `PromoDueno.tsx:170`. Corregido solo en `/clima/reportar` (I-387).
+- 2026-12-11 · (HU-38, seguridad) Hardening del barrido de `POST /api/clima/reportes` (sin hallazgo): (1) `fotoDeLaSubida` no comprueba que la foto la haya subido el mismo autor (también en avisos; las fotos ya son públicas en el bucket); (2) un usuario borrado con JWT vigente pasa `requireSession` (`guard.ts:43`, `cuenta === null`) y el `create` falla por la FK con un 500 sin manejar; (3) la transacción con el advisory lock usa el timeout por defecto de Prisma: con muchos POST simultáneos del mismo autor, los que esperan pueden dar 500 en vez de 429 (falla cerrado).
+- 2026-12-11 · (HU-38, UX) Jerarquía de los rótulos de formulario: los `legend`/rótulos van en `text-sm` (14 px) en `/clima/reportar`, `avisos/nuevo` e `ImageUpload`, pero en `/clima/reportar` la instrucción y el estado del mapa pasaron a `text-base` (UX-12), así que "¿Dónde?" queda más chico que su contenido. Decidir para todo el sistema si los rótulos pasan a `text-base` (UX-15). También: el borde `border-gray-200` de los botones de tipo no elegidos mide 1.24:1 sobre blanco (patrón compartido con `avisos/nuevo`).

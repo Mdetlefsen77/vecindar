@@ -415,7 +415,8 @@ export const ModelName = {
   Aviso: 'Aviso',
   ConfirmacionAviso: 'ConfirmacionAviso',
   AlertaClima: 'AlertaClima',
-  RespuestaEncuesta: 'RespuestaEncuesta'
+  RespuestaEncuesta: 'RespuestaEncuesta',
+  ReporteClima: 'ReporteClima'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -431,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "manzana" | "lote" | "residente" | "usuario" | "suscripcion" | "pago" | "vistaSeccion" | "incidente" | "configSLA" | "alertaPanico" | "comentarioAlerta" | "pushSubscription" | "requerimiento" | "comentarioReq" | "comentarioIncidente" | "mascotaPerdida" | "codigoInvitacion" | "transicionEstado" | "reporte" | "publicacionExterna" | "linkRastreable" | "clickLink" | "parteTurno" | "categoriaOficio" | "oficio" | "promoOficio" | "recomendacionOficio" | "reporteOficio" | "aviso" | "confirmacionAviso" | "alertaClima" | "respuestaEncuesta"
+    modelProps: "manzana" | "lote" | "residente" | "usuario" | "suscripcion" | "pago" | "vistaSeccion" | "incidente" | "configSLA" | "alertaPanico" | "comentarioAlerta" | "pushSubscription" | "requerimiento" | "comentarioReq" | "comentarioIncidente" | "mascotaPerdida" | "codigoInvitacion" | "transicionEstado" | "reporte" | "publicacionExterna" | "linkRastreable" | "clickLink" | "parteTurno" | "categoriaOficio" | "oficio" | "promoOficio" | "recomendacionOficio" | "reporteOficio" | "aviso" | "confirmacionAviso" | "alertaClima" | "respuestaEncuesta" | "reporteClima"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2803,6 +2804,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ReporteClima: {
+      payload: Prisma.$ReporteClimaPayload<ExtArgs>
+      fields: Prisma.ReporteClimaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReporteClimaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReporteClimaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReporteClimaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReporteClimaPayload>
+        }
+        findFirst: {
+          args: Prisma.ReporteClimaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReporteClimaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReporteClimaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReporteClimaPayload>
+        }
+        findMany: {
+          args: Prisma.ReporteClimaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReporteClimaPayload>[]
+        }
+        create: {
+          args: Prisma.ReporteClimaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReporteClimaPayload>
+        }
+        createMany: {
+          args: Prisma.ReporteClimaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReporteClimaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReporteClimaPayload>[]
+        }
+        delete: {
+          args: Prisma.ReporteClimaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReporteClimaPayload>
+        }
+        update: {
+          args: Prisma.ReporteClimaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReporteClimaPayload>
+        }
+        deleteMany: {
+          args: Prisma.ReporteClimaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReporteClimaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReporteClimaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReporteClimaPayload>[]
+        }
+        upsert: {
+          args: Prisma.ReporteClimaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReporteClimaPayload>
+        }
+        aggregate: {
+          args: Prisma.ReporteClimaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReporteClima>
+        }
+        groupBy: {
+          args: Prisma.ReporteClimaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReporteClimaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReporteClimaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReporteClimaCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3295,6 +3370,20 @@ export const RespuestaEncuestaScalarFieldEnum = {
 export type RespuestaEncuestaScalarFieldEnum = (typeof RespuestaEncuestaScalarFieldEnum)[keyof typeof RespuestaEncuestaScalarFieldEnum]
 
 
+export const ReporteClimaScalarFieldEnum = {
+  id: 'id',
+  autorId: 'autorId',
+  tipo: 'tipo',
+  detalle: 'detalle',
+  foto: 'foto',
+  latitud: 'latitud',
+  longitud: 'longitud',
+  createdAt: 'createdAt'
+} as const
+
+export type ReporteClimaScalarFieldEnum = (typeof ReporteClimaScalarFieldEnum)[keyof typeof ReporteClimaScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3781,6 +3870,20 @@ export type EnumTipoConfirmacionFieldRefInput<$PrismaModel> = FieldRefInputType<
 export type ListEnumTipoConfirmacionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TipoConfirmacion[]'>
     
 
+
+/**
+ * Reference to a field of type 'TipoReporteClima'
+ */
+export type EnumTipoReporteClimaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TipoReporteClima'>
+    
+
+
+/**
+ * Reference to a field of type 'TipoReporteClima[]'
+ */
+export type ListEnumTipoReporteClimaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TipoReporteClima[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -3908,6 +4011,7 @@ export type GlobalOmitConfig = {
   confirmacionAviso?: Prisma.ConfirmacionAvisoOmit
   alertaClima?: Prisma.AlertaClimaOmit
   respuestaEncuesta?: Prisma.RespuestaEncuestaOmit
+  reporteClima?: Prisma.ReporteClimaOmit
 }
 
 /* Types for Logging */
