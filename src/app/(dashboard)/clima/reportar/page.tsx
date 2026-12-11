@@ -53,7 +53,10 @@ export default function ReportarClimaPage() {
         ← Pronóstico
       </Link>
       <h1 className="text-2xl font-bold text-gray-900">Reportar el clima</h1>
-      <form onSubmit={enviar} className="space-y-5">
+      <form
+        onSubmit={enviar}
+        className="space-y-5 bg-white rounded-2xl border border-gray-200 p-4 sm:p-6"
+      >
         <fieldset>
           <legend className="text-sm font-semibold text-gray-700">
             ¿Qué pasa?
@@ -65,10 +68,10 @@ export default function ReportarClimaPage() {
                 type="button"
                 onClick={() => setTipo(t)}
                 aria-pressed={tipo === t}
-                className={`min-h-[48px] px-3 py-2 rounded-xl border-2 text-sm font-semibold text-left ${
+                className={`min-h-[48px] px-3 py-2 rounded-xl border-2 text-sm font-semibold text-left transition-colors ${
                   tipo === t
                     ? "border-blue-600 bg-blue-50 text-blue-800"
-                    : "border-gray-200 text-gray-700"
+                    : "border-gray-200 text-gray-700 hover:border-blue-300"
                 }`}
               >
                 <span aria-hidden="true">{TIPO_REPORTE_CLIMA[t].emoji}</span>{" "}
@@ -95,13 +98,13 @@ export default function ReportarClimaPage() {
           <legend className="text-sm font-semibold text-gray-700">
             ¿Dónde?
           </legend>
-          <p className="mt-1 text-sm text-gray-700">
+          <p className="mt-1 text-base text-gray-700">
             Con el dedo, tocá el mapa para marcar el lugar.
           </p>
           <SelectorUbicacion marcado={punto !== null} onChange={setPunto} />
           <p
             role="status"
-            className="mt-1.5 text-sm font-semibold text-gray-700"
+            className="mt-1.5 text-base font-semibold text-gray-700"
           >
             {punto ? "✓ Punto marcado" : "Aún no marcaste el punto"}
           </p>
@@ -119,7 +122,7 @@ export default function ReportarClimaPage() {
         <button
           type="submit"
           disabled={enviando}
-          className="w-full min-h-[48px] bg-blue-600 text-white font-semibold rounded-xl"
+          className="w-full min-h-[48px] bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-60"
         >
           {enviando ? "Enviando…" : "Enviar reporte"}
         </button>
