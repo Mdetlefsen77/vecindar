@@ -298,7 +298,7 @@ Como **vecino** quiero **ver en `/clima` cómo está el día ahora: viento, lluv
 - Si hay clima fuerte hoy o mañana (la misma regla que el aviso del inicio, `climaFuerte`), el aviso aparece arriba de `/clima`.
 - Un dato que Open-Meteo no trae no se muestra (nunca "undefined" ni "NaN"); si el servicio falla, la página dice que no pudo traer el pronóstico, como hoy.
 
-## HU-37 · Los próximos días traen lluvia en milímetros y viento
+## ✅ HU-37 · Los próximos días traen lluvia en milímetros y viento
 Como **vecino** quiero **ver para los próximos días cuánta lluvia y cuánto viento se espera** para **prepararme con tiempo**.
 - Cada día del pronóstico muestra, además de lo que ya tiene, los milímetros de lluvia esperados y el viento máximo en km/h.
 - Cuántos días se muestran (hoy son 3) se decide en `/story`.
@@ -447,3 +447,4 @@ Como **admin** quiero **borrar una nota vieja o equivocada** para **que en El Ni
 - 2026-12-08 · (HU-33, UX) Los bordes de las secciones activas (`border-*-300` en `src/lib/secciones.ts`, por ejemplo blue-300 1.81:1 sobre blanco) no llegan a 3:1 (WCAG 1.4.11), y desde HU-33 pesan menos que el activo gris (`border-gray-500`, 4.84:1). Subirlos a `-400`/`-500` para que todos los activos pesen igual.
 - 2026-12-09 · (HU-35, UX) El enlace "← Admin" de `/admin/cobranza` (`page.tsx:202-207`) es `text-sm text-gray-500` (14 px, 4.6:1); en `/admin/encuesta` se hizo `text-base text-gray-600` (16 px, 7.56:1). Unificar los enlaces de vuelta del admin: cobranza, oficios (`admin/oficios/page.tsx:65-67`) y usuarios (`admin/usuarios/page.tsx:117-124`) siguen en `text-sm text-gray-500`, y el de encuesta no tiene hover (UX-1 de la revisión de código de HU-35: `hover:text-gray-900 hover:underline`; I-343 mide la clase exacta, hay que ajustarlo).
 - 2026-12-10 · (HU-36, UX) Retoque de estilos de `/clima`: los valores de "Hoy" (`page.tsx:179`, `<dd>`) no llevan `tabular-nums`, y son las únicas cifras del clima sin él (revisión de UX de `314e681`); la atribución "Datos: Open-Meteo" sigue en `text-xs` (12 px) en `/clima` y en la tarjeta del inicio. Ideas que quedaron sin decidir: el brillo decorativo en la tarjeta "Ahora" y si los `h2` de "Ahora", "Hoy" y "Próximos días" van todos dentro o fuera de sus tarjetas.
+- 2026-12-10 · (HU-37, UX) Idea para `/clima`: pegar la unidad al número (espacio duro o cada parte en `whitespace-nowrap`) en `Viento 14 km/h · Ráfagas 27 km/h` y `19,8 mm`, para que la línea solo se corte en el ` · `; y revisar si el ` · ` se lee bien en lectores de pantalla, en toda la tarjeta.

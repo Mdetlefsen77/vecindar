@@ -19,11 +19,19 @@ afterEach(() => {
 });
 
 const DIAS = {
-  time: ["2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07"],
-  weather_code: [0, 2, 3, 61],
-  temperature_2m_max: [31.4, 25.2, 26.6, 22.1],
-  temperature_2m_min: [17.4, 15.2, 16.1, 14.3],
-  precipitation_probability_max: [0, 10, 30, 80],
+  time: [
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-07",
+    "2026-11-08",
+    "2026-11-09",
+    "2026-11-10",
+  ],
+  weather_code: [0, 2, 3, 61, 1, 45, 80],
+  temperature_2m_max: [31.4, 25.2, 26.6, 22.1, 28.3, 29.7, 24.8],
+  temperature_2m_min: [17.4, 15.2, 16.1, 14.3, 13.9, 17.6, 12.2],
+  precipitation_probability_max: [0, 10, 30, 80, 5, 15, 55],
 };
 
 // JSON.stringify convierte Infinity en null: se arma el texto con 1e999 literal
@@ -47,14 +55,25 @@ function esperarError(html: string) {
 }
 
 describe("/clima", () => {
-  it("I-21 muestra mañana y los dos días siguientes, sin hoy", async () => {
+  it("I-365 con 7 días muestra mañana y los 5 siguientes, 6 filas y sin hoy", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
 
     const html = renderToStaticMarkup(await ClimaPage());
 
-    expect(html).toContain("Mañana");
-    expect(html).toContain("Viernes 6");
-    expect(html).toContain("Sábado 7");
+    const lista = html.slice(html.indexOf("<ul"));
+    const filas = lista.match(/<li [\s\S]*?<\/li>/g) ?? [];
+    expect(filas).toHaveLength(6);
+    [
+      "Mañana",
+      "Viernes 6",
+      "Sábado 7",
+      "Domingo 8",
+      "Lunes 9",
+      "Martes 10",
+    ].forEach((nombre, i) => expect(filas[i]).toContain(nombre));
+    expect(html.indexOf("Datos: Open-Meteo")).toBeGreaterThan(
+      html.indexOf("Martes 10"),
+    );
     expect(html).toContain("⛅");
     expect(html).toContain("Parcialmente nublado");
     expect(html).toContain("☁️");
@@ -64,12 +83,294 @@ describe("/clima", () => {
     expect(html).toContain("Máx 25°C");
     expect(html).toContain("Mín 15°C");
     expect(html).toContain("Lluvia 10%");
-    expect(html).not.toContain("Miércoles 4");
+    expect(lista).not.toContain("Miércoles 4");
     expect(html).not.toContain("Jueves 5");
-    const lista = html.slice(html.indexOf("<ul"));
     expect(lista).not.toContain("31°C");
     expect(lista).not.toContain("Despejado");
     expect(html).not.toContain("red-");
+  });
+
+  it("I-368 cada día dice sus milímetros de lluvia, con coma, redondeados y Sin lluvia si da 0", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        respuestaOpenMeteo({
+          precipitation_probability_max: [0, 68, 4, 80, 5, 15, 55],
+          precipitation_sum: [0, 19.8, 0, 2.46, 0.04, 0.05, 12],
+        }),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const lista = html.slice(html.indexOf("<ul"));
+    const filas = lista.match(/<li [\s\S]*?<\/li>/g) ?? [];
+    expect(filas).toHaveLength(6);
+    expect(filas[0]).toContain("Lluvia 68% · 19,8 mm");
+    expect(filas[1]).toContain("Lluvia 4% · Sin lluvia");
+    expect(filas[2]).toContain("2,5 mm");
+    expect(filas[3]).toContain("Sin lluvia");
+    expect(filas[4]).toContain("0,1 mm");
+    expect(filas[5]).toContain("12 mm");
+    expect(filas[5]).not.toContain("12,0");
+  });
+
+  it("I-369 cada día dice su viento y sus ráfagas, redondeados", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        respuestaOpenMeteo({
+          wind_speed_10m_max: [0, 13.7, 22.4, 8.2, 30.5, 5.1, 40.9],
+          wind_gusts_10m_max: [0, 26.6, 46.5, 15.3, 61.2, 9.8, 70.4],
+        }),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const lista = html.slice(html.indexOf("<ul"));
+    const filas = lista.match(/<li [\s\S]*?<\/li>/g) ?? [];
+    expect(filas).toHaveLength(6);
+    expect(filas[0]).toContain("Viento 14 km/h · Ráfagas 27 km/h");
+    expect(filas[1]).toContain("Viento 22 km/h · Ráfagas 47 km/h");
+    expect(filas[2]).toContain("Viento 8 km/h · Ráfagas 15 km/h");
+    expect(filas[3]).toContain("Viento 31 km/h · Ráfagas 61 km/h");
+    expect(filas[4]).toContain("Viento 5 km/h · Ráfagas 10 km/h");
+    expect(filas[5]).toContain("Viento 41 km/h · Ráfagas 70 km/h");
+  });
+
+  it("I-370 cada fila tiene tres párrafos tras el cielo: temperaturas, lluvia y viento, con sus clases", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        respuestaOpenMeteo({
+          precipitation_sum: [0, 19.8, 0, 8.2, 30.5, 5.1, 40.9],
+          wind_speed_10m_max: [0, 13.7, 22.4, 8.2, 30.5, 5.1, 40.9],
+          wind_gusts_10m_max: [0, 26.6, 46.5, 15.3, 61.2, 9.8, 70.4],
+        }),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const lista = html.slice(html.indexOf("<ul"));
+    const filas = lista.match(/<li [\s\S]*?<\/li>/g) ?? [];
+    expect(filas).toHaveLength(6);
+    const base = "text-base text-white/90 leading-snug tabular-nums";
+    for (const fila of filas) {
+      const parrafos = [...fila.matchAll(/<p class="([^"]*)">([^<]*)<\/p>/g)];
+      const ultimos = parrafos.slice(-3);
+      expect(ultimos).toHaveLength(3);
+      expect(ultimos[0][1]).toBe(
+        `${base.replace("leading-snug", "leading-snug mt-1")}`,
+      );
+      expect(ultimos[1][1]).toBe(base);
+      expect(ultimos[2][1]).toBe(base);
+      expect(ultimos[0][2]).toMatch(/^Máx \d+°C · Mín \d+°C$/);
+      expect(ultimos[1][2]).toMatch(/^Lluvia /);
+      expect(ultimos[2][2]).toMatch(/^Viento \d+ km\/h · Ráfagas \d+ km\/h$/);
+    }
+  });
+
+  describe("I-371 un dato de lluvia o viento que falta no se muestra", () => {
+    const COMPLETO = {
+      precipitation_probability_max: [0, 68, 4, 80, 5, 15, 55],
+      precipitation_sum: [0, 19.8, 0, 2.46, 0.04, 0.05, 12],
+      wind_speed_10m_max: [0, 13.7, 22.4, 8.2, 30.5, 5.1, 40.9],
+      wind_gusts_10m_max: [0, 26.6, 46.5, 15.3, 61.2, 9.8, 70.4],
+    } as Record<string, unknown[] | undefined>;
+
+    // el día a romper es daily[3] (filas[2]); filas[0] (daily[1]) queda completa
+    async function filas(cambios: Record<string, unknown>) {
+      const completo: Record<string, unknown> = { ...COMPLETO };
+      for (const [serie, valores] of Object.entries(cambios)) {
+        const base = COMPLETO[serie];
+        completo[serie] =
+          valores === undefined
+            ? undefined
+            : base?.map((v, i) => (i === 3 ? valores : v));
+      }
+      vi.stubGlobal(
+        "fetch",
+        vi
+          .fn()
+          .mockResolvedValue(
+            respuestaOpenMeteo(completo as Record<string, unknown[]>),
+          ),
+      );
+      const html = renderToStaticMarkup(await ClimaPage());
+      const lista = html.slice(html.indexOf("<ul"));
+      const f = lista.match(/<li [\s\S]*?<\/li>/g) ?? [];
+      expect(f).toHaveLength(6);
+      for (const fila of f) {
+        expect(fila).not.toContain("undefined");
+        expect(fila).not.toContain("NaN");
+        expect(fila).not.toContain("null");
+      }
+      // el otro día conserva sus líneas completas
+      expect(f[0]).toContain(">Lluvia 68% · 19,8 mm</p>");
+      expect(f[0]).toContain(">Viento 14 km/h · Ráfagas 27 km/h</p>");
+      return f;
+    }
+
+    function parrafos(fila = "") {
+      return [...fila.matchAll(/<p class="[^"]*">([^<]*)<\/p>/g)].map(
+        (m) => m[1],
+      );
+    }
+
+    it.each([
+      ["null", null],
+      ["texto", "x"],
+      ["infinito", INF],
+    ])(
+      "precipitation_sum en %s: la lluvia queda con el porcentaje solo",
+      async (_n, malo) => {
+        const f = await filas({ precipitation_sum: malo });
+        const p = parrafos(f[2]);
+        expect(p).toContain("Lluvia 80%");
+        expect(f[2]).not.toContain(" mm");
+        expect(f[2]).not.toContain("Sin lluvia");
+        expect(f[2]).not.toContain("Lluvia 80% ·");
+        expect(p).toContain("Máx 22°C · Mín 14°C");
+        expect(p).toContain("Viento 8 km/h · Ráfagas 15 km/h");
+      },
+    );
+
+    it("sin porcentaje y con 19,8 mm: Lluvia 19,8 mm", async () => {
+      const completo = {
+        ...COMPLETO,
+        precipitation_sum: [0, 19.8, 0, 19.8, 0, 0, 0],
+      };
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          respuestaOpenMeteo({
+            ...(completo as Record<string, unknown[]>),
+            precipitation_probability_max: [0, 68, 4, null, 5, 15, 55],
+          }),
+        ),
+      );
+      const html = renderToStaticMarkup(await ClimaPage());
+      const f =
+        html.slice(html.indexOf("<ul")).match(/<li [\s\S]*?<\/li>/g) ?? [];
+      expect(parrafos(f[2])).toContain("Lluvia 19,8 mm");
+      expect(f[2]).not.toContain("null");
+      expect(parrafos(f[2])).toContain("Máx 22°C · Mín 14°C");
+      expect(parrafos(f[2])).toContain("Viento 8 km/h · Ráfagas 15 km/h");
+      expect(parrafos(f[0])).toContain("Lluvia 68% · 19,8 mm");
+    });
+
+    it("sin porcentaje y con 0 mm: Sin lluvia", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          respuestaOpenMeteo({
+            ...(COMPLETO as Record<string, unknown[]>),
+            precipitation_sum: [0, 19.8, 0, 0, 0, 0, 0],
+            precipitation_probability_max: [0, 68, 4, null, 5, 15, 55],
+          }),
+        ),
+      );
+      const html = renderToStaticMarkup(await ClimaPage());
+      const f =
+        html.slice(html.indexOf("<ul")).match(/<li [\s\S]*?<\/li>/g) ?? [];
+      expect(parrafos(f[2])).toContain("Sin lluvia");
+      expect(parrafos(f[2])).toContain("Viento 8 km/h · Ráfagas 15 km/h");
+    });
+
+    it("las dos de lluvia en null: ese día sin línea de lluvia ni párrafo vacío", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          respuestaOpenMeteo({
+            ...(COMPLETO as Record<string, unknown[]>),
+            precipitation_sum: [0, 19.8, 0, null, 0.04, 0.05, 12],
+            precipitation_probability_max: [0, 68, 4, null, 5, 15, 55],
+          }),
+        ),
+      );
+      const html = renderToStaticMarkup(await ClimaPage());
+      const f =
+        html.slice(html.indexOf("<ul")).match(/<li [\s\S]*?<\/li>/g) ?? [];
+      const p = parrafos(f[2]);
+      expect(p.some((t) => t.startsWith("Lluvia ") || t.includes("mm"))).toBe(
+        false,
+      );
+      expect(p).not.toContain("");
+      expect(p).toContain("Máx 22°C · Mín 14°C");
+      expect(p).toContain("Viento 8 km/h · Ráfagas 15 km/h");
+      expect(parrafos(f[0])).toContain("Lluvia 68% · 19,8 mm");
+    });
+
+    it.each([
+      ["null", null],
+      ["texto", "x"],
+      ["infinito", INF],
+    ])("wind_speed_10m_max en %s: solo Ráfagas", async (_n, malo) => {
+      const f = await filas({ wind_speed_10m_max: malo });
+      const p = parrafos(f[2]);
+      expect(p).toContain("Ráfagas 15 km/h");
+      expect(f[2]).not.toContain("Viento");
+      expect(p).toContain("Lluvia 80% · 2,5 mm");
+      expect(p).toContain("Máx 22°C · Mín 14°C");
+    });
+
+    it.each([
+      ["null", null],
+      ["texto", "x"],
+      ["infinito", INF],
+    ])("wind_gusts_10m_max en %s: solo Viento", async (_n, malo) => {
+      const f = await filas({ wind_gusts_10m_max: malo });
+      const p = parrafos(f[2]);
+      expect(p).toContain("Viento 8 km/h");
+      expect(f[2]).not.toContain("Ráfagas");
+      expect(f[2]).not.toContain("Viento 8 km/h ·");
+      expect(p).toContain("Lluvia 80% · 2,5 mm");
+      expect(p).toContain("Máx 22°C · Mín 14°C");
+    });
+
+    it("las dos de viento en null: ese día sin línea de viento", async () => {
+      const f = await filas({
+        wind_speed_10m_max: null,
+        wind_gusts_10m_max: null,
+      });
+      const p = parrafos(f[2]);
+      expect(f[2]).not.toContain("Viento");
+      expect(f[2]).not.toContain("Ráfagas");
+      expect(p).not.toContain("");
+      expect(p).toContain("Lluvia 80% · 2,5 mm");
+      expect(p).toContain("Máx 22°C · Mín 14°C");
+    });
+
+    it("precipitation_sum y wind_speed_10m_max enteras ausentes: los 6 días sin milímetros ni Viento", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          respuestaOpenMeteo({
+            precipitation_probability_max:
+              COMPLETO.precipitation_probability_max!,
+            precipitation_sum: undefined,
+            wind_speed_10m_max: undefined,
+            wind_gusts_10m_max: COMPLETO.wind_gusts_10m_max!,
+          } as unknown as Record<string, unknown[]>),
+        ),
+      );
+      const html = renderToStaticMarkup(await ClimaPage());
+      const f =
+        html.slice(html.indexOf("<ul")).match(/<li [\s\S]*?<\/li>/g) ?? [];
+      expect(f).toHaveLength(6);
+      for (const fila of f) {
+        expect(fila).not.toContain(" mm");
+        expect(fila).not.toContain("Sin lluvia");
+        expect(fila).not.toContain("Viento");
+        expect(fila).not.toContain("undefined");
+        expect(fila).not.toContain("NaN");
+        expect(fila).toMatch(/Lluvia \d+%<\/p>/);
+        expect(fila).toMatch(/Ráfagas \d+ km\/h<\/p>/);
+        expect(fila).toMatch(/Máx \d+°C · Mín \d+°C/);
+      }
+    });
   });
 
   it("I-346 el bloque Ahora muestra temperatura, cielo, sensación, humedad, viento con dirección y ráfagas, con el fondo del cielo actual", async () => {
@@ -458,6 +759,8 @@ describe("/clima", () => {
         "precipitation_probability_max",
         "precipitation_probability_max",
       ],
+      ["daily", "precipitation_sum", "precipitation_sum"],
+      ["daily", "wind_speed_10m_max", "wind_speed_10m_max"],
       ["daily", "wind_gusts_10m_max", "wind_gusts_10m_max"],
       ["daily", "uv_index_max", "uv_index_max"],
       ["daily", "sunrise", "sunrise"],
@@ -474,7 +777,7 @@ describe("/clima", () => {
       expect(url.searchParams.get(grupo)?.split(",")).toContain(parametro);
     });
 
-    it("coordenadas, 4 días, zona de Córdoba y revalidate 1800 no cambian", async () => {
+    it("coordenadas, 7 días, zona de Córdoba y revalidate 1800 no cambian", async () => {
       const fetchMock = vi.fn().mockResolvedValue(respuestaOpenMeteo());
       vi.stubGlobal("fetch", fetchMock);
 
@@ -483,7 +786,7 @@ describe("/clima", () => {
       const url = new URL(String(fetchMock.mock.calls[0][0]));
       expect(url.searchParams.get("latitude")).toBe("-31.495963");
       expect(url.searchParams.get("longitude")).toBe("-64.277734");
-      expect(url.searchParams.get("forecast_days")).toBe("4");
+      expect(url.searchParams.get("forecast_days")).toBe("7");
       expect(url.searchParams.get("timezone")).toBe(
         "America/Argentina/Cordoba",
       );
@@ -926,17 +1229,6 @@ describe("/clima", () => {
     expect(html).toContain("Datos: Open-Meteo");
   });
 
-  it("I-43 la atribución a Open-Meteo va después de la última fila", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
-
-    const html = renderToStaticMarkup(await ClimaPage());
-
-    expect(html.indexOf("Datos: Open-Meteo")).toBeGreaterThan(
-      html.indexOf("Sábado 7"),
-    );
-    expect(html.indexOf("Sábado 7")).toBeGreaterThan(-1);
-  });
-
   it("I-26 sin sesión redirige a /login y no llama a fetch", async () => {
     vi.mocked(auth).mockResolvedValueOnce(null as never);
     vi.mocked(redirect).mockImplementationOnce(() => {
@@ -1013,17 +1305,17 @@ describe("/clima", () => {
     }
   });
 
-  it("I-30 si daily trae solo 3 días muestra el mensaje, sin días a medias", async () => {
+  it("I-366 si daily trae solo 6 días muestra el mensaje, sin días a medias", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
         respuestaOpenMeteo({
-          time: DIAS.time.slice(0, 3),
-          weather_code: DIAS.weather_code.slice(0, 3),
-          temperature_2m_max: DIAS.temperature_2m_max.slice(0, 3),
-          temperature_2m_min: DIAS.temperature_2m_min.slice(0, 3),
+          time: DIAS.time.slice(0, 6),
+          weather_code: DIAS.weather_code.slice(0, 6),
+          temperature_2m_max: DIAS.temperature_2m_max.slice(0, 6),
+          temperature_2m_min: DIAS.temperature_2m_min.slice(0, 6),
           precipitation_probability_max:
-            DIAS.precipitation_probability_max.slice(0, 3),
+            DIAS.precipitation_probability_max.slice(0, 6),
         }),
       ),
     );
@@ -1280,7 +1572,7 @@ describe("/clima", () => {
 
       const html = renderToStaticMarkup(await ClimaPage());
 
-      expect(html).toContain(">Mín 16°C · Lluvia 30%</p>");
+      expect(html).toContain(">Mín 16°C</p>");
       expect(html).not.toContain("false");
     });
 
@@ -1293,7 +1585,8 @@ describe("/clima", () => {
 
       const html = renderToStaticMarkup(await ClimaPage());
 
-      expect(html).toContain(">Máx 0°C · Mín 0°C · Lluvia 0%</p>");
+      expect(html).toContain(">Máx 0°C · Mín 0°C</p>");
+      expect(html).toContain(">Lluvia 0%</p>");
     });
 
     it("I-36 una mínima con fracción .5 se redondea hacia arriba", async () => {
@@ -1347,14 +1640,6 @@ describe("/clima", () => {
 
       expect(redirect).toHaveBeenCalledWith("/login");
       expect(fetchMock).not.toHaveBeenCalled();
-    });
-
-    it("I-39 con hoy y 3 días más muestra exactamente 3 filas", async () => {
-      responde({});
-
-      const html = renderToStaticMarkup(await ClimaPage());
-
-      expect(html.match(/<li /g)).toHaveLength(3);
     });
 
     it("I-40 la consulta va a la ruta /v1/forecast", async () => {

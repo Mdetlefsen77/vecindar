@@ -44,7 +44,7 @@ export default async function ClimaPage() {
   setTimeout(() => controller.abort(), 3000);
   try {
     res = await fetch(
-      `${base}/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_gusts_10m_max,uv_index_max,sunrise,sunset&forecast_days=4&timezone=America/Argentina/Cordoba${apikey}`,
+      `${base}/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&hourly=precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,uv_index_max,sunrise,sunset&forecast_days=7&timezone=America/Argentina/Cordoba${apikey}`,
       { next: { revalidate: 1800 }, signal: controller.signal },
     );
     if (!res.ok) return error;
@@ -53,7 +53,7 @@ export default async function ClimaPage() {
     return error;
   }
   const d = data?.daily;
-  if (!d || !d.time || d.time.length < 4) return error;
+  if (!d || !d.time || d.time.length < 7) return error;
 
   const c = data.current;
   const estadoAhora = estadoDelCielo(c?.weather_code);
@@ -104,17 +104,36 @@ export default async function ClimaPage() {
     ] as [string, string | false][]
   ).filter(([, valor]) => valor !== false);
 
-  const dias = [1, 2, 3].map((i) => {
+  const dias = [1, 2, 3, 4, 5, 6].map((i) => {
     const estado = estadoDelCielo(d.weather_code?.[i]);
     const max = d.temperature_2m_max?.[i];
     const min = d.temperature_2m_min?.[i];
     const lluvia = d.precipitation_probability_max?.[i];
+    const suma = d.precipitation_sum?.[i];
+    const mm = Math.round(suma * 10) / 10;
+    const viento = d.wind_speed_10m_max?.[i];
+    const rafagas = d.wind_gusts_10m_max?.[i];
+    const mmTexto = !Number.isFinite(suma)
+      ? undefined
+      : mm === 0
+        ? "Sin lluvia"
+        : `${String(mm).replace(".", ",")} mm`;
+    const textoLluvia = [
+      Number.isFinite(lluvia) && `Lluvia ${lluvia}%`,
+      !Number.isFinite(lluvia) && mmTexto && mmTexto !== "Sin lluvia"
+        ? `Lluvia ${mmTexto}`
+        : mmTexto,
+    ]
+      .filter(Boolean)
+      .join(" · ");
     return {
       nombre: i === 1 ? "Mañana" : nombreDelDia(d.time[i]),
       estado,
       max: Number.isFinite(max) ? Math.round(max) : undefined,
       min: Number.isFinite(min) ? Math.round(min) : undefined,
-      lluvia: Number.isFinite(lluvia) ? lluvia : undefined,
+      textoLluvia,
+      viento: Number.isFinite(viento) ? Math.round(viento) : undefined,
+      rafagas: Number.isFinite(rafagas) ? Math.round(rafagas) : undefined,
     };
   });
 
@@ -204,11 +223,26 @@ export default async function ClimaPage() {
                   {[
                     dia.max !== undefined && `Máx ${dia.max}°C`,
                     dia.min !== undefined && `Mín ${dia.min}°C`,
-                    dia.lluvia !== undefined && `Lluvia ${dia.lluvia}%`,
                   ]
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
+                {dia.textoLluvia && (
+                  <p className="text-base text-white/90 leading-snug tabular-nums">
+                    {dia.textoLluvia}
+                  </p>
+                )}
+                {(dia.viento !== undefined || dia.rafagas !== undefined) && (
+                  <p className="text-base text-white/90 leading-snug tabular-nums">
+                    {[
+                      dia.viento !== undefined && `Viento ${dia.viento} km/h`,
+                      dia.rafagas !== undefined &&
+                        `Ráfagas ${dia.rafagas} km/h`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                )}
               </div>
               {dia.estado && (
                 <span
