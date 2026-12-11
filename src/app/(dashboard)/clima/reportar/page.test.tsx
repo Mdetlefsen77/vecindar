@@ -176,6 +176,15 @@ describe("clima/reportar", () => {
     expect(grupo.textContent).not.toContain("Aún no marcaste el punto");
   });
 
+  it("I-391 · el estado del punto está en un role=status que se actualiza", () => {
+    render(<ReportarClimaPage />);
+    const estado = screen.getByRole("status");
+    expect(estado.textContent).toBe("Aún no marcaste el punto");
+    fireEvent.click(screen.getByRole("button", { name: "marcar" }));
+    expect(screen.getByRole("status")).toBe(estado);
+    expect(estado.textContent).toBe("✓ Punto marcado");
+  });
+
   it("I-387 · ImageUpload recibe label Foto, sin repetir (opcional)", () => {
     render(<ReportarClimaPage />);
     const props = imageUploadProps.mock.calls.at(-1)![0] as { label: string };
