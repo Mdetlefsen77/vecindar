@@ -175,13 +175,13 @@ export default async function ClimaPage() {
         </div>
       </div>
       {aviso && <AvisoClimaFuerte aviso={aviso} />}
-      <section>
+      <section className="space-y-2.5">
         <h2 className="text-lg font-semibold text-gray-900">
           Reportes del barrio
         </h2>
         <Link
           href="/clima/reportar"
-          className={`inline-block text-base font-semibold ${COLOR_CLIMA.enlace} underline underline-offset-4`}
+          className={`min-h-[48px] inline-flex items-center px-4 rounded-xl ${COLOR_CLIMA.chip} text-base font-semibold`}
         >
           Reportar el clima
         </Link>
@@ -196,12 +196,16 @@ export default async function ClimaPage() {
               return (
                 <li
                   key={r.id}
-                  className="rounded-2xl bg-white border border-gray-200 px-4 py-3"
+                  className="rounded-2xl bg-white border border-gray-200 px-4 py-3 space-y-2"
                 >
                   <p className="text-lg font-semibold text-gray-900">
                     {`${tipo.emoji} ${tipo.label}`}
                   </p>
-                  {r.detalle && <p className="text-base">{r.detalle}</p>}
+                  {r.detalle && (
+                    <p className="text-base text-gray-700 whitespace-pre-line">
+                      {r.detalle}
+                    </p>
+                  )}
                   {r.foto && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
