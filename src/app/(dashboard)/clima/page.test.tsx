@@ -476,6 +476,8 @@ describe("/clima", () => {
         "precipitation_probability_max",
         "precipitation_probability_max",
       ],
+      ["daily", "precipitation_sum", "precipitation_sum"],
+      ["daily", "wind_speed_10m_max", "wind_speed_10m_max"],
       ["daily", "wind_gusts_10m_max", "wind_gusts_10m_max"],
       ["daily", "uv_index_max", "uv_index_max"],
       ["daily", "sunrise", "sunrise"],
@@ -492,7 +494,7 @@ describe("/clima", () => {
       expect(url.searchParams.get(grupo)?.split(",")).toContain(parametro);
     });
 
-    it("coordenadas, 4 días, zona de Córdoba y revalidate 1800 no cambian", async () => {
+    it("coordenadas, 7 días, zona de Córdoba y revalidate 1800 no cambian", async () => {
       const fetchMock = vi.fn().mockResolvedValue(respuestaOpenMeteo());
       vi.stubGlobal("fetch", fetchMock);
 
@@ -501,7 +503,7 @@ describe("/clima", () => {
       const url = new URL(String(fetchMock.mock.calls[0][0]));
       expect(url.searchParams.get("latitude")).toBe("-31.495963");
       expect(url.searchParams.get("longitude")).toBe("-64.277734");
-      expect(url.searchParams.get("forecast_days")).toBe("4");
+      expect(url.searchParams.get("forecast_days")).toBe("7");
       expect(url.searchParams.get("timezone")).toBe(
         "America/Argentina/Cordoba",
       );
