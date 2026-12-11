@@ -177,4 +177,43 @@ describe("POST /api/clima/reportes", () => {
       expect(prisma.reporteClima.create).not.toHaveBeenCalled();
     },
   );
+  const eco = () =>
+    vi.mocked(prisma.reporteClima.create).mockImplementation((async ({
+      data,
+    }: {
+      data: object;
+    }) => ({
+      id: 1,
+      createdAt: new Date("2026-12-11T15:00:00.000Z"),
+      ...data,
+    })) as never);
+
+  it.each([
+    ["ausente", undefined, null],
+    ["vacío", "", null],
+    ["solo espacios", "   ", null],
+    ["con espacios alrededor", "  Piedras  ", "Piedras"],
+    ["de 300 caracteres", "a".repeat(300), "a".repeat(300)],
+  ])(
+    "I-376 · el detalle %s responde 201 con el detalle guardado",
+    async (_caso, detalle, guardado) => {
+      eco();
+
+      const res = await POST(pedido({ ...base, detalle }));
+
+      expect(res.status).toBe(201);
+      expect((await res.json()).detalle).toBe(guardado);
+      expect(prisma.reporteClima.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ detalle: guardado }),
+      });
+    },
+  );
+
+  it("I-376 · el detalle de 301 caracteres responde 400 con 'El detalle es demasiado largo.' y no guarda", async () => {
+    const res = await POST(pedido({ ...base, detalle: "a".repeat(301) }));
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("El detalle es demasiado largo.");
+    expect(prisma.reporteClima.create).not.toHaveBeenCalled();
+  });
 });
