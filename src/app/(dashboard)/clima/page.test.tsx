@@ -1758,6 +1758,44 @@ describe("/clima", () => {
       );
     });
 
+    it("I-380 con aviso de clima fuerte, Reportes del barrio va tras el aviso y antes de Ahora, con el enlace a /clima/reportar", async () => {
+      vi.mocked(prisma.reporteClima.findMany).mockResolvedValue([
+        reporte("GRANIZO"),
+      ] as never);
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: { temperature_2m: 20, weather_code: 0 },
+              daily: { ...DIAS, weather_code: [95, 0, 0, 0, 0, 0, 0] },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const h2 = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((m) => m[1]);
+      expect(h2).toEqual([
+        "Reportes del barrio",
+        "Ahora",
+        "Hoy",
+        "Próximos días",
+      ]);
+      expect(html.indexOf('role="status"')).toBeGreaterThan(-1);
+      expect(html.indexOf('role="status"')).toBeLessThan(
+        html.indexOf("Reportes del barrio"),
+      );
+      const seccion = html.slice(
+        html.indexOf("Reportes del barrio"),
+        html.indexOf("Ahora"),
+      );
+      expect(seccion).toMatch(
+        /<a [^>]*href="\/clima\/reportar"[^>]*>Reportar el clima<\/a>/,
+      );
+    });
+
     for (const [tipo, texto] of [
       ["GRANIZO", "🧊 Granizo"],
       ["LLUVIA_FUERTE", "🌧️ Lluvia fuerte"],

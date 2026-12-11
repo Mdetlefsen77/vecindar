@@ -180,6 +180,12 @@ export default async function ClimaPage() {
           <h2 className="text-lg font-semibold text-gray-900">
             Reportes del barrio
           </h2>
+          <Link
+            href="/clima/reportar"
+            className={`inline-block text-base font-semibold ${COLOR_CLIMA.enlace} underline underline-offset-4`}
+          >
+            Reportar el clima
+          </Link>
           <ul className="space-y-2.5">
             {reportes.map((r) => {
               const tipo = TIPO_REPORTE_CLIMA[r.tipo];
