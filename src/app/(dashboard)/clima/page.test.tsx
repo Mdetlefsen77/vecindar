@@ -1020,17 +1020,17 @@ describe("/clima", () => {
     }
   });
 
-  it("I-30 si daily trae solo 3 días muestra el mensaje, sin días a medias", async () => {
+  it("I-366 si daily trae solo 6 días muestra el mensaje, sin días a medias", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
         respuestaOpenMeteo({
-          time: DIAS.time.slice(0, 3),
-          weather_code: DIAS.weather_code.slice(0, 3),
-          temperature_2m_max: DIAS.temperature_2m_max.slice(0, 3),
-          temperature_2m_min: DIAS.temperature_2m_min.slice(0, 3),
+          time: DIAS.time.slice(0, 6),
+          weather_code: DIAS.weather_code.slice(0, 6),
+          temperature_2m_max: DIAS.temperature_2m_max.slice(0, 6),
+          temperature_2m_min: DIAS.temperature_2m_min.slice(0, 6),
           precipitation_probability_max:
-            DIAS.precipitation_probability_max.slice(0, 3),
+            DIAS.precipitation_probability_max.slice(0, 6),
         }),
       ),
     );

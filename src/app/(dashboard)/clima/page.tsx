@@ -53,7 +53,7 @@ export default async function ClimaPage() {
     return error;
   }
   const d = data?.daily;
-  if (!d || !d.time || d.time.length < 4) return error;
+  if (!d || !d.time || d.time.length < 7) return error;
 
   const c = data.current;
   const estadoAhora = estadoDelCielo(c?.weather_code);
