@@ -8,7 +8,7 @@ vi.mock("@/lib/prisma/client", () => ({
   prisma: { reporteClima: { count: vi.fn(), create: vi.fn() } },
 }));
 
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { requireSession, getUserId } from "@/lib/api/guard";
 import { prisma } from "@/lib/prisma/client";
 import { POST } from "@/app/api/clima/reportes/route";
@@ -71,5 +71,19 @@ describe("POST /api/clima/reportes", () => {
         longitud: -64.2777,
       },
     });
+  });
+
+  it("I-373 · sin sesión responde 401 y no llama a create ni a count", async () => {
+    vi.mocked(requireSession).mockResolvedValue({
+      response: NextResponse.json({ error: "No autorizado" }, { status: 401 }),
+    } as never);
+
+    const res = await POST(
+      pedido({ tipo: "GRANIZO", latitud: -31.496, longitud: -64.2777 }),
+    );
+
+    expect(res.status).toBe(401);
+    expect(prisma.reporteClima.create).not.toHaveBeenCalled();
+    expect(prisma.reporteClima.count).not.toHaveBeenCalled();
   });
 });
