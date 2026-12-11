@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return respuestaValidacion(parsed.error);
 
   const reporte = await prisma.reporteClima.create({
-    data: { ...parsed.data, autorId, foto: null },
+    data: { ...parsed.data, autorId },
   });
 
   return NextResponse.json(

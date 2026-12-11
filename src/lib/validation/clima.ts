@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TipoReporteClima } from "@/generated/enums";
+import { fotoDeLaSubida } from "@/lib/validation/avisos";
 
 const SIN_PUNTO = "Marcá en el mapa dónde es, dentro del barrio.";
 
@@ -11,6 +12,7 @@ export const reporteClimaSchema = z.object({
     .max(300, { error: "El detalle es demasiado largo." })
     .optional()
     .transform((d) => d || null),
+  foto: fotoDeLaSubida.nullish().transform((f) => f ?? null),
   latitud: z
     .number({ error: SIN_PUNTO })
     .min(-31.5025, { error: SIN_PUNTO })

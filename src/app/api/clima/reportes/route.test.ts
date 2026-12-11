@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/api/guard", () => ({
   requireSession: vi.fn(),
@@ -200,5 +200,49 @@ describe("POST /api/clima/reportes", () => {
     expect(res.status).toBe(400);
     expect((await res.json()).error).toBe("El detalle es demasiado largo.");
     expect(prisma.reporteClima.create).not.toHaveBeenCalled();
+  });
+
+  const UUID = "0b9f3c1e-5d2a-4c7b-8e1f-123456789abc";
+  const SUBIDA = `https://abc.supabase.co/storage/v1/object/public/images/${UUID}.jpg`;
+
+  describe("I-377 · foto", () => {
+    beforeEach(() => {
+      vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://abc.supabase.co");
+    });
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it.each([
+      ["ausente", undefined, null],
+      ["null", null, null],
+      ["la URL de la subida", SUBIDA, SUBIDA],
+    ])(
+      "la foto %s responde 201 con la foto guardada",
+      async (_caso, foto, guardada) => {
+        eco();
+
+        const res = await POST(pedido({ ...base, foto }));
+
+        expect(res.status).toBe(201);
+        expect((await res.json()).foto).toBe(guardada);
+        expect(prisma.reporteClima.create).toHaveBeenCalledWith({
+          data: expect.objectContaining({ foto: guardada }),
+        });
+      },
+    );
+
+    it.each([
+      [
+        "la misma ruta en otro host",
+        `https://otro.example.com/storage/v1/object/public/images/${UUID}.jpg`,
+      ],
+      ["javascript:alert(1)", "javascript:alert(1)"],
+    ])("la foto %s responde 400 y no guarda", async (_caso, foto) => {
+      const res = await POST(pedido({ ...base, foto }));
+
+      expect(res.status).toBe(400);
+      expect(prisma.reporteClima.create).not.toHaveBeenCalled();
+    });
   });
 });
