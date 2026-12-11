@@ -115,6 +115,30 @@ describe("/clima", () => {
     expect(filas[5]).not.toContain("12,0");
   });
 
+  it("I-369 cada día dice su viento y sus ráfagas, redondeados", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        respuestaOpenMeteo({
+          wind_speed_10m_max: [0, 13.7, 22.4, 8.2, 30.5, 5.1, 40.9],
+          wind_gusts_10m_max: [0, 26.6, 46.5, 15.3, 61.2, 9.8, 70.4],
+        }),
+      ),
+    );
+
+    const html = renderToStaticMarkup(await ClimaPage());
+
+    const lista = html.slice(html.indexOf("<ul"));
+    const filas = lista.match(/<li [\s\S]*?<\/li>/g) ?? [];
+    expect(filas).toHaveLength(6);
+    expect(filas[0]).toContain("Viento 14 km/h · Ráfagas 27 km/h");
+    expect(filas[1]).toContain("Viento 22 km/h · Ráfagas 47 km/h");
+    expect(filas[2]).toContain("Viento 8 km/h · Ráfagas 15 km/h");
+    expect(filas[3]).toContain("Viento 31 km/h · Ráfagas 61 km/h");
+    expect(filas[4]).toContain("Viento 5 km/h · Ráfagas 10 km/h");
+    expect(filas[5]).toContain("Viento 41 km/h · Ráfagas 70 km/h");
+  });
+
   it("I-346 el bloque Ahora muestra temperatura, cielo, sensación, humedad, viento con dirección y ráfagas, con el fondo del cielo actual", async () => {
     vi.stubGlobal(
       "fetch",

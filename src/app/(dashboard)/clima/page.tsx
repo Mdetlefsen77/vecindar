@@ -111,6 +111,8 @@ export default async function ClimaPage() {
     const lluvia = d.precipitation_probability_max?.[i];
     const suma = d.precipitation_sum?.[i];
     const mm = Math.round(suma * 10) / 10;
+    const viento = d.wind_speed_10m_max?.[i];
+    const rafagas = d.wind_gusts_10m_max?.[i];
     return {
       nombre: i === 1 ? "Mañana" : nombreDelDia(d.time[i]),
       estado,
@@ -122,6 +124,8 @@ export default async function ClimaPage() {
         : mm === 0
           ? "Sin lluvia"
           : `${String(mm).replace(".", ",")} mm`,
+      viento: Number.isFinite(viento) ? Math.round(viento) : undefined,
+      rafagas: Number.isFinite(rafagas) ? Math.round(rafagas) : undefined,
     };
   });
 
@@ -217,6 +221,17 @@ export default async function ClimaPage() {
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
+                {(dia.viento !== undefined || dia.rafagas !== undefined) && (
+                  <p className="text-base text-white/90 leading-snug tabular-nums">
+                    {[
+                      dia.viento !== undefined && `Viento ${dia.viento} km/h`,
+                      dia.rafagas !== undefined &&
+                        `Ráfagas ${dia.rafagas} km/h`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                )}
               </div>
               {dia.estado && (
                 <span
