@@ -15,6 +15,19 @@ export async function POST(req: NextRequest) {
   );
   if (!parsed.success) return respuestaValidacion(parsed.error);
 
+  const ultimas24h = await prisma.reporteClima.count({
+    where: {
+      autorId,
+      createdAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+    },
+  });
+  if (ultimas24h >= 5) {
+    return NextResponse.json(
+      { error: "Podés reportar el clima hasta 5 veces por día." },
+      { status: 429 },
+    );
+  }
+
   const reporte = await prisma.reporteClima.create({
     data: { ...parsed.data, autorId },
   });

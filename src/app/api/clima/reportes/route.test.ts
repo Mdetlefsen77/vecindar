@@ -245,4 +245,49 @@ describe("POST /api/clima/reportes", () => {
       expect(prisma.reporteClima.create).not.toHaveBeenCalled();
     });
   });
+  describe("I-378 · tope diario", () => {
+    const AHORA = new Date("2026-12-11T15:00:00.000Z");
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(AHORA);
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("con 5 reportes en 24 h responde 429 con 'Podés reportar el clima hasta 5 veces por día.' y no guarda", async () => {
+      vi.mocked(prisma.reporteClima.count).mockResolvedValue(5 as never);
+
+      const res = await POST(pedido(base));
+
+      expect(res.status).toBe(429);
+      expect((await res.json()).error).toBe(
+        "Podés reportar el clima hasta 5 veces por día.",
+      );
+      expect(prisma.reporteClima.create).not.toHaveBeenCalled();
+    });
+
+    it("con 4 reportes en 24 h responde 201", async () => {
+      vi.mocked(prisma.reporteClima.count).mockResolvedValue(4 as never);
+      eco();
+
+      const res = await POST(pedido(base));
+
+      expect(res.status).toBe(201);
+    });
+
+    it("cuenta los reportes del autor de la sesión de las últimas 24 h", async () => {
+      vi.mocked(getUserId).mockReturnValue(42);
+      eco();
+
+      await POST(pedido(base));
+
+      expect(prisma.reporteClima.count).toHaveBeenCalledWith({
+        where: {
+          autorId: 42,
+          createdAt: { gt: new Date("2026-12-10T15:00:00.000Z") },
+        },
+      });
+    });
+  });
 });
