@@ -86,4 +86,44 @@ describe("POST /api/clima/reportes", () => {
     expect(prisma.reporteClima.create).not.toHaveBeenCalled();
     expect(prisma.reporteClima.count).not.toHaveBeenCalled();
   });
+
+  it.each(["GRANIZO", "LLUVIA_FUERTE", "VIENTO_FUERTE", "CALLE_ANEGADA"])(
+    "I-374 · el tipo %s responde 201 con ese tipo",
+    async (tipo) => {
+      vi.mocked(prisma.reporteClima.create).mockImplementation((async ({
+        data,
+      }: {
+        data: object;
+      }) => ({
+        id: 1,
+        createdAt: new Date("2026-12-11T15:00:00.000Z"),
+        ...data,
+      })) as never);
+
+      const res = await POST(
+        pedido({ tipo, detalle: "x", latitud: -31.496, longitud: -64.2777 }),
+      );
+
+      expect(res.status).toBe(201);
+      expect((await res.json()).tipo).toBe(tipo);
+    },
+  );
+
+  it.each([
+    ["TORMENTA", { tipo: "TORMENTA" }],
+    ["vacío", { tipo: "" }],
+    ["en minúsculas", { tipo: "granizo" }],
+    ["ausente", {}],
+  ])(
+    "I-374 · el tipo %s responde 400 con 'Elegí qué pasa.' y no guarda",
+    async (_caso, tipo) => {
+      const res = await POST(
+        pedido({ ...tipo, detalle: "x", latitud: -31.496, longitud: -64.2777 }),
+      );
+
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toBe("Elegí qué pasa.");
+      expect(prisma.reporteClima.create).not.toHaveBeenCalled();
+    },
+  );
 });
