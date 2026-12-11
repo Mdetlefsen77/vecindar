@@ -350,4 +350,22 @@ describe("POST /api/clima/reportes", () => {
     expect(estados).toEqual([201, 429, 429, 429, 429]);
     expect(guardados).toHaveLength(5);
   });
+
+  it("I-390 · (regresión) el lock de advisory va por autor: $executeRaw recibe las claves 38 y 42", async () => {
+    vi.mocked(getUserId).mockReturnValue(42);
+    eco();
+    const executeRaw = vi.fn();
+    vi.mocked(prisma.$transaction).mockImplementation((async (
+      cb: (tx: unknown) => Promise<unknown>,
+    ) =>
+      cb({
+        reporteClima: prisma.reporteClima,
+        $executeRaw: executeRaw,
+      })) as never);
+
+    await POST(pedido(base));
+
+    expect(executeRaw).toHaveBeenCalledTimes(1);
+    expect(executeRaw.mock.calls[0].slice(1)).toEqual([38, 42]);
+  });
 });
