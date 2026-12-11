@@ -78,7 +78,18 @@ export default function ReportarClimaPage() {
 
         <ImageUpload label="Foto (opcional)" value={foto} onChange={setFoto} />
 
-        <SelectorUbicacion marcado={punto !== null} onChange={setPunto} />
+        <fieldset>
+          <legend className="text-sm font-semibold text-gray-700">
+            ¿Dónde?
+          </legend>
+          <p className="mt-1 text-sm text-gray-700">
+            Con el dedo, tocá el mapa para marcar el lugar.
+          </p>
+          <SelectorUbicacion marcado={punto !== null} onChange={setPunto} />
+          <p className="mt-1.5 text-sm font-semibold text-gray-700">
+            {punto ? "✓ Punto marcado" : "Aún no marcaste el punto"}
+          </p>
+        </fieldset>
 
         {error && (
           <p

@@ -162,4 +162,17 @@ describe("clima/reportar", () => {
     fireEvent.click(botones[0]);
     comprobar(0);
   });
+
+  it("I-386 · el mapa va en un fieldset ¿Dónde? con la instrucción y el estado del punto", () => {
+    render(<ReportarClimaPage />);
+    const grupo = screen.getByRole("group", { name: "¿Dónde?" });
+    expect(grupo.tagName).toBe("FIELDSET");
+    expect(grupo.querySelector("legend")!.textContent).toBe("¿Dónde?");
+    expect(grupo.textContent).toContain("tocá el mapa para marcar");
+    expect(grupo.textContent).toContain("Aún no marcaste el punto");
+    expect(grupo.textContent).not.toContain("✓ Punto marcado");
+    fireEvent.click(screen.getByRole("button", { name: "marcar" }));
+    expect(grupo.textContent).toContain("✓ Punto marcado");
+    expect(grupo.textContent).not.toContain("Aún no marcaste el punto");
+  });
 });
