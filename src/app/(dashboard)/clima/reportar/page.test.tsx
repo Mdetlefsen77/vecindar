@@ -223,4 +223,15 @@ describe("clima/reportar", () => {
     );
     expect(push).not.toHaveBeenCalled();
   });
+
+  it("I-389 · enlace ← Pronóstico a /clima antes del h1", () => {
+    render(<ReportarClimaPage />);
+    const enlace = screen.getByRole("link", { name: "← Pronóstico" });
+    expect(enlace.getAttribute("href")).toBe("/clima");
+    expect(enlace.className).toBe("text-gray-600 text-base");
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(
+      enlace.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 });

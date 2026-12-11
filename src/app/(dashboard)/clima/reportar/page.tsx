@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import ImageUpload from "@/components/forms/ImageUpload";
 import SelectorUbicacion from "@/app/(dashboard)/incidentes/nuevo/SelectorUbicacionLazy";
 import { TIPO_REPORTE_CLIMA } from "@/lib/clima";
@@ -48,6 +49,9 @@ export default function ReportarClimaPage() {
 
   return (
     <div className="max-w-xl mx-auto px-4 py-6 space-y-5">
+      <Link href="/clima" className="text-gray-600 text-base">
+        ← Pronóstico
+      </Link>
       <h1 className="text-2xl font-bold text-gray-900">Reportar el clima</h1>
       <form onSubmit={enviar} className="space-y-5">
         <fieldset>
