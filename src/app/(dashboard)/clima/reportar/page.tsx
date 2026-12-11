@@ -15,26 +15,35 @@ export default function ReportarClimaPage() {
   const [foto, setFoto] = useState<string | null>(null);
   const [punto, setPunto] = useState<{ lat: number; lng: number } | null>(null);
   const [error, setError] = useState("");
+  const [enviando, setEnviando] = useState(false);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
-    const res = await fetch("/api/clima/reportes", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        tipo,
-        detalle,
-        foto,
-        latitud: punto?.lat,
-        longitud: punto?.lng,
-      }),
-    });
-    if (res.ok) {
-      router.push("/clima");
-      return;
+    setEnviando(true);
+    setError("");
+    try {
+      const res = await fetch("/api/clima/reportes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tipo,
+          detalle,
+          foto,
+          latitud: punto?.lat,
+          longitud: punto?.lng,
+        }),
+      });
+      if (res.ok) {
+        router.push("/clima");
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      setError(data.error ?? "No se pudo enviar el reporte.");
+    } catch {
+      setError("Ocurrió un error de red.");
+    } finally {
+      setEnviando(false);
     }
-    const data = await res.json();
-    setError(data.error);
   }
 
   return (
@@ -102,9 +111,10 @@ export default function ReportarClimaPage() {
 
         <button
           type="submit"
+          disabled={enviando}
           className="w-full min-h-[48px] bg-blue-600 text-white font-semibold rounded-xl"
         >
-          Enviar reporte
+          {enviando ? "Enviando…" : "Enviar reporte"}
         </button>
       </form>
     </div>

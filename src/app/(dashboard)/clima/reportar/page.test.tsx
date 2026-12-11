@@ -181,4 +181,46 @@ describe("clima/reportar", () => {
     const props = imageUploadProps.mock.calls.at(-1)![0] as { label: string };
     expect(props.label).toBe("Foto");
   });
+
+  it("I-388 · envío: botón Enviando… deshabilitado, vuelve tras 400, error de red y cuerpo no JSON", async () => {
+    let resolver!: (v: unknown) => void;
+    const fetchMock = vi
+      .fn()
+      .mockReturnValueOnce(new Promise((r) => (resolver = r)));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ReportarClimaPage />);
+    fireEvent.click(screen.getByRole("button", { name: /Viento fuerte/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Enviar reporte" }));
+    const enviando = await screen.findByRole("button", { name: "Enviando…" });
+    expect((enviando as HTMLButtonElement).disabled).toBe(true);
+    await act(async () => {
+      resolver({ ok: false, status: 400, json: async () => ({ error: "x" }) });
+    });
+    const volvio = await screen.findByRole("button", {
+      name: "Enviar reporte",
+    });
+    expect((volvio as HTMLButtonElement).disabled).toBe(false);
+
+    fetchMock.mockRejectedValueOnce(new Error("red"));
+    fireEvent.click(volvio);
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Ocurrió un error de red.",
+    );
+    expect(push).not.toHaveBeenCalled();
+
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      status: 500,
+      json: async () => {
+        throw new SyntaxError("no json");
+      },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Enviar reporte" }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert").textContent).toBe(
+        "No se pudo enviar el reporte.",
+      ),
+    );
+    expect(push).not.toHaveBeenCalled();
+  });
 });
