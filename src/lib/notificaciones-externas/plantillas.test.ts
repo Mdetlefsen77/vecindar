@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   plantillaAviso,
+  plantillaClima,
   plantillaIncidente,
   plantillaMascota,
   plantillaRequerimiento,
@@ -188,4 +189,37 @@ describe("plantillaMascota · adelanto de la descripción", () => {
       );
     },
   );
+});
+
+describe("plantillaClima · mensaje completo", () => {
+  const reporte = { emoji: "🧊", tipo: "Granizo", hace: "hace 5 min" };
+  const link = "https://vecindar.test/r/abc";
+
+  it("U-60 · sin detalle: tipo, quién, hace cuánto y el link, sin línea vacía extra", () => {
+    expect(plantillaClima(autor, { ...reporte, detalle: null }, link)).toBe(
+      "🧊 REPORTE DEL CLIMA: GRANIZO\n\nReportó Ana P. · hace 5 min\n\nMirá las fotos y dónde es en Vecindar 👉 https://vecindar.test/r/abc",
+    );
+  });
+
+  it("U-61 · con detalle largo lleva las 5 primeras palabras y …", () => {
+    expect(
+      plantillaClima(
+        autor,
+        { ...reporte, detalle: "Piedras chicas sobre la calle K y la 3" },
+        link,
+      ),
+    ).toBe(
+      "🧊 REPORTE DEL CLIMA: GRANIZO\n\nPiedras chicas sobre la calle…\n\nReportó Ana P. · hace 5 min\n\nMirá las fotos y dónde es en Vecindar 👉 https://vecindar.test/r/abc",
+    );
+  });
+
+  it("U-62 · si el autor ocultó su nombre dice Un vecino", () => {
+    expect(
+      plantillaClima(
+        { ...autor, ocultarNombreEnPublicacionExterna: true },
+        { ...reporte, detalle: null },
+        link,
+      ),
+    ).toContain("Reportó Un vecino · hace 5 min");
+  });
 });

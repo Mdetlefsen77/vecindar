@@ -1706,7 +1706,7 @@ describe("/clima", () => {
       autorId: 7,
       tipo,
       detalle: null,
-      foto: null,
+      imagenes: [],
       createdAt: hace(60_000),
       autor: { nombre: "Ana", apellido: "Pérez" },
       ...extra,
@@ -1725,7 +1725,7 @@ describe("/clima", () => {
         reporte("GRANIZO", {
           autorId: 42,
           detalle: "Piedras chicas",
-          foto: FOTO,
+          imagenes: [FOTO],
           createdAt: hace(5 * 60_000),
         }),
         reporte("CALLE_ANEGADA", {
@@ -1745,22 +1745,19 @@ describe("/clima", () => {
       expect(args?.orderBy).toEqual({ createdAt: "desc" });
       const seccion = html.slice(html.indexOf("Reportes del barrio"));
       const orden = [
-        "🧊 Granizo",
+        "🧊</span>Granizo",
         "Piedras chicas",
-        "Foto del reporte",
+        "Foto del reporte: Granizo",
         "Vos",
         "hace 5 min",
-        "🌊 Calle anegada",
+        "🌊</span>Calle anegada",
         "Ana P.",
         "hace 2 h",
       ].map((t) => seccion.indexOf(t));
       expect(orden.every((i) => i > -1)).toBe(true);
       expect([...orden].sort((a, b) => a - b)).toEqual(orden);
-      expect(html).toMatch(
-        new RegExp(
-          `<img [^>]*src="${FOTO}"[^>]*alt="Foto del reporte"|<img [^>]*alt="Foto del reporte"[^>]*src="${FOTO}"`,
-        ),
-      );
+      expect(html).toContain(`<a href="${FOTO}" target="_blank"`);
+      expect(html).toMatch(/<img [^>]*alt="Foto del reporte: Granizo"/);
     });
 
     it("I-380 con aviso de clima fuerte, Reportes del barrio va tras el aviso y antes de Ahora, con el enlace a /clima/reportar", async () => {
@@ -1813,11 +1810,56 @@ describe("/clima", () => {
       );
     });
 
+    it("I-395 un reporte con 3 fotos las muestra en grilla cuadrada, cada una enlazada y numerada", async () => {
+      const fotos = ["a", "b", "c"].map((n) =>
+        FOTO.replace("a.jpg", `${n}.jpg`),
+      );
+      vi.mocked(prisma.reporteClima.findMany).mockResolvedValue([
+        reporte("GRANIZO", { imagenes: fotos }),
+      ] as never);
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html).toContain("grid-cols-3");
+      for (const [i, url] of fotos.entries()) {
+        expect(html).toContain(`<a href="${url}" target="_blank"`);
+        expect(html).toContain(`alt="Foto ${i + 1} de 3 del reporte: Granizo"`);
+      }
+      expect(html.match(/aspect-square/g)).toHaveLength(3);
+    });
+
+    it("I-396 una sola foto va en marco 16:9, no a su tamaño original", async () => {
+      vi.mocked(prisma.reporteClima.findMany).mockResolvedValue([
+        reporte("GRANIZO", { imagenes: [FOTO] }),
+      ] as never);
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html).toMatch(/<a href="[^"]*a\.jpg"[^>]*aspect-\[16\/9\]/);
+      expect(html).toContain("object-cover");
+    });
+
+    it("I-397 cada reporte tiene su ancla y el botón Compartir en WhatsApp", async () => {
+      vi.mocked(prisma.reporteClima.findMany).mockResolvedValue([
+        reporte("GRANIZO", { id: 5 }),
+        reporte("CALLE_ANEGADA", { id: 6 }),
+      ] as never);
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html).toContain('id="reporte-5"');
+      expect(html).toContain('id="reporte-6"');
+      expect(html.match(/📤 Compartir en WhatsApp/g)).toHaveLength(2);
+    });
+
     for (const [tipo, texto] of [
-      ["GRANIZO", "🧊 Granizo"],
-      ["LLUVIA_FUERTE", "🌧️ Lluvia fuerte"],
-      ["VIENTO_FUERTE", "💨 Viento fuerte"],
-      ["CALLE_ANEGADA", "🌊 Calle anegada"],
+      ["GRANIZO", "🧊</span>Granizo"],
+      ["LLUVIA_FUERTE", "🌧️</span>Lluvia fuerte"],
+      ["VIENTO_FUERTE", "💨</span>Viento fuerte"],
+      ["CALLE_ANEGADA", "🌊</span>Calle anegada"],
     ]) {
       it(`I-379 el tipo ${tipo} se muestra como "${texto}"`, async () => {
         vi.mocked(prisma.reporteClima.findMany).mockResolvedValue([

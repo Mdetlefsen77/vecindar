@@ -56,22 +56,26 @@ function stubFetch() {
   return fetchMock;
 }
 
-function subirFoto(url: string) {
+function subirFotos(urls: string[]) {
   const props = imageUploadProps.mock.calls.at(-1)![0] as {
-    onChange: (v: string | null) => void;
+    onChange: (v: string[]) => void;
   };
-  act(() => props.onChange(url));
+  act(() => props.onChange(urls));
 }
 
 describe("clima/reportar", () => {
-  it("I-382 · enviar manda tipo, detalle, foto y punto, y con 201 va a /clima", async () => {
+  it("I-382 · enviar manda tipo, detalle, fotos y punto, y con 201 va a /clima", async () => {
     const fetchMock = stubFetch();
     render(<ReportarClimaPage />);
     fireEvent.click(screen.getByRole("button", { name: /Calle anegada/ }));
     fireEvent.change(screen.getByLabelText(/Detalle/), {
       target: { value: "Agua hasta la vereda" },
     });
-    subirFoto("https://x.supabase.co/a.jpg");
+    subirFotos([
+      "https://x.supabase.co/a.jpg",
+      "https://x.supabase.co/b.jpg",
+      "https://x.supabase.co/c.jpg",
+    ]);
     fireEvent.click(screen.getByRole("button", { name: "marcar" }));
     fireEvent.click(screen.getByRole("button", { name: /Enviar/ }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("/clima"));
@@ -81,7 +85,11 @@ describe("clima/reportar", () => {
     expect(JSON.parse(init.body)).toEqual({
       tipo: "CALLE_ANEGADA",
       detalle: "Agua hasta la vereda",
-      foto: "https://x.supabase.co/a.jpg",
+      imagenes: [
+        "https://x.supabase.co/a.jpg",
+        "https://x.supabase.co/b.jpg",
+        "https://x.supabase.co/c.jpg",
+      ],
       latitud: -31.4951,
       longitud: -64.2788,
     });
@@ -102,7 +110,7 @@ describe("clima/reportar", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).tipo).toBe(tipo);
   });
 
-  it("I-382 · sin subir foto el cuerpo lleva foto: null", async () => {
+  it("I-382 · sin subir fotos el cuerpo lleva imagenes: []", async () => {
     const fetchMock = stubFetch();
     render(<ReportarClimaPage />);
     fireEvent.click(screen.getByRole("button", { name: /Granizo/ }));
@@ -110,7 +118,7 @@ describe("clima/reportar", () => {
     fireEvent.click(screen.getByRole("button", { name: /Enviar/ }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const cuerpo = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(cuerpo.foto).toBeNull();
+    expect(cuerpo.imagenes).toEqual([]);
   });
 
   it.each([
@@ -185,10 +193,16 @@ describe("clima/reportar", () => {
     expect(estado.textContent).toBe("✓ Punto marcado");
   });
 
-  it("I-387 · ImageUpload recibe label Foto, sin repetir (opcional)", () => {
+  it("I-387 · ImageUpload recibe label Fotos, sin repetir (opcional), y acepta hasta 3", () => {
     render(<ReportarClimaPage />);
-    const props = imageUploadProps.mock.calls.at(-1)![0] as { label: string };
-    expect(props.label).toBe("Foto");
+    const props = imageUploadProps.mock.calls.at(-1)![0] as {
+      label: string;
+      multiple: boolean;
+      maxFiles: number;
+    };
+    expect(props.label).toBe("Fotos");
+    expect(props.multiple).toBe(true);
+    expect(props.maxFiles).toBe(3);
   });
 
   it("I-388 · envío: botón Enviando… deshabilitado, vuelve tras 400, error de red y cuerpo no JSON", async () => {
@@ -237,7 +251,7 @@ describe("clima/reportar", () => {
     render(<ReportarClimaPage />);
     const enlace = screen.getByRole("link", { name: "← Pronóstico" });
     expect(enlace.getAttribute("href")).toBe("/clima");
-    expect(enlace.className).toBe("text-gray-600 text-base");
+    expect(enlace.className).toContain("min-h-[44px]");
     const h1 = screen.getByRole("heading", { level: 1 });
     expect(
       enlace.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING,

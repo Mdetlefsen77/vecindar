@@ -9,13 +9,15 @@ import {
   plantillaMascota,
   plantillaOficio,
   plantillaAviso,
+  plantillaClima,
   type AutorPlantilla,
 } from "@/lib/notificaciones-externas/plantillas";
 import { compartirEventoSchema } from "@/lib/validation/notificacionesExternas";
 import { mensajeParte } from "@/lib/partes";
 import { textoPrecioPromo } from "@/lib/oficios";
-import { textoVencimiento } from "@/lib/fechas";
+import { textoVencimiento, tiempoRelativo } from "@/lib/fechas";
 import { TIPO_AVISO, avisoVigente } from "@/lib/avisos";
+import { TIPO_REPORTE_CLIMA } from "@/lib/clima";
 
 async function resolverIncidente(entidadId: number) {
   const inc = await prisma.incidente.findUnique({
@@ -226,6 +228,46 @@ async function resolverAviso(entidadId: number) {
   };
 }
 
+async function resolverClima(entidadId: number) {
+  // Mismo corte que /clima: un reporte se ve (y se difunde) por 24 horas.
+  const reporte = await prisma.reporteClima.findFirst({
+    where: {
+      id: entidadId,
+      createdAt: { gt: new Date(Date.now() - 24 * 3_600_000) },
+    },
+    select: {
+      id: true,
+      tipo: true,
+      detalle: true,
+      createdAt: true,
+      autor: {
+        select: {
+          nombre: true,
+          apellido: true,
+          ocultarNombreEnPublicacionExterna: true,
+        },
+      },
+    },
+  });
+  if (!reporte) {
+    return { error: "Este reporte ya no está vigente." as const };
+  }
+  return {
+    urlDestino: `/clima#reporte-${reporte.id}`,
+    construirMensaje: (link: string) =>
+      plantillaClima(
+        reporte.autor as AutorPlantilla,
+        {
+          emoji: TIPO_REPORTE_CLIMA[reporte.tipo].emoji,
+          tipo: TIPO_REPORTE_CLIMA[reporte.tipo].label,
+          detalle: reporte.detalle,
+          hace: tiempoRelativo(reporte.createdAt),
+        },
+        link,
+      ),
+  };
+}
+
 const RESOLVERS = {
   INCIDENTE: resolverIncidente,
   REQUERIMIENTO: resolverRequerimiento,
@@ -233,6 +275,7 @@ const RESOLVERS = {
   PARTE_TURNO: resolverParteTurno,
   OFICIO: resolverOficio,
   AVISO: resolverAviso,
+  CLIMA: resolverClima,
 } as const;
 
 /**
@@ -240,7 +283,7 @@ const RESOLVERS = {
  * promocionándose): se reutiliza el mismo link rastreable en lugar de
  * responder "ya compartido".
  */
-const REUTILIZABLES = new Set(["PARTE_TURNO", "OFICIO", "AVISO"]);
+const REUTILIZABLES = new Set(["PARTE_TURNO", "OFICIO", "AVISO", "CLIMA"]);
 
 // POST /api/notificaciones-externas/compartir — HU-07. Genera el link
 // rastreable, arma el mensaje según la plantilla del tipo y registra la

@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
       id: reporte.id,
       tipo: reporte.tipo,
       detalle: reporte.detalle,
-      foto: reporte.foto,
+      imagenes: reporte.imagenes,
       latitud: reporte.latitud,
       longitud: reporte.longitud,
       createdAt: reporte.createdAt,

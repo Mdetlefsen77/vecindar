@@ -88,6 +88,21 @@ export function plantillaAviso(
   return `${aviso.emoji} AVISO DEL BARRIO: ${aviso.tipo.toUpperCase()}\n\n📍 *${aviso.ubicacion}*${detalle}\n\nAvisó ${nombrePublico(autor)} · ${aviso.vencimiento.toLowerCase()}\n\nSi ya se resolvió, avisá en Vecindar 👉 ${link}`;
 }
 
+/**
+ * Reporte de clima de un vecino. Como el aviso, lleva el contenido (qué pasa
+ * y el adelanto del detalle): existe para que el barrio se entere. Sin el
+ * punto del mapa: la ubicación exacta se ve solo en la app.
+ */
+export function plantillaClima(
+  autor: AutorPlantilla,
+  reporte: { emoji: string; tipo: string; detalle: string | null; hace: string },
+  link: string,
+): string {
+  const resumen = adelanto(reporte.detalle);
+  const detalle = resumen ? `\n\n${resumen}` : "";
+  return `${reporte.emoji} REPORTE DEL CLIMA: ${reporte.tipo.toUpperCase()}${detalle}\n\nReportó ${nombrePublico(autor)} · ${reporte.hace}\n\nMirá las fotos y dónde es en Vecindar 👉 ${link}`;
+}
+
 export function plantillaIncidente(
   autor: AutorPlantilla,
   descripcion: string,

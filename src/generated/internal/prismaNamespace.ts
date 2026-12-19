@@ -3375,7 +3375,7 @@ export const ReporteClimaScalarFieldEnum = {
   autorId: 'autorId',
   tipo: 'tipo',
   detalle: 'detalle',
-  foto: 'foto',
+  imagenes: 'imagenes',
   latitud: 'latitud',
   longitud: 'longitud',
   createdAt: 'createdAt'

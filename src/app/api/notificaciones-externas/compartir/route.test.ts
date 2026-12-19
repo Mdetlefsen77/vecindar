@@ -7,6 +7,7 @@ vi.mock("@/lib/api/guard", () => ({
 vi.mock("@/lib/prisma/client", () => ({
   prisma: {
     aviso: { findFirst: vi.fn() },
+    reporteClima: { findFirst: vi.fn() },
     incidente: { findUnique: vi.fn() },
     requerimiento: { findUnique: vi.fn() },
     mascotaPerdida: { findUnique: vi.fn() },
@@ -368,5 +369,93 @@ describe("POST /api/notificaciones-externas/compartir con una mascota", () => {
       error: "Esta mascota ya está resuelta y no se comparte.",
     });
     expect(compartirEvento).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/notificaciones-externas/compartir con un reporte de clima", () => {
+  const pedir = () =>
+    POST(
+      new NextRequest(
+        "http://localhost/api/notificaciones-externas/compartir",
+        {
+          method: "POST",
+          body: JSON.stringify({ tipoEvento: "CLIMA", entidadId: 9 }),
+        },
+      ),
+    );
+  const reporte = {
+    id: 9,
+    tipo: "GRANIZO",
+    detalle: "Piedras chicas sobre la calle K y la 3",
+    createdAt: new Date(Date.now() - 5 * 60_000),
+    autor: {
+      nombre: "Ana",
+      apellido: "Pérez",
+      ocultarNombreEnPublicacionExterna: false,
+    },
+  };
+
+  it("I-392 un reporte vigente se comparte con el mensaje del clima y el link a su lugar en /clima", async () => {
+    vi.mocked(prisma.reporteClima.findFirst).mockResolvedValue(
+      reporte as never,
+    );
+
+    const res = await pedir();
+    const { mensaje } = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(mensaje).toContain("🧊 REPORTE DEL CLIMA: GRANIZO");
+    expect(mensaje).toContain("Piedras chicas sobre la calle…");
+    expect(mensaje).toContain("Reportó Ana P. · hace 5 min");
+    expect(mensaje).toContain("http://localhost/r/abc123");
+    expect(compartirEvento).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tipoEvento: "CLIMA",
+        entidadId: 9,
+        urlDestino: "/clima#reporte-9",
+      }),
+    );
+    const where = vi.mocked(prisma.reporteClima.findFirst).mock.lastCall?.[0]
+      ?.where as { id: number; createdAt: { gt: Date } };
+    expect(where.id).toBe(9);
+    expect(Date.now() - where.createdAt.gt.getTime()).toBeGreaterThanOrEqual(
+      24 * 3_600_000 - 1000,
+    );
+    expect(Date.now() - where.createdAt.gt.getTime()).toBeLessThanOrEqual(
+      24 * 3_600_000 + 1000,
+    );
+  });
+
+  it("I-393 un reporte de hace más de 24 h (o que no existe) no se comparte: 404", async () => {
+    vi.mocked(prisma.reporteClima.findFirst).mockResolvedValue(null);
+
+    const res = await pedir();
+
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({
+      error: "Este reporte ya no está vigente.",
+    });
+    expect(compartirEvento).not.toHaveBeenCalled();
+  });
+
+  it("I-394 compartirlo de nuevo reutiliza el mismo link en vez de decir ya compartido", async () => {
+    vi.mocked(prisma.reporteClima.findFirst).mockResolvedValue(
+      reporte as never,
+    );
+    vi.mocked(compartirEvento).mockResolvedValue({
+      ok: false,
+      yaCompartido: {
+        publicadaPorNombre: "Ana P.",
+        creadaAt: new Date(),
+        codigo: "xyz789",
+      },
+    } as never);
+
+    const res = await pedir();
+    const data = await res.json();
+
+    expect(data.ok).toBe(true);
+    expect(data.codigo).toBe("xyz789");
+    expect(data.mensaje).toContain("http://localhost/r/xyz789");
   });
 });

@@ -12,7 +12,10 @@ export const reporteClimaSchema = z.object({
     .max(300, { error: "El detalle es demasiado largo." })
     .optional()
     .transform((d) => d || null),
-  foto: fotoDeLaSubida.nullish().transform((f) => f ?? null),
+  imagenes: z
+    .array(fotoDeLaSubida)
+    .max(3, { error: "Podés subir hasta 3 fotos." })
+    .default([]),
   latitud: z
     .number({ error: SIN_PUNTO })
     .min(-31.5025, { error: SIN_PUNTO })
