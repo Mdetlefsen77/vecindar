@@ -1,7 +1,9 @@
 import Link from "next/link";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { AvisoClimaFuerte } from "@/components/clima/AvisoClimaFuerte";
+import CompartirEnGrupo from "@/components/notificaciones-externas/CompartirEnGrupo";
 import { prisma } from "@/lib/prisma/client";
 import { getUserId } from "@/lib/api/guard";
 import { nombreCorto } from "@/lib/oficios";
@@ -72,7 +74,7 @@ export default async function ClimaPage() {
       autorId: true,
       tipo: true,
       detalle: true,
-      foto: true,
+      imagenes: true,
       createdAt: true,
       autor: { select: { nombre: true, apellido: true } },
     },
@@ -176,48 +178,95 @@ export default async function ClimaPage() {
       </div>
       {aviso && <AvisoClimaFuerte aviso={aviso} />}
       <section className="space-y-2.5">
-        <h2 className="text-lg font-semibold text-gray-900">
-          Reportes del barrio
-        </h2>
-        <Link
-          href="/clima/reportar"
-          className={`min-h-[48px] inline-flex items-center px-4 rounded-xl ${COLOR_CLIMA.chip} text-base font-semibold`}
-        >
-          Reportar el clima
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-gray-900">
+            Reportes del barrio
+          </h2>
+          <Link
+            href="/clima/reportar"
+            className={`min-h-[48px] inline-flex items-center px-4 rounded-xl ${COLOR_CLIMA.chip} text-base font-semibold focus-visible:outline-none focus-visible:ring-4 ${COLOR_CLIMA.foco}`}
+          >
+            Reportar el clima
+          </Link>
+        </div>
         {reportes.length === 0 ? (
-          <p className="text-base text-gray-600">
+          <p className="rounded-2xl border border-dashed border-gray-300 bg-white px-4 py-3 text-base text-gray-600">
             Nadie reportó el clima en las últimas 24 horas.
           </p>
         ) : (
           <ul className="space-y-2.5">
             {reportes.map((r) => {
               const tipo = TIPO_REPORTE_CLIMA[r.tipo];
+              const varias = r.imagenes.length > 1;
               return (
                 <li
                   key={r.id}
-                  className="rounded-2xl bg-white border border-gray-200 px-4 py-3 space-y-2"
+                  id={`reporte-${r.id}`}
+                  className="scroll-mt-20 rounded-2xl bg-white border border-gray-200 overflow-hidden"
                 >
-                  <p className="text-lg font-semibold text-gray-900">
-                    {`${tipo.emoji} ${tipo.label}`}
-                  </p>
-                  {r.detalle && (
-                    <p className="text-base text-gray-700 whitespace-pre-line">
-                      {r.detalle}
+                  <div className="px-4 py-3 space-y-2">
+                    <p className="flex items-center gap-2 text-lg font-semibold text-gray-900">
+                      <span
+                        aria-hidden="true"
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 text-xl ${COLOR_CLIMA.chip}`}
+                      >
+                        {tipo.emoji}
+                      </span>
+                      {tipo.label}
                     </p>
-                  )}
-                  {r.foto && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={r.foto}
-                      alt="Foto del reporte"
-                      className="rounded-xl"
-                    />
-                  )}
-                  <p className="text-sm text-gray-500">
-                    {r.autorId === usuarioId ? "Vos" : nombreCorto(r.autor)} ·{" "}
-                    {tiempoRelativo(r.createdAt)}
-                  </p>
+                    {r.detalle && (
+                      <p className="text-base text-gray-700 whitespace-pre-line">
+                        {r.detalle}
+                      </p>
+                    )}
+                    {r.imagenes.length > 0 && (
+                      <div
+                        className={
+                          varias
+                            ? `grid gap-2 ${r.imagenes.length === 2 ? "grid-cols-2" : "grid-cols-3"}`
+                            : undefined
+                        }
+                      >
+                        {r.imagenes.map((url, i) => (
+                          <a
+                            key={url}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`block relative ${varias ? "aspect-square" : "aspect-[16/9]"} rounded-xl overflow-hidden border border-gray-200`}
+                          >
+                            <Image
+                              src={url}
+                              alt={
+                                varias
+                                  ? `Foto ${i + 1} de ${r.imagenes.length} del reporte: ${tipo.label}`
+                                  : `Foto del reporte: ${tipo.label}`
+                              }
+                              fill
+                              sizes={
+                                varias
+                                  ? "(max-width: 672px) 33vw, 210px"
+                                  : "(max-width: 672px) 100vw, 640px"
+                              }
+                              className="object-cover"
+                            />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                    <p className="text-sm text-gray-600">
+                      {r.autorId === usuarioId ? "Vos" : nombreCorto(r.autor)} ·{" "}
+                      {tiempoRelativo(r.createdAt)}
+                    </p>
+                    <div className="pt-2 border-t border-gray-100">
+                      <CompartirEnGrupo
+                        tipoEvento="CLIMA"
+                        entidadId={r.id}
+                        imagenes={r.imagenes}
+                        etiqueta="📤 Compartir en WhatsApp"
+                      />
+                    </div>
+                  </div>
                 </li>
               );
             })}
@@ -274,61 +323,63 @@ export default async function ClimaPage() {
           </dl>
         </section>
       )}
-      <h2 className="text-lg font-semibold text-gray-900">Próximos días</h2>
-      <ul className="space-y-2.5">
-        {dias.map((dia) => (
-          <li
-            key={dia.nombre}
-            className={`relative overflow-hidden rounded-2xl ${fondoDelCielo(dia.estado)} text-white px-4 py-3 shadow-md`}
-          >
-            <div className="absolute -top-10 -right-8 w-32 h-32 rounded-full bg-white/10 blur-2xl" />
-            <div className="relative flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-lg font-semibold leading-snug">
-                  {dia.nombre}
-                </p>
-                {dia.estado && (
-                  <p className="text-base font-medium text-white/90 leading-snug">
-                    {dia.estado.texto}
+      <section className="space-y-2.5">
+        <h2 className="text-lg font-semibold text-gray-900">Próximos días</h2>
+        <ul className="space-y-2.5">
+          {dias.map((dia) => (
+            <li
+              key={dia.nombre}
+              className={`relative overflow-hidden rounded-2xl ${fondoDelCielo(dia.estado)} text-white px-4 py-3 shadow-md`}
+            >
+              <div className="absolute -top-10 -right-8 w-32 h-32 rounded-full bg-white/10 blur-2xl" />
+              <div className="relative flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-lg font-semibold leading-snug">
+                    {dia.nombre}
                   </p>
-                )}
-                <p className="text-base text-white/90 leading-snug mt-1 tabular-nums">
-                  {[
-                    dia.max !== undefined && `Máx ${dia.max}°C`,
-                    dia.min !== undefined && `Mín ${dia.min}°C`,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-                {dia.textoLluvia && (
-                  <p className="text-base text-white/90 leading-snug tabular-nums">
-                    {dia.textoLluvia}
-                  </p>
-                )}
-                {(dia.viento !== undefined || dia.rafagas !== undefined) && (
-                  <p className="text-base text-white/90 leading-snug tabular-nums">
+                  {dia.estado && (
+                    <p className="text-base font-medium text-white/90 leading-snug">
+                      {dia.estado.texto}
+                    </p>
+                  )}
+                  <p className="text-base text-white/90 leading-snug mt-1 tabular-nums">
                     {[
-                      dia.viento !== undefined && `Viento ${dia.viento} km/h`,
-                      dia.rafagas !== undefined &&
-                        `Ráfagas ${dia.rafagas} km/h`,
+                      dia.max !== undefined && `Máx ${dia.max}°C`,
+                      dia.min !== undefined && `Mín ${dia.min}°C`,
                     ]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
+                  {dia.textoLluvia && (
+                    <p className="text-base text-white/90 leading-snug tabular-nums">
+                      {dia.textoLluvia}
+                    </p>
+                  )}
+                  {(dia.viento !== undefined || dia.rafagas !== undefined) && (
+                    <p className="text-base text-white/90 leading-snug tabular-nums">
+                      {[
+                        dia.viento !== undefined && `Viento ${dia.viento} km/h`,
+                        dia.rafagas !== undefined &&
+                          `Ráfagas ${dia.rafagas} km/h`,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  )}
+                </div>
+                {dia.estado && (
+                  <span
+                    aria-hidden="true"
+                    className="text-4xl leading-none drop-shadow-md"
+                  >
+                    {dia.estado.icono}
+                  </span>
                 )}
               </div>
-              {dia.estado && (
-                <span
-                  aria-hidden="true"
-                  className="text-4xl leading-none drop-shadow-md"
-                >
-                  {dia.estado.icono}
-                </span>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </section>
       <p className="text-xs text-gray-600">Datos: Open-Meteo</p>
     </div>
   );

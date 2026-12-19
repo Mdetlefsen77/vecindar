@@ -38,7 +38,7 @@ export default function CompartirEnGrupo({
   etiqueta = "📤 Compartir en el grupo",
   ayuda,
 }: {
-  tipoEvento: "PARTE_TURNO" | "OFICIO" | "AVISO";
+  tipoEvento: "PARTE_TURNO" | "OFICIO" | "AVISO" | "CLIMA";
   entidadId: number;
   imagenes?: string[];
   etiqueta?: string;

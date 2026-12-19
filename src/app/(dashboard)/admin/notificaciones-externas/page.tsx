@@ -13,6 +13,8 @@ const TIPO_LABEL: Record<string, string> = {
   RESUMEN: "Resúmenes",
   PARTE_TURNO: "Partes de guardia",
   OFICIO: "Oficios y servicios",
+  AVISO: "Avisos",
+  CLIMA: "Reportes del clima",
 };
 
 // HU-11 — métricas del puente (Fase 0/1: sin outbox, todo lo compartido es

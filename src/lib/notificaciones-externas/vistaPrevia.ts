@@ -33,6 +33,10 @@ const VISTA_PREVIA_POR_TIPO: Record<string, { titulo: string; descripcion: strin
     titulo: "Vecindar — Aviso para los vecinos",
     descripcion: "Un vecino avisó algo que está pasando en el barrio. Abrí Vecindar para ver el detalle.",
   },
+  CLIMA: {
+    titulo: "Vecindar — Reporte del clima",
+    descripcion: "Un vecino reportó cómo está el clima en el barrio. Abrí Vecindar para ver las fotos y dónde es.",
+  },
   RESUMEN: {
     titulo: "Vecindar — Novedades del barrio",
     descripcion: "Hay novedades cargadas en Vecindar. Abrí la app para verlas.",

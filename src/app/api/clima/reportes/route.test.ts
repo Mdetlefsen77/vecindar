@@ -54,7 +54,7 @@ describe("POST /api/clima/reportes", () => {
       autorId: 42,
       tipo: "GRANIZO",
       detalle: "Piedras chicas",
-      foto: null,
+      imagenes: [],
       latitud: -31.496,
       longitud: -64.2777,
       createdAt,
@@ -74,7 +74,7 @@ describe("POST /api/clima/reportes", () => {
       id: 9,
       tipo: "GRANIZO",
       detalle: "Piedras chicas",
-      foto: null,
+      imagenes: [],
       latitud: -31.496,
       longitud: -64.2777,
       createdAt: createdAt.toISOString(),
@@ -84,7 +84,7 @@ describe("POST /api/clima/reportes", () => {
         autorId: 42,
         tipo: "GRANIZO",
         detalle: "Piedras chicas",
-        foto: null,
+        imagenes: [],
         latitud: -31.496,
         longitud: -64.2777,
       },
@@ -212,7 +212,7 @@ describe("POST /api/clima/reportes", () => {
   const UUID = "0b9f3c1e-5d2a-4c7b-8e1f-123456789abc";
   const SUBIDA = `https://abc.supabase.co/storage/v1/object/public/images/${UUID}.jpg`;
 
-  describe("I-377 · foto", () => {
+  describe("I-377 · fotos (hasta 3)", () => {
     beforeEach(() => {
       vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://abc.supabase.co");
     });
@@ -220,24 +220,45 @@ describe("POST /api/clima/reportes", () => {
       vi.unstubAllEnvs();
     });
 
+    const subida = (n: number) =>
+      SUBIDA.replace(`${UUID}.jpg`, `${UUID.slice(0, -1)}${n}.jpg`);
+
     it.each([
-      ["ausente", undefined, null],
-      ["null", null, null],
-      ["la URL de la subida", SUBIDA, SUBIDA],
+      ["ausentes", undefined, []],
+      ["vacías", [], []],
+      ["una de la subida", [SUBIDA], [SUBIDA]],
+      [
+        "tres de la subida",
+        [subida(1), subida(2), subida(3)],
+        [subida(1), subida(2), subida(3)],
+      ],
     ])(
-      "la foto %s responde 201 con la foto guardada",
-      async (_caso, foto, guardada) => {
+      "las fotos %s responden 201 con las fotos guardadas",
+      async (_caso, imagenes, guardadas) => {
         eco();
 
-        const res = await POST(pedido({ ...base, foto }));
+        const res = await POST(pedido({ ...base, imagenes }));
 
         expect(res.status).toBe(201);
-        expect((await res.json()).foto).toBe(guardada);
+        expect((await res.json()).imagenes).toEqual(guardadas);
         expect(prisma.reporteClima.create).toHaveBeenCalledWith({
-          data: expect.objectContaining({ foto: guardada }),
+          data: expect.objectContaining({ imagenes: guardadas }),
         });
       },
     );
+
+    it("cuatro fotos responden 400 con el mensaje del tope y no guarda", async () => {
+      const res = await POST(
+        pedido({
+          ...base,
+          imagenes: [subida(1), subida(2), subida(3), subida(4)],
+        }),
+      );
+
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toBe("Podés subir hasta 3 fotos.");
+      expect(prisma.reporteClima.create).not.toHaveBeenCalled();
+    });
 
     it.each([
       [
@@ -245,8 +266,8 @@ describe("POST /api/clima/reportes", () => {
         `https://otro.example.com/storage/v1/object/public/images/${UUID}.jpg`,
       ],
       ["javascript:alert(1)", "javascript:alert(1)"],
-    ])("la foto %s responde 400 y no guarda", async (_caso, foto) => {
-      const res = await POST(pedido({ ...base, foto }));
+    ])("una foto con %s responde 400 y no guarda", async (_caso, foto) => {
+      const res = await POST(pedido({ ...base, imagenes: [SUBIDA, foto] }));
 
       expect(res.status).toBe(400);
       expect(prisma.reporteClima.create).not.toHaveBeenCalled();

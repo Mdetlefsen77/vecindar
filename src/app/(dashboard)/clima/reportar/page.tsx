@@ -13,7 +13,7 @@ export default function ReportarClimaPage() {
   const router = useRouter();
   const [tipo, setTipo] = useState<Tipo | null>(null);
   const [detalle, setDetalle] = useState("");
-  const [foto, setFoto] = useState<string | null>(null);
+  const [imagenes, setImagenes] = useState<string[]>([]);
   const [punto, setPunto] = useState<{ lat: number; lng: number } | null>(null);
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -29,7 +29,7 @@ export default function ReportarClimaPage() {
         body: JSON.stringify({
           tipo,
           detalle,
-          foto,
+          imagenes,
           latitud: punto?.lat,
           longitud: punto?.lng,
         }),
@@ -49,10 +49,28 @@ export default function ReportarClimaPage() {
 
   return (
     <div className="max-w-xl mx-auto px-4 py-6 space-y-5">
-      <Link href="/clima" className="text-gray-600 text-base">
+      <Link
+        href="/clima"
+        className={`inline-flex items-center min-h-[44px] -my-2 text-base font-semibold ${COLOR_CLIMA.enlace} rounded-lg focus-visible:outline-none focus-visible:ring-4 ${COLOR_CLIMA.foco}`}
+      >
         ← Pronóstico
       </Link>
-      <h1 className="text-2xl font-bold text-gray-900">Reportar el clima</h1>
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden="true"
+          className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 text-2xl ${COLOR_CLIMA.chip}`}
+        >
+          🌤️
+        </span>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">
+            Reportar el clima
+          </h1>
+          <p className="text-base text-gray-600">
+            Avisale al barrio qué está pasando y dónde.
+          </p>
+        </div>
+      </div>
       <form
         onSubmit={enviar}
         className="space-y-5 bg-white rounded-2xl border border-gray-200 p-4 sm:p-6"
@@ -68,7 +86,7 @@ export default function ReportarClimaPage() {
                 type="button"
                 onClick={() => setTipo(t)}
                 aria-pressed={tipo === t}
-                className={`min-h-[48px] px-3 py-2 rounded-xl border-2 text-sm font-semibold text-left transition-colors ${
+                className={`min-h-[52px] px-3 py-2 rounded-xl border-2 text-base font-semibold text-left transition-colors focus-visible:outline-none focus-visible:ring-4 ${COLOR_CLIMA.foco} ${
                   tipo === t
                     ? "border-blue-600 bg-blue-50 text-blue-800"
                     : "border-gray-200 text-gray-700 hover:border-blue-300"
@@ -92,7 +110,13 @@ export default function ReportarClimaPage() {
           />
         </label>
 
-        <ImageUpload label="Foto" value={foto} onChange={setFoto} />
+        <ImageUpload
+          label="Fotos"
+          multiple
+          maxFiles={3}
+          value={imagenes}
+          onChange={setImagenes}
+        />
 
         <fieldset>
           <legend className="text-sm font-semibold text-gray-700">
@@ -113,7 +137,7 @@ export default function ReportarClimaPage() {
         {error && (
           <p
             role="alert"
-            className="text-sm text-red-700 bg-red-50 rounded-lg px-4 py-2.5"
+            className="text-base text-red-700 bg-red-50 rounded-lg px-4 py-2.5"
           >
             {error}
           </p>
@@ -122,7 +146,7 @@ export default function ReportarClimaPage() {
         <button
           type="submit"
           disabled={enviando}
-          className="w-full min-h-[48px] bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-60"
+          className="w-full min-h-[52px] bg-blue-600 text-white text-lg font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-60"
         >
           {enviando ? "Enviando…" : "Enviar reporte"}
         </button>

@@ -582,6 +582,7 @@ enum TipoEventoPublicacion {
   PARTE_TURNO
   OFICIO
   AVISO
+  CLIMA
 }
 
 enum EstadoPublicacion {
@@ -934,7 +935,7 @@ model ReporteClima {
   autor     Usuario          @relation(fields: [autorId], references: [id], onDelete: Cascade)
   tipo      TipoReporteClima
   detalle   String?
-  foto      String?
+  imagenes  String[]         @default([])
   latitud   Float
   longitud  Float
   createdAt DateTime         @default(now())

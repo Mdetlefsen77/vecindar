@@ -153,7 +153,8 @@ export const TipoEventoPublicacion = {
   RESUMEN: 'RESUMEN',
   PARTE_TURNO: 'PARTE_TURNO',
   OFICIO: 'OFICIO',
-  AVISO: 'AVISO'
+  AVISO: 'AVISO',
+  CLIMA: 'CLIMA'
 } as const
 
 export type TipoEventoPublicacion = (typeof TipoEventoPublicacion)[keyof typeof TipoEventoPublicacion]
