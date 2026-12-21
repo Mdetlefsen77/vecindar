@@ -792,4 +792,24 @@ describe("AlertaSmn", () => {
     expect(pedidosDelIndice()).toBe(1);
     expect(siguiente).toContain("Alerta naranja por tormentas");
   });
+  it("I-405 · (CA-2, CA-5) con la alerta en caché, una visita posterior al expires en el mismo tramo no muestra cartel ni pide nada", async () => {
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T12:00:00-03:00",
+        expires: "2026-12-21T13:05:00-03:00",
+      }),
+    });
+
+    const antes = renderToStaticMarkup(await AlertaSmn());
+    const pedidos = vi.mocked(fetch).mock.calls.length;
+    vi.setSystemTime(new Date("2026-12-21T16:06:00Z"));
+    const despues = renderToStaticMarkup(await AlertaSmn());
+
+    expect(antes).toContain("Alerta naranja por tormentas");
+    expect(despues).not.toContain("Alerta");
+    expect(vi.mocked(fetch).mock.calls.length).toBe(pedidos);
+  });
 });
