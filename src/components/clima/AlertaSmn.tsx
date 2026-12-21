@@ -2,6 +2,8 @@ import { BARRIO_CENTER } from "@/lib/barrio/constantes";
 import { puntoEnPoligono } from "@/lib/barrio/geometria";
 
 const INDICE = "https://ssl.smn.gob.ar/CAP/AR.php";
+const URL_CAP =
+  /^https:\/\/ssl\.smn\.gob\.ar\/feeds\/CAP\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.xml$/;
 const ZONA = "America/Argentina/Cordoba";
 
 const hora = (fecha: Date) =>
@@ -105,7 +107,9 @@ const vale = (a: Alerta) => {
 
 export async function AlertaSmn() {
   const indice = await (await fetch(INDICE)).text();
-  const urls = [...indice.matchAll(/<link>([^<]*)<\/link>/g)].map((m) => m[1]!);
+  const urls = [...indice.matchAll(/<link>([^<]*)<\/link>/g)]
+    .map((m) => m[1]!)
+    .filter((url) => URL_CAP.test(url));
   const alertas = (
     await Promise.all(urls.map(async (url) => (await fetch(url)).text()))
   ).map(leer);

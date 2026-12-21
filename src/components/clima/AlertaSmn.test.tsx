@@ -530,4 +530,66 @@ describe("AlertaSmn", () => {
       expect(html).not.toContain("<b>");
     },
   );
+  const BASE = "https://ssl.smn.gob.ar/feeds/CAP";
+  const ALERTA_URL = cap({
+    severity: "Severe",
+    event: "Tormentas",
+    onset: "2026-12-21T12:00:00-03:00",
+    expires: "2026-12-21T23:00:00-03:00",
+  });
+  it.each([
+    `${BASE}/avisocortoplazo/a.xml`,
+    `${BASE}/xml_generados/a.xml`,
+    `${BASE}/ABC/a.xml`,
+    `${BASE}/abc/a.xml`,
+    `${BASE}/123/a.xml`,
+    `${BASE}/a_b/a.xml`,
+    `${BASE}/a-b/a.xml`,
+    `${BASE}/xml_generados/ABC.xml`,
+    `${BASE}/xml_generados/abc.xml`,
+    `${BASE}/xml_generados/123.xml`,
+    `${BASE}/xml_generados/a_b.xml`,
+    `${BASE}/xml_generados/a-b.xml`,
+  ])("U-113 · (seguridad) URL pedida: %s", async (url) => {
+    stubFetch({ [INDICE]: rss([url]), [url]: ALERTA_URL });
+
+    const html = renderToStaticMarkup(await AlertaSmn());
+
+    expect(html).toContain('role="status"');
+  });
+
+  it.each([
+    "http://ssl.smn.gob.ar/feeds/CAP/a/b.xml",
+    "https://evil.com/feeds/CAP/a/b.xml",
+    `https://sslXsmn.gob.ar/feeds/CAP/a/b.xml`,
+    `https://ssl.smnXgob.ar/feeds/CAP/a/b.xml`,
+    `https://ssl.smn.gobXar/feeds/CAP/a/b.xml`,
+    `${BASE}/a/bXxml`,
+    `https://ssl.smn.gob.ar.evil.com/feeds/CAP/a/b.xml`,
+    `https://ssl.smn.gob.ar@evil.com/feeds/CAP/a/b.xml`,
+    `https://ssl.smn.gob.ar:8080/feeds/CAP/a/b.xml`,
+    `https://ssl.smn.gob.ar/feeds/OTRA/a/b.xml`,
+    `${BASE}/b.xml`,
+    `${BASE}/a/c/b.xml`,
+    `${BASE}//b.xml`,
+    `${BASE}/a/.xml`,
+    `${BASE}/../b.xml`,
+    `${BASE}/%2e/b.xml`,
+    `${BASE}/á/b.xml`,
+    `${BASE}/a/á.xml`,
+    `${BASE}/a/b.c.xml`,
+    `${BASE}/a/b.xml?x=1`,
+    `${BASE}/a/b.xml#a`,
+    `${BASE}/a/b.xmlx`,
+    `${BASE}/a/b.XML`,
+    `x https://ssl.smn.gob.ar/feeds/CAP/a/b.xml`,
+    `${BASE}/a/b.xml\n`,
+  ])("U-113 · (seguridad) URL no pedida: %j", async (url) => {
+    stubFetch({ [INDICE]: rss([url]), [url]: ALERTA_URL });
+
+    const html = renderToStaticMarkup(await AlertaSmn());
+
+    expect(html).not.toContain('role="status"');
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
 });
