@@ -505,4 +505,29 @@ describe("AlertaSmn", () => {
     expect(html).toMatch(/>Alerta naranja por tormentas fuertes</);
     expect(html).toMatch(/>Hasta hoy a las 17:00</);
   });
+
+  it.each([
+    ["Fr&#xED;o extremo", "por frío extremo"],
+    ["Fr&#237;o", "por frío<"],
+    ["Lluvia &amp; viento", "por lluvia &amp; viento<"],
+    ["&lt;b&gt;", "por &lt;b&gt;<"],
+  ])(
+    "I-400 · entidades en el evento %s se ve como %s",
+    async (evento, esperado) => {
+      stubFetch({
+        [INDICE]: rss([URL_ALERTA]),
+        [URL_ALERTA]: cap({
+          severity: "Severe",
+          event: evento,
+          onset: "2026-12-21T12:00:00-03:00",
+          expires: "2026-12-21T23:00:00-03:00",
+        }),
+      });
+
+      const html = renderToStaticMarkup(await AlertaSmn());
+
+      expect(html).toContain(esperado);
+      expect(html).not.toContain("<b>");
+    },
+  );
 });

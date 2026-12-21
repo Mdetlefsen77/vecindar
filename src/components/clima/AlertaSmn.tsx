@@ -37,6 +37,17 @@ const etiqueta = (xml: string, nombre: string) =>
     new RegExp(`<(?:cap:)?${nombre}>([^<]*)</(?:cap:)?${nombre}>`),
   )?.[1] ?? "";
 
+const ENTIDADES: Record<string, string> = { amp: "&", lt: "<", gt: ">" };
+
+const decodificar = (texto: string) =>
+  texto.replace(
+    /&(?:#x([0-9A-Fa-f]+)|#(\d+)|(amp|lt|gt));/g,
+    (_, hex, dec, nombre) =>
+      nombre
+        ? ENTIDADES[nombre]!
+        : String.fromCodePoint(hex ? parseInt(hex, 16) : Number(dec)),
+  );
+
 const NIVELES: Record<
   string,
   { peso: number; palabra: string; clases: string }
@@ -67,7 +78,7 @@ const leer = (xml: string) => ({
   identifier: etiqueta(xml, "identifier"),
   references: etiqueta(xml, "references").split(/\s+/),
   nivel: NIVELES[etiqueta(xml, "severity")],
-  evento: etiqueta(xml, "event").toLowerCase(),
+  evento: decodificar(etiqueta(xml, "event")).toLowerCase(),
   inicio: new Date(etiqueta(xml, "onset") || etiqueta(xml, "sent")),
   fin: new Date(etiqueta(xml, "expires")),
   poligonos: [
