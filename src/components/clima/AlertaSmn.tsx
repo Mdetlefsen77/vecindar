@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { BARRIO_CENTER } from "@/lib/barrio/constantes";
 import { puntoEnPoligono } from "@/lib/barrio/geometria";
 
@@ -5,6 +6,7 @@ const INDICE = "https://ssl.smn.gob.ar/CAP/AR.php";
 const URL_CAP =
   /^https:\/\/ssl\.smn\.gob\.ar\/feeds\/CAP\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.xml$/;
 const MAX_PEDIDOS = 8;
+const TRAMO_MS = 10 * 60 * 1000;
 const ZONA = "America/Argentina/Cordoba";
 
 const hora = (fecha: Date) =>
@@ -104,18 +106,21 @@ const leer = (xml: string) => ({
 
 type Alerta = ReturnType<typeof leer>;
 
-const vale = (a: Alerta) => {
-  if (a.status !== "Actual") return false;
-  if (!MSG_TYPES.includes(a.msgType)) return false;
-  if (!a.nivel || !a.evento) return false;
-  if (isNaN(a.inicio.getTime())) return false;
-  if (!a.poligonos.some((p) => puntoEnPoligono(BARRIO_CENTER, p))) return false;
+const alcanzan = (a: Alerta) =>
+  a.status === "Actual" &&
+  MSG_TYPES.includes(a.msgType) &&
+  !!a.nivel &&
+  !!a.evento &&
+  !isNaN(a.inicio.getTime()) &&
+  a.poligonos.some((p) => puntoEnPoligono(BARRIO_CENTER, p));
+
+const vigente = (a: Alerta) => {
   const ahora = new Date();
   if (!(a.fin > ahora)) return false;
   return dia(a.inicio) <= dia(new Date(ahora.getTime() + DIA_MS));
 };
 
-export async function AlertaSmn() {
+async function bajar() {
   const indice = await (await fetch(INDICE, { redirect: "error" })).text();
   const urls = [...indice.matchAll(/<link>([^<]*)<\/link>/g)]
     .map((m) => m[1]!)
@@ -136,8 +141,21 @@ export async function AlertaSmn() {
       .filter((a) => a.status === "Actual" && REEMPLAZAN.includes(a.msgType))
       .flatMap((a) => a.references),
   );
-  const [alerta] = alertas
-    .filter((a) => !reemplazadas.has(a.identifier) && vale(a))
+  return alertas.filter((a) => !reemplazadas.has(a.identifier) && alcanzan(a));
+}
+
+async function alertasGuardadas() {
+  return unstable_cache(bajar, [
+    "alerta-smn",
+    String(Math.floor(Date.now() / TRAMO_MS)),
+  ])();
+}
+
+export async function AlertaSmn() {
+  const guardadas = await alertasGuardadas();
+  const [alerta] = guardadas
+    .map((a) => ({ ...a, inicio: new Date(a.inicio), fin: new Date(a.fin) }))
+    .filter(vigente)
     .sort(
       (a, b) =>
         b.nivel!.peso - a.nivel!.peso ||

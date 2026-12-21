@@ -2,6 +2,19 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AlertaSmn } from "@/components/clima/AlertaSmn";
 
+const almacen = new Map<string, string>();
+vi.mock("next/cache", () => ({
+  unstable_cache:
+    <T,>(fn: () => Promise<T>, claves: string[]) =>
+    async () => {
+      const clave = JSON.stringify(claves);
+      if (almacen.has(clave)) return JSON.parse(almacen.get(clave)!) as T;
+      const valor = await fn();
+      almacen.set(clave, JSON.stringify(valor));
+      return valor;
+    },
+}));
+
 const INDICE = "https://ssl.smn.gob.ar/CAP/AR.php";
 const URL_ALERTA =
   "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/tormenta.xml";
@@ -47,6 +60,7 @@ function stubFetch(mapa: Record<string, string>) {
 }
 
 beforeEach(() => {
+  almacen.clear();
   process.env.TZ = "UTC";
   vi.useFakeTimers();
   // 2026-12-21 13:00 en Córdoba
@@ -176,6 +190,7 @@ describe("AlertaSmn", () => {
 
     expect(html).toMatch(/<[^>]*text-base[^>]*>Hasta hoy a las 23:30</);
 
+    almacen.clear();
     stubFetch({
       [INDICE]: rss([URL_ALERTA]),
       [URL_ALERTA]: cap({
@@ -696,4 +711,45 @@ describe("AlertaSmn", () => {
       expect(html).not.toContain("roja");
     },
   );
+
+  it("I-404 · (CA-5) caché: dos visitas en el mismo tramo de 10 min piden el índice una vez y muestran el cartel; en el tramo siguiente se pide otra vez y se ve la alerta nueva", async () => {
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T15:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+      }),
+    });
+    const pedidosDelIndice = () =>
+      vi.mocked(fetch).mock.calls.filter(([url]) => url === INDICE).length;
+    const horario =
+      /<[^>]*text-base[^>]*>Desde hoy a las 15:00 hasta mañana a las 08:59</;
+
+    const primera = renderToStaticMarkup(await AlertaSmn());
+    vi.setSystemTime(new Date("2026-12-21T16:09:59.999Z"));
+    const segunda = renderToStaticMarkup(await AlertaSmn());
+
+    expect(pedidosDelIndice()).toBe(1);
+    for (const html of [primera, segunda]) {
+      expect(html).toContain("Alerta naranja por tormentas");
+      expect(html).toMatch(horario);
+    }
+
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Extreme",
+        event: "Granizo",
+        onset: "2026-12-21T15:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+      }),
+    });
+    vi.setSystemTime(new Date("2026-12-21T16:10:00Z"));
+    const tercera = renderToStaticMarkup(await AlertaSmn());
+
+    expect(pedidosDelIndice()).toBe(1);
+    expect(tercera).toContain("Alerta roja por granizo");
+  });
 });
