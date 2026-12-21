@@ -341,4 +341,30 @@ describe("AlertaSmn", () => {
       else expect(html).not.toContain('role="status"');
     },
   );
+  it.each([
+    ["la que alcanza va primera", true],
+    ["la que alcanza va segunda", false],
+  ])(
+    "I-415 · mismo identifier y contenido distinto: %s → aparece",
+    async (_caso, primera) => {
+      const base = {
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T08:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+        identifier: ID,
+      };
+      const alcanza = cap(base);
+      const lejos = cap({ ...base, polygons: [OTRA_ZONA] });
+      stubFetch({
+        [INDICE]: rss([URL_ALERTA, URL_OTRA]),
+        [URL_ALERTA]: primera ? alcanza : lejos,
+        [URL_OTRA]: primera ? lejos : alcanza,
+      });
+
+      const html = renderToStaticMarkup(await AlertaSmn());
+
+      expect(html).toContain('role="status"');
+    },
+  );
 });
