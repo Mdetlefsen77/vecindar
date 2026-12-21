@@ -71,4 +71,42 @@ describe("AlertaSmn", () => {
       /<[^>]*text-base[^>]*>Fuente: Servicio Meteorológico Nacional</,
     );
   });
+
+  const alertaDe = (severity: string) =>
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity,
+        event: "Tormentas",
+        onset: "2026-12-21T15:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+      }),
+    });
+
+  it.each([
+    ["Moderate", "amarilla", "border-amber-300 bg-amber-50 text-amber-900"],
+    ["Severe", "naranja", "border-orange-300 bg-orange-50 text-orange-900"],
+    ["Extreme", "roja", "border-red-300 bg-red-50 text-red-900"],
+  ])(
+    "I-393 · %s se ve como alerta %s con sus clases",
+    async (severity, palabra, clases) => {
+      alertaDe(severity);
+
+      const html = renderToStaticMarkup(await AlertaSmn());
+
+      expect(html).toContain(`Alerta ${palabra} por tormentas`);
+      expect(html).toContain(clases);
+    },
+  );
+
+  it.each(["Minor", "Unknown"])(
+    "I-393 · %s no muestra cartel",
+    async (severity) => {
+      alertaDe(severity);
+
+      const html = renderToStaticMarkup(await AlertaSmn());
+
+      expect(html).not.toContain('role="status"');
+    },
+  );
 });

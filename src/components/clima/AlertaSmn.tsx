@@ -11,19 +11,36 @@ const hora = (iso: string) =>
 const etiqueta = (xml: string, nombre: string) =>
   xml.match(new RegExp(`<${nombre}>([^<]*)</${nombre}>`))?.[1] ?? "";
 
+const NIVELES: Record<string, { palabra: string; clases: string }> = {
+  Moderate: {
+    palabra: "amarilla",
+    clases: "border-amber-300 bg-amber-50 text-amber-900",
+  },
+  Severe: {
+    palabra: "naranja",
+    clases: "border-orange-300 bg-orange-50 text-orange-900",
+  },
+  Extreme: {
+    palabra: "roja",
+    clases: "border-red-300 bg-red-50 text-red-900",
+  },
+};
+
 export async function AlertaSmn() {
   const indice = await (await fetch(INDICE)).text();
   const url = indice.match(/<link>([^<]*)<\/link>/)![1]!;
   const xml = await (await fetch(url)).text();
+  const nivel = NIVELES[etiqueta(xml, "severity")];
+  if (!nivel) return null;
   const evento = etiqueta(xml, "event").toLowerCase();
 
   return (
     <div
       role="status"
-      className="rounded-2xl border border-orange-300 bg-orange-50 text-orange-900 px-4 py-3"
+      className={`rounded-2xl border ${nivel.clases} px-4 py-3`}
     >
       <span className="block text-lg font-bold leading-snug">
-        Alerta naranja por {evento}
+        Alerta {nivel.palabra} por {evento}
       </span>
       <span className="block text-base">
         Desde hoy a las {hora(etiqueta(xml, "onset"))} hasta mañana a las{" "}
