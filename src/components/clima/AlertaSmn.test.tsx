@@ -6,6 +6,11 @@ const INDICE = "https://ssl.smn.gob.ar/CAP/AR.php";
 const URL_ALERTA =
   "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/tormenta.xml";
 
+const DENTRO =
+  "-31.40,-64.40 -31.40,-64.15 -31.60,-64.15 -31.60,-64.40 -31.40,-64.40";
+const OTRA_ZONA =
+  "-34.40,-58.40 -34.40,-58.15 -34.60,-58.15 -34.60,-58.40 -34.40,-58.40";
+
 const rss = (urls: string[]) =>
   `<?xml version="1.0"?><rss version="2.0"><channel>${urls
     .map((u) => `<item><link>${u}</link></item>`)
@@ -16,12 +21,13 @@ const cap = (o: {
   event: string;
   onset: string;
   expires: string;
+  polygons?: string[];
 }) =>
   `<?xml version="1.0"?><alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
 <identifier>x.1</identifier><status>Actual</status><msgType>Alert</msgType>
 <info><event>${o.event}</event><severity>${o.severity}</severity>
 <onset>${o.onset}</onset><expires>${o.expires}</expires>
-<area><polygon>-31.40,-64.40 -31.40,-64.15 -31.60,-64.15 -31.60,-64.40 -31.40,-64.40</polygon></area>
+<area>${(o.polygons ?? [DENTRO]).map((p) => `<polygon>${p}</polygon>`).join("")}</area>
 </info></alert>`;
 
 function stubFetch(mapa: Record<string, string>) {
@@ -216,6 +222,27 @@ describe("AlertaSmn", () => {
         event: "Tormentas",
         onset,
         expires,
+      }),
+    });
+
+    const html = renderToStaticMarkup(await AlertaSmn());
+
+    if (aparece) expect(html).toContain('role="status"');
+    else expect(html).not.toContain('role="status"');
+  });
+
+  it.each([
+    ["un polígono de otra zona", [OTRA_ZONA], false],
+    ["dos polígonos y el barrio solo en el segundo", [OTRA_ZONA, DENTRO], true],
+  ])("I-395 · zona: %s", async (_caso, polygons, aparece) => {
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T08:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+        polygons,
       }),
     });
 

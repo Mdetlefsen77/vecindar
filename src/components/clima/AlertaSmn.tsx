@@ -1,3 +1,6 @@
+import { BARRIO_CENTER } from "@/lib/barrio/constantes";
+import { puntoEnPoligono } from "@/lib/barrio/geometria";
+
 const INDICE = "https://ssl.smn.gob.ar/CAP/AR.php";
 const ZONA = "America/Argentina/Cordoba";
 
@@ -53,6 +56,13 @@ export async function AlertaSmn() {
   const xml = await (await fetch(url)).text();
   const nivel = NIVELES[etiqueta(xml, "severity")];
   if (!nivel) return null;
+  const poligonos = [...xml.matchAll(/<polygon>([^<]*)<\/polygon>/g)].map((m) =>
+    m[1]!
+      .trim()
+      .split(/\s+/)
+      .map((par) => par.split(",").map(Number) as [number, number]),
+  );
+  if (!poligonos.some((p) => puntoEnPoligono(BARRIO_CENTER, p))) return null;
   const ahora = new Date();
   const inicio = new Date(etiqueta(xml, "onset"));
   const fin = new Date(etiqueta(xml, "expires"));
