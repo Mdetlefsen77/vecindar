@@ -22,9 +22,11 @@ const cap = (o: {
   onset: string;
   expires: string;
   polygons?: string[];
+  status?: string;
+  msgType?: string;
 }) =>
   `<?xml version="1.0"?><alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
-<identifier>x.1</identifier><status>Actual</status><msgType>Alert</msgType>
+<identifier>x.1</identifier><status>${o.status ?? "Actual"}</status><msgType>${o.msgType ?? "Alert"}</msgType>
 <info><event>${o.event}</event><severity>${o.severity}</severity>
 <onset>${o.onset}</onset><expires>${o.expires}</expires>
 <area>${(o.polygons ?? [DENTRO]).map((p) => `<polygon>${p}</polygon>`).join("")}</area>
@@ -243,6 +245,35 @@ describe("AlertaSmn", () => {
         onset: "2026-12-21T08:00:00-03:00",
         expires: "2026-12-22T08:59:59-03:00",
         polygons,
+      }),
+    });
+
+    const html = renderToStaticMarkup(await AlertaSmn());
+
+    if (aparece) expect(html).toContain('role="status"');
+    else expect(html).not.toContain('role="status"');
+  });
+
+  it.each([
+    ["status", "Actual", true],
+    ["status", "Exercise", false],
+    ["status", "System", false],
+    ["status", "Test", false],
+    ["status", "Draft", false],
+    ["msgType", "Alert", true],
+    ["msgType", "Update", true],
+    ["msgType", "Cancel", false],
+    ["msgType", "Ack", false],
+    ["msgType", "Error", false],
+  ])("I-396 · %s %s", async (campo, valor, aparece) => {
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T08:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+        [campo]: valor,
       }),
     });
 

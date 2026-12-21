@@ -50,10 +50,14 @@ const NIVELES: Record<string, { palabra: string; clases: string }> = {
   },
 };
 
+const MSG_TYPES = ["Alert", "Update"];
+
 export async function AlertaSmn() {
   const indice = await (await fetch(INDICE)).text();
   const url = indice.match(/<link>([^<]*)<\/link>/)![1]!;
   const xml = await (await fetch(url)).text();
+  if (etiqueta(xml, "status") !== "Actual") return null;
+  if (!MSG_TYPES.includes(etiqueta(xml, "msgType"))) return null;
   const nivel = NIVELES[etiqueta(xml, "severity")];
   if (!nivel) return null;
   const poligonos = [...xml.matchAll(/<polygon>([^<]*)<\/polygon>/g)].map((m) =>
