@@ -1,0 +1,74 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AlertaSmn } from "@/components/clima/AlertaSmn";
+
+const INDICE = "https://ssl.smn.gob.ar/CAP/AR.php";
+const URL_ALERTA =
+  "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/tormenta.xml";
+
+const rss = (urls: string[]) =>
+  `<?xml version="1.0"?><rss version="2.0"><channel>${urls
+    .map((u) => `<item><link>${u}</link></item>`)
+    .join("")}</channel></rss>`;
+
+const cap = (o: {
+  severity: string;
+  event: string;
+  onset: string;
+  expires: string;
+}) =>
+  `<?xml version="1.0"?><alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+<identifier>x.1</identifier><status>Actual</status><msgType>Alert</msgType>
+<info><event>${o.event}</event><severity>${o.severity}</severity>
+<onset>${o.onset}</onset><expires>${o.expires}</expires>
+<area><polygon>-31.40,-64.40 -31.40,-64.15 -31.60,-64.15 -31.60,-64.40 -31.40,-64.40</polygon></area>
+</info></alert>`;
+
+function stubFetch(mapa: Record<string, string>) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      const cuerpo = mapa[url];
+      return cuerpo === undefined
+        ? new Response("no", { status: 404 })
+        : new Response(cuerpo, { status: 200 });
+    }),
+  );
+}
+
+beforeEach(() => {
+  process.env.TZ = "UTC";
+  vi.useFakeTimers();
+  // 2026-12-21 13:00 en Córdoba
+  vi.setSystemTime(new Date("2026-12-21T16:00:00Z"));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("AlertaSmn", () => {
+  it("I-392 · cartel de una alerta Severe de tormentas que contiene al barrio", async () => {
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T15:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+      }),
+    });
+
+    const html = renderToStaticMarkup(await AlertaSmn());
+
+    expect(html).toContain('role="status"');
+    expect(html).toMatch(/<[^>]*text-lg[^>]*>Alerta naranja por tormentas</);
+    expect(html).toMatch(
+      /<[^>]*text-base[^>]*>Desde hoy a las 15:00 hasta mañana a las 08:59</,
+    );
+    expect(html).toMatch(
+      /<[^>]*text-base[^>]*>Fuente: Servicio Meteorológico Nacional</,
+    );
+  });
+});
