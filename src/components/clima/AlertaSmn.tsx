@@ -37,9 +37,6 @@ const etiqueta = (xml: string, nombre: string) =>
     new RegExp(`<(?:cap:)?${nombre}>([^<]*)</(?:cap:)?${nombre}>`),
   )?.[1] ?? "";
 
-const inicioDe = (xml: string) =>
-  etiqueta(xml, "onset") || etiqueta(xml, "sent");
-
 const NIVELES: Record<
   string,
   { peso: number; palabra: string; clases: string }
@@ -62,71 +59,73 @@ const NIVELES: Record<
 };
 
 const MSG_TYPES = ["Alert", "Update"];
+const REEMPLAZAN = ["Alert", "Update", "Cancel"];
 
-const vale = (xml: string) => {
-  if (etiqueta(xml, "status") !== "Actual") return false;
-  if (!MSG_TYPES.includes(etiqueta(xml, "msgType"))) return false;
-  if (!NIVELES[etiqueta(xml, "severity")]) return false;
-  const poligonos = [
+const leer = (xml: string) => ({
+  status: etiqueta(xml, "status"),
+  msgType: etiqueta(xml, "msgType"),
+  identifier: etiqueta(xml, "identifier"),
+  references: etiqueta(xml, "references").split(/\s+/),
+  nivel: NIVELES[etiqueta(xml, "severity")],
+  evento: etiqueta(xml, "event").toLowerCase(),
+  inicio: new Date(etiqueta(xml, "onset") || etiqueta(xml, "sent")),
+  fin: new Date(etiqueta(xml, "expires")),
+  poligonos: [
     ...xml.matchAll(/<(?:cap:)?polygon>([^<]*)<\/(?:cap:)?polygon>/g),
   ].map((m) =>
     m[1]!
       .trim()
       .split(/\s+/)
       .map((par) => par.split(",").map(Number) as [number, number]),
-  );
-  if (!poligonos.some((p) => puntoEnPoligono(BARRIO_CENTER, p))) return false;
-  const ahora = new Date();
-  const inicio = new Date(inicioDe(xml));
-  const fin = new Date(etiqueta(xml, "expires"));
-  if (!(fin > ahora)) return false;
-  return dia(inicio) <= dia(new Date(ahora.getTime() + DIA_MS));
-};
+  ),
+});
 
-const REEMPLAZAN = ["Alert", "Update", "Cancel"];
+type Alerta = ReturnType<typeof leer>;
+
+const vale = (a: Alerta) => {
+  if (a.status !== "Actual") return false;
+  if (!MSG_TYPES.includes(a.msgType)) return false;
+  if (!a.nivel) return false;
+  if (!a.poligonos.some((p) => puntoEnPoligono(BARRIO_CENTER, p))) return false;
+  const ahora = new Date();
+  if (!(a.fin > ahora)) return false;
+  return dia(a.inicio) <= dia(new Date(ahora.getTime() + DIA_MS));
+};
 
 export async function AlertaSmn() {
   const indice = await (await fetch(INDICE)).text();
   const urls = [...indice.matchAll(/<link>([^<]*)<\/link>/g)].map((m) => m[1]!);
-  const xmls = await Promise.all(
-    urls.map(async (url) => (await fetch(url)).text()),
-  );
+  const alertas = (
+    await Promise.all(urls.map(async (url) => (await fetch(url)).text()))
+  ).map(leer);
   const reemplazadas = new Set(
-    xmls
-      .filter(
-        (x) =>
-          etiqueta(x, "status") === "Actual" &&
-          REEMPLAZAN.includes(etiqueta(x, "msgType")),
-      )
-      .flatMap((x) => etiqueta(x, "references").split(/\s+/)),
+    alertas
+      .filter((a) => a.status === "Actual" && REEMPLAZAN.includes(a.msgType))
+      .flatMap((a) => a.references),
   );
-  const [xml] = xmls
-    .filter((x) => !reemplazadas.has(etiqueta(x, "identifier")) && vale(x))
+  const [alerta] = alertas
+    .filter((a) => !reemplazadas.has(a.identifier) && vale(a))
     .sort(
       (a, b) =>
-        NIVELES[etiqueta(b, "severity")]!.peso -
-          NIVELES[etiqueta(a, "severity")]!.peso ||
-        Date.parse(inicioDe(a)) - Date.parse(inicioDe(b)) ||
-        Date.parse(etiqueta(b, "expires")) - Date.parse(etiqueta(a, "expires")),
+        b.nivel!.peso - a.nivel!.peso ||
+        a.inicio.getTime() - b.inicio.getTime() ||
+        b.fin.getTime() - a.fin.getTime(),
     );
-  if (!xml) return null;
-  const nivel = NIVELES[etiqueta(xml, "severity")]!;
+  if (!alerta) return null;
+  const { nivel, evento, inicio, fin } = alerta;
   const ahora = new Date();
-  const inicio = new Date(inicioDe(xml));
-  const fin = new Date(etiqueta(xml, "expires"));
   const horario =
     inicio <= ahora
       ? `Hasta ${cuando(fin, ahora)}`
       : `Desde ${cuando(inicio, ahora)} hasta ${cuando(fin, ahora)}`;
-  const evento = etiqueta(xml, "event").toLowerCase();
 
   return (
     <div
       role="status"
-      className={`rounded-2xl border ${nivel.clases} px-4 py-3`}
+      className={`rounded-2xl border ${nivel!.clases} px-4 py-3`}
     >
       <span className="block text-lg font-bold leading-snug">
-        Alerta {nivel.palabra} por {evento}
+        Alerta {nivel!.palabra} por {evento}
       </span>
       <span className="block text-base">{horario}</span>
       <span className="block text-base">
