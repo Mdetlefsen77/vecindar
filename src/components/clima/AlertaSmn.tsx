@@ -51,6 +51,14 @@ const decodificar = (texto: string) =>
         : String.fromCodePoint(hex ? parseInt(hex, 16) : Number(dec)),
   );
 
+const evento = (xml: string) => {
+  try {
+    return decodificar(etiqueta(xml, "event")).toLowerCase();
+  } catch {
+    return "";
+  }
+};
+
 const NIVELES: Record<
   string,
   { peso: number; palabra: string; clases: string }
@@ -81,17 +89,17 @@ const leer = (xml: string) => ({
   identifier: etiqueta(xml, "identifier"),
   references: etiqueta(xml, "references").split(/\s+/),
   nivel: NIVELES[etiqueta(xml, "severity")],
-  evento: decodificar(etiqueta(xml, "event")).toLowerCase(),
+  evento: evento(xml),
   inicio: new Date(etiqueta(xml, "onset") || etiqueta(xml, "sent")),
   fin: new Date(etiqueta(xml, "expires")),
-  poligonos: [
-    ...xml.matchAll(/<(?:cap:)?polygon>([^<]*)<\/(?:cap:)?polygon>/g),
-  ].map((m) =>
-    m[1]!
-      .trim()
-      .split(/\s+/)
-      .map((par) => par.split(",").map(Number) as [number, number]),
-  ),
+  poligonos: [...xml.matchAll(/<(?:cap:)?polygon>([^<]*)<\/(?:cap:)?polygon>/g)]
+    .map((m) =>
+      m[1]!
+        .trim()
+        .split(/\s+/)
+        .map((par) => par.split(",").map(Number) as [number, number]),
+    )
+    .filter((p) => p.every((par) => par.every(Number.isFinite))),
 });
 
 type Alerta = ReturnType<typeof leer>;
@@ -99,7 +107,8 @@ type Alerta = ReturnType<typeof leer>;
 const vale = (a: Alerta) => {
   if (a.status !== "Actual") return false;
   if (!MSG_TYPES.includes(a.msgType)) return false;
-  if (!a.nivel) return false;
+  if (!a.nivel || !a.evento) return false;
+  if (isNaN(a.inicio.getTime())) return false;
   if (!a.poligonos.some((p) => puntoEnPoligono(BARRIO_CENTER, p))) return false;
   const ahora = new Date();
   if (!(a.fin > ahora)) return false;

@@ -638,4 +638,62 @@ describe("AlertaSmn", () => {
     expect(maximo).toBe(8);
     expect(pedidas.sort()).toEqual([...urls].sort());
   });
+
+  it.each([
+    ["sin polígono", { polygons: [] }, undefined],
+    [
+      "polígono con un par no numérico",
+      { polygons: [`${DENTRO} abc,def`] },
+      undefined,
+    ],
+    [
+      "sin event",
+      { event: "" },
+      (x: string) => x.replace(/<event><\/event>/, ""),
+    ],
+    [
+      "sin expires",
+      {},
+      (x: string) => x.replace(/<expires>[^<]*<\/expires>/, ""),
+    ],
+    ["expires que no es fecha", { expires: "mañana" }, undefined],
+    [
+      "sin onset ni sent",
+      {},
+      (x: string) => x.replace(/<onset>[^<]*<\/onset>/, ""),
+    ],
+    ["entidad fuera de rango", { event: "Fr&#x110000;o" }, undefined],
+  ] as [
+    string,
+    Partial<Parameters<typeof cap>[0]>,
+    ((x: string) => string) | undefined,
+  ][])(
+    "I-403 · (CA-4) alerta mal formada (%s) junto a una válida: se ve solo la válida, sin error",
+    async (_nombre, cambios, ajustar) => {
+      const MALA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/mala.xml";
+      const xmlMala = cap({
+        severity: "Extreme",
+        event: "Granizo",
+        onset: "2026-12-21T15:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+        identifier: "mala.1",
+        ...cambios,
+      });
+      stubFetch({
+        [INDICE]: rss([MALA, URL_ALERTA]),
+        [MALA]: ajustar ? ajustar(xmlMala) : xmlMala,
+        [URL_ALERTA]: cap({
+          severity: "Moderate",
+          event: "Tormentas",
+          onset: "2026-12-21T15:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+        }),
+      });
+
+      const html = renderToStaticMarkup(await AlertaSmn());
+
+      expect(html).toContain("Alerta amarilla por tormentas");
+      expect(html).not.toContain("roja");
+    },
+  );
 });
