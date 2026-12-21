@@ -124,6 +124,7 @@ async function bajar() {
   const respuesta = await fetch(INDICE, { redirect: "error" });
   if (!respuesta.ok) throw new Error(`índice SMN: ${respuesta.status}`);
   const indice = await respuesta.text();
+  if (!indice.includes("<rss")) throw new Error("índice SMN: no es RSS");
   const urls = [...indice.matchAll(/<link>([^<]*)<\/link>/g)]
     .map((m) => m[1]!)
     .filter((url) => URL_CAP.test(url));

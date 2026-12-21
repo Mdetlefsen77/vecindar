@@ -824,6 +824,39 @@ describe("AlertaSmn", () => {
     expect(siguiente).toContain("Alerta naranja por tormentas");
     error.mockRestore();
   });
+  it.each([
+    {
+      caso: "fetch rechaza",
+      indice: () => Promise.reject(new TypeError("fetch failed")),
+      falla: true,
+    },
+    {
+      caso: "200 con HTML sin <rss",
+      indice: async () =>
+        new Response("<html><body>Mantenimiento</body></html>", {
+          status: 200,
+        }),
+      falla: true,
+    },
+    {
+      caso: "200 con RSS sin alertas",
+      indice: async () => new Response(rss([]), { status: 200 }),
+      falla: false,
+    },
+  ])(
+    "I-407 · (CA-6) falla del índice ($caso): sin cartel ni excepción; console.error y no se guarda solo si es falla",
+    async ({ indice, falla }) => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      vi.stubGlobal("fetch", vi.fn(indice));
+
+      const resultado = await AlertaSmn();
+
+      expect(resultado).toBeNull();
+      expect(error).toHaveBeenCalledTimes(falla ? 1 : 0);
+      expect(almacen.size).toBe(falla ? 0 : 1);
+      error.mockRestore();
+    },
+  );
   it("I-405 · (CA-2, CA-5) con la alerta en caché, una visita posterior al expires en el mismo tramo no muestra cartel ni pide nada", async () => {
     stubFetch({
       [INDICE]: rss([URL_ALERTA]),
