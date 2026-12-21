@@ -607,4 +607,35 @@ describe("AlertaSmn", () => {
       [URL_ALERTA, { redirect: "error" }],
     ]);
   });
+  it("I-402 · (CA-4) con 20 alertas en el índice, nunca hay más de 8 pedidos abiertos, sí llega a haber 8 y se piden las 20", async () => {
+    const urls = Array.from(
+      { length: 20 },
+      (_, i) => `https://ssl.smn.gob.ar/feeds/CAP/xml_generados/a${i}.xml`,
+    );
+    let abiertos = 0;
+    let maximo = 0;
+    const pedidas: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url === INDICE) return new Response(rss(urls), { status: 200 });
+        pedidas.push(url);
+        abiertos++;
+        maximo = Math.max(maximo, abiertos);
+        await new Promise((r) => setTimeout(r, 10));
+        abiertos--;
+        return new Response(ALERTA_URL, { status: 200 });
+      }),
+    );
+
+    let listo = false;
+    const render = AlertaSmn().then(() => {
+      listo = true;
+    });
+    while (!listo) await vi.advanceTimersByTimeAsync(10);
+    await render;
+
+    expect(maximo).toBe(8);
+    expect(pedidas.sort()).toEqual([...urls].sort());
+  });
 });

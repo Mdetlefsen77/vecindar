@@ -4,6 +4,7 @@ import { puntoEnPoligono } from "@/lib/barrio/geometria";
 const INDICE = "https://ssl.smn.gob.ar/CAP/AR.php";
 const URL_CAP =
   /^https:\/\/ssl\.smn\.gob\.ar\/feeds\/CAP\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.xml$/;
+const MAX_PEDIDOS = 8;
 const ZONA = "America/Argentina/Cordoba";
 
 const hora = (fecha: Date) =>
@@ -110,11 +111,17 @@ export async function AlertaSmn() {
   const urls = [...indice.matchAll(/<link>([^<]*)<\/link>/g)]
     .map((m) => m[1]!)
     .filter((url) => URL_CAP.test(url));
-  const alertas = (
-    await Promise.all(
-      urls.map(async (url) => (await fetch(url, { redirect: "error" })).text()),
-    )
-  ).map(leer);
+  const xmls: string[] = [];
+  let siguiente = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(MAX_PEDIDOS, urls.length) }, async () => {
+      while (siguiente < urls.length) {
+        const i = siguiente++;
+        xmls[i] = await (await fetch(urls[i]!, { redirect: "error" })).text();
+      }
+    }),
+  );
+  const alertas = xmls.map(leer);
   const reemplazadas = new Set(
     alertas
       .filter((a) => a.status === "Actual" && REEMPLAZAN.includes(a.msgType))
