@@ -35,16 +35,22 @@ const cuando = (fecha: Date, ahora: Date) => {
 const etiqueta = (xml: string, nombre: string) =>
   xml.match(new RegExp(`<${nombre}>([^<]*)</${nombre}>`))?.[1] ?? "";
 
-const NIVELES: Record<string, { palabra: string; clases: string }> = {
+const NIVELES: Record<
+  string,
+  { peso: number; palabra: string; clases: string }
+> = {
   Moderate: {
+    peso: 1,
     palabra: "amarilla",
     clases: "border-amber-300 bg-amber-50 text-amber-900",
   },
   Severe: {
+    peso: 2,
     palabra: "naranja",
     clases: "border-orange-300 bg-orange-50 text-orange-900",
   },
   Extreme: {
+    peso: 3,
     palabra: "roja",
     clases: "border-red-300 bg-red-50 text-red-900",
   },
@@ -87,9 +93,15 @@ export async function AlertaSmn() {
       )
       .flatMap((x) => etiqueta(x, "references").split(/\s+/)),
   );
-  const xml = xmls.find(
-    (x) => !reemplazadas.has(etiqueta(x, "identifier")) && vale(x),
-  );
+  const [xml] = xmls
+    .filter((x) => !reemplazadas.has(etiqueta(x, "identifier")) && vale(x))
+    .sort(
+      (a, b) =>
+        NIVELES[etiqueta(b, "severity")]!.peso -
+          NIVELES[etiqueta(a, "severity")]!.peso ||
+        Date.parse(etiqueta(a, "onset")) - Date.parse(etiqueta(b, "onset")) ||
+        Date.parse(etiqueta(b, "expires")) - Date.parse(etiqueta(a, "expires")),
+    );
   if (!xml) return null;
   const nivel = NIVELES[etiqueta(xml, "severity")]!;
   const ahora = new Date();

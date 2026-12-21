@@ -195,6 +195,105 @@ describe("AlertaSmn", () => {
 
   it.each([
     [
+      "naranja de mañana le gana a amarilla de hoy",
+      [
+        [
+          "Moderate",
+          "Amarilla",
+          "2026-12-21T08:00:00-03:00",
+          "2026-12-22T20:00:00-03:00",
+        ],
+        [
+          "Severe",
+          "Naranja",
+          "2026-12-22T08:00:00-03:00",
+          "2026-12-22T10:00:00-03:00",
+        ],
+      ],
+      "naranja por naranja",
+    ],
+    [
+      "entre dos naranjas, la que empieza antes",
+      [
+        [
+          "Severe",
+          "Tarde",
+          "2026-12-21T15:00:00-03:00",
+          "2026-12-23T20:00:00-03:00",
+        ],
+        [
+          "Severe",
+          "Temprano",
+          "2026-12-21T14:00:00-03:00",
+          "2026-12-22T10:00:00-03:00",
+        ],
+      ],
+      "naranja por temprano",
+    ],
+    [
+      "con mismo nivel e inicio, la que termina más tarde",
+      [
+        [
+          "Severe",
+          "Corta",
+          "2026-12-21T14:00:00-03:00",
+          "2026-12-22T10:00:00-03:00",
+        ],
+        [
+          "Severe",
+          "Larga",
+          "2026-12-21T14:00:00-03:00",
+          "2026-12-22T20:00:00-03:00",
+        ],
+      ],
+      "naranja por larga",
+    ],
+    [
+      "roja le gana a naranja",
+      [
+        [
+          "Severe",
+          "Naranja",
+          "2026-12-21T14:00:00-03:00",
+          "2026-12-22T20:00:00-03:00",
+        ],
+        [
+          "Extreme",
+          "Roja",
+          "2026-12-22T08:00:00-03:00",
+          "2026-12-22T10:00:00-03:00",
+        ],
+      ],
+      "roja por roja",
+    ],
+  ])("U-112 · orden: %s", async (_caso, alertas, titulo) => {
+    const urls = alertas.map(
+      (_, i) => `https://ssl.smn.gob.ar/feeds/CAP/xml_generados/a${i}.xml`,
+    );
+    stubFetch({
+      [INDICE]: rss(urls),
+      ...Object.fromEntries(
+        alertas.map(([severity, event, onset, expires], i) => [
+          urls[i]!,
+          cap({
+            severity: severity!,
+            event: event!,
+            onset: onset!,
+            expires: expires!,
+            identifier: `x.${i}`,
+          }),
+        ]),
+      ),
+    });
+
+    const html = renderToStaticMarkup(await AlertaSmn());
+
+    expect(html.toLowerCase()).toMatch(new RegExp(`alerta ${titulo}<`));
+    expect(html.match(/role="status"/g)).toHaveLength(1);
+  });
+
+  it.each([
+    [
       "vence 1 ms después de ahora",
       "2026-12-21T08:00:00-03:00",
       "2026-12-21T13:00:00.001-03:00",
