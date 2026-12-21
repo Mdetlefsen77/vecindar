@@ -466,4 +466,25 @@ describe("AlertaSmn", () => {
       expect(html).toContain('role="status"');
     },
   );
+  it("I-398 · la misma alerta en dos archivos (Llanura y Patagonia) muestra un solo cartel", async () => {
+    const llanura =
+      "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/llanura.xml";
+    const patagonia =
+      "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/patagonia.xml";
+    const alerta = cap({
+      severity: "Severe",
+      event: "Tormentas",
+      onset: "2026-12-21T12:00:00-03:00",
+      expires: "2026-12-21T23:00:00-03:00",
+    });
+    stubFetch({
+      [INDICE]: rss([llanura, patagonia]),
+      [llanura]: alerta,
+      [patagonia]: alerta,
+    });
+
+    const html = renderToStaticMarkup(await AlertaSmn());
+
+    expect(html.match(/role="status"/g)).toHaveLength(1);
+  });
 });
