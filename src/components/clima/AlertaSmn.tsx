@@ -144,11 +144,18 @@ async function bajar() {
   return alertas.filter((a) => !reemplazadas.has(a.identifier) && alcanzan(a));
 }
 
-async function alertasGuardadas() {
-  return unstable_cache(bajar, [
-    "alerta-smn",
-    String(Math.floor(Date.now() / TRAMO_MS)),
-  ])();
+const enCurso = new Map<string, Promise<Awaited<ReturnType<typeof bajar>>>>();
+
+function alertasGuardadas() {
+  const tramo = String(Math.floor(Date.now() / TRAMO_MS));
+  let bajada = enCurso.get(tramo);
+  if (!bajada) {
+    bajada = unstable_cache(bajar, ["alerta-smn", tramo])();
+    enCurso.set(tramo, bajada);
+    const soltar = () => enCurso.delete(tramo);
+    bajada.then(soltar, soltar);
+  }
+  return bajada;
 }
 
 export async function AlertaSmn() {

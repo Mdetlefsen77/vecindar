@@ -752,4 +752,44 @@ describe("AlertaSmn", () => {
     expect(pedidosDelIndice()).toBe(1);
     expect(tercera).toContain("Alerta roja por granizo");
   });
+  it("I-416 · (CA-5) dos visitas simultáneas sin caché piden el índice una vez y muestran el cartel; si esa bajada falla, ninguna lo muestra y la visita siguiente vuelve a pedir", async () => {
+    const mapa = {
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T15:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+      }),
+    };
+    const pedidosDelIndice = () =>
+      vi.mocked(fetch).mock.calls.filter(([url]) => url === INDICE).length;
+
+    stubFetch(mapa);
+    const [a, b] = await Promise.all([AlertaSmn(), AlertaSmn()]);
+
+    expect(pedidosDelIndice()).toBe(1);
+    for (const r of [a, b]) {
+      expect(renderToStaticMarkup(r)).toContain("Alerta naranja por tormentas");
+    }
+
+    almacen.clear();
+    vi.setSystemTime(new Date("2026-12-21T16:10:00Z"));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("sin red");
+      }),
+    );
+    const fallidas = await Promise.allSettled([AlertaSmn(), AlertaSmn()]);
+
+    expect(pedidosDelIndice()).toBe(1);
+    expect(fallidas.map((f) => f.status)).toEqual(["rejected", "rejected"]);
+
+    stubFetch(mapa);
+    const siguiente = renderToStaticMarkup(await AlertaSmn());
+
+    expect(pedidosDelIndice()).toBe(1);
+    expect(siguiente).toContain("Alerta naranja por tormentas");
+  });
 });
