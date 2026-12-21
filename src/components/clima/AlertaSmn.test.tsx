@@ -182,4 +182,46 @@ describe("AlertaSmn", () => {
       /<[^>]*text-base[^>]*>Hasta el miércoles 23 a las 23:30</,
     );
   });
+
+  it.each([
+    [
+      "vence 1 ms después de ahora",
+      "2026-12-21T08:00:00-03:00",
+      "2026-12-21T13:00:00.001-03:00",
+      true,
+    ],
+    [
+      "vence justo ahora",
+      "2026-12-21T08:00:00-03:00",
+      "2026-12-21T13:00:00-03:00",
+      false,
+    ],
+    [
+      "empieza mañana 23:59:59",
+      "2026-12-22T23:59:59-03:00",
+      "2026-12-23T08:59:59-03:00",
+      true,
+    ],
+    [
+      "empieza pasado mañana 00:00",
+      "2026-12-23T00:00:00-03:00",
+      "2026-12-23T08:59:59-03:00",
+      false,
+    ],
+  ])("I-394 · vigencia: %s", async (_caso, onset, expires, aparece) => {
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset,
+        expires,
+      }),
+    });
+
+    const html = renderToStaticMarkup(await AlertaSmn());
+
+    if (aparece) expect(html).toContain('role="status"');
+    else expect(html).not.toContain('role="status"');
+  });
 });

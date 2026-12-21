@@ -60,6 +60,8 @@ export async function AlertaSmn() {
     inicio <= ahora
       ? `Hasta ${cuando(fin, ahora)}`
       : `Desde ${cuando(inicio, ahora)} hasta ${cuando(fin, ahora)}`;
+  if (!(fin > ahora)) return null;
+  if (dia(inicio) > dia(new Date(ahora.getTime() + DIA_MS))) return null;
   const evento = etiqueta(xml, "event").toLowerCase();
 
   return (
