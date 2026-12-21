@@ -1,14 +1,14 @@
 const INDICE = "https://ssl.smn.gob.ar/CAP/AR.php";
+const ZONA = "America/Argentina/Cordoba";
 
 const hora = (fecha: Date) =>
   new Intl.DateTimeFormat("es-AR", {
-    timeZone: "America/Argentina/Cordoba",
+    timeZone: ZONA,
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
   }).format(fecha);
 
-const ZONA = "America/Argentina/Cordoba";
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 const dia = (fecha: Date) =>
