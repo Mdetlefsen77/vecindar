@@ -106,12 +106,14 @@ const vale = (a: Alerta) => {
 };
 
 export async function AlertaSmn() {
-  const indice = await (await fetch(INDICE)).text();
+  const indice = await (await fetch(INDICE, { redirect: "error" })).text();
   const urls = [...indice.matchAll(/<link>([^<]*)<\/link>/g)]
     .map((m) => m[1]!)
     .filter((url) => URL_CAP.test(url));
   const alertas = (
-    await Promise.all(urls.map(async (url) => (await fetch(url)).text()))
+    await Promise.all(
+      urls.map(async (url) => (await fetch(url, { redirect: "error" })).text()),
+    )
   ).map(leer);
   const reemplazadas = new Set(
     alertas

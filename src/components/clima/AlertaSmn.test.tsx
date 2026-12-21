@@ -592,4 +592,19 @@ describe("AlertaSmn", () => {
     expect(html).not.toContain('role="status"');
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+  it("I-401 · (seguridad) el índice trae una URL válida y una de otro host: fetch no recibe la segunda y todo pedido lleva redirect error", async () => {
+    const OTRO = "https://evil.com/feeds/CAP/xml_generados/tormenta.xml";
+    stubFetch({
+      [INDICE]: `<?xml version="1.0"?><rss version="2.0"><channel><link>${INDICE}</link><item><link>${URL_ALERTA}</link></item><item><link>${OTRO}</link></item></channel></rss>`,
+      [URL_ALERTA]: ALERTA_URL,
+      [OTRO]: ALERTA_URL,
+    });
+
+    renderToStaticMarkup(await AlertaSmn());
+
+    expect(vi.mocked(fetch).mock.calls).toEqual([
+      [INDICE, { redirect: "error" }],
+      [URL_ALERTA, { redirect: "error" }],
+    ]);
+  });
 });
