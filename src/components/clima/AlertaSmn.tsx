@@ -52,21 +52,46 @@ const NIVELES: Record<string, { palabra: string; clases: string }> = {
 
 const MSG_TYPES = ["Alert", "Update"];
 
-export async function AlertaSmn() {
-  const indice = await (await fetch(INDICE)).text();
-  const url = indice.match(/<link>([^<]*)<\/link>/)![1]!;
-  const xml = await (await fetch(url)).text();
-  if (etiqueta(xml, "status") !== "Actual") return null;
-  if (!MSG_TYPES.includes(etiqueta(xml, "msgType"))) return null;
-  const nivel = NIVELES[etiqueta(xml, "severity")];
-  if (!nivel) return null;
+const vale = (xml: string) => {
+  if (etiqueta(xml, "status") !== "Actual") return false;
+  if (!MSG_TYPES.includes(etiqueta(xml, "msgType"))) return false;
+  if (!NIVELES[etiqueta(xml, "severity")]) return false;
   const poligonos = [...xml.matchAll(/<polygon>([^<]*)<\/polygon>/g)].map((m) =>
     m[1]!
       .trim()
       .split(/\s+/)
       .map((par) => par.split(",").map(Number) as [number, number]),
   );
-  if (!poligonos.some((p) => puntoEnPoligono(BARRIO_CENTER, p))) return null;
+  if (!poligonos.some((p) => puntoEnPoligono(BARRIO_CENTER, p))) return false;
+  const ahora = new Date();
+  const inicio = new Date(etiqueta(xml, "onset"));
+  const fin = new Date(etiqueta(xml, "expires"));
+  if (!(fin > ahora)) return false;
+  return dia(inicio) <= dia(new Date(ahora.getTime() + DIA_MS));
+};
+
+const REEMPLAZAN = ["Alert", "Update", "Cancel"];
+
+export async function AlertaSmn() {
+  const indice = await (await fetch(INDICE)).text();
+  const urls = [...indice.matchAll(/<link>([^<]*)<\/link>/g)].map((m) => m[1]!);
+  const xmls = await Promise.all(
+    urls.map(async (url) => (await fetch(url)).text()),
+  );
+  const reemplazadas = new Set(
+    xmls
+      .filter(
+        (x) =>
+          etiqueta(x, "status") === "Actual" &&
+          REEMPLAZAN.includes(etiqueta(x, "msgType")),
+      )
+      .flatMap((x) => etiqueta(x, "references").split(/\s+/)),
+  );
+  const xml = xmls.find(
+    (x) => !reemplazadas.has(etiqueta(x, "identifier")) && vale(x),
+  );
+  if (!xml) return null;
+  const nivel = NIVELES[etiqueta(xml, "severity")]!;
   const ahora = new Date();
   const inicio = new Date(etiqueta(xml, "onset"));
   const fin = new Date(etiqueta(xml, "expires"));
@@ -74,8 +99,6 @@ export async function AlertaSmn() {
     inicio <= ahora
       ? `Hasta ${cuando(fin, ahora)}`
       : `Desde ${cuando(inicio, ahora)} hasta ${cuando(fin, ahora)}`;
-  if (!(fin > ahora)) return null;
-  if (dia(inicio) > dia(new Date(ahora.getTime() + DIA_MS))) return null;
   const evento = etiqueta(xml, "event").toLowerCase();
 
   return (

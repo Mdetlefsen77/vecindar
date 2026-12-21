@@ -24,9 +24,11 @@ const cap = (o: {
   polygons?: string[];
   status?: string;
   msgType?: string;
+  identifier?: string;
+  references?: string;
 }) =>
   `<?xml version="1.0"?><alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
-<identifier>x.1</identifier><status>${o.status ?? "Actual"}</status><msgType>${o.msgType ?? "Alert"}</msgType>
+<identifier>${o.identifier ?? "x.1"}</identifier><status>${o.status ?? "Actual"}</status><msgType>${o.msgType ?? "Alert"}</msgType>${o.references === undefined ? "" : `<references>${o.references}</references>`}
 <info><event>${o.event}</event><severity>${o.severity}</severity>
 <onset>${o.onset}</onset><expires>${o.expires}</expires>
 <area>${(o.polygons ?? [DENTRO]).map((p) => `<polygon>${p}</polygon>`).join("")}</area>
@@ -282,4 +284,61 @@ describe("AlertaSmn", () => {
     if (aparece) expect(html).toContain('role="status"');
     else expect(html).not.toContain('role="status"');
   });
+
+  const ID = "urn:oid:2.49.0.1.32.0.2026.12.21.09.02.02.33";
+  const URL_OTRA =
+    "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/reemplazo.xml";
+
+  it.each([
+    [
+      "un Update que ya no alcanza al barrio",
+      { msgType: "Update", polygons: [OTRA_ZONA] },
+      ID,
+      false,
+    ],
+    ["un Cancel", { msgType: "Cancel" }, ID, false],
+    [
+      "en segundo lugar de dos referencias",
+      { msgType: "Update", polygons: [OTRA_ZONA] },
+      `urn:oid:otra ${ID}`,
+      false,
+    ],
+    ["una de status Test", { status: "Test", polygons: [OTRA_ZONA] }, ID, true],
+    ["un Ack", { msgType: "Ack", polygons: [OTRA_ZONA] }, ID, true],
+    ["un Error", { msgType: "Error", polygons: [OTRA_ZONA] }, ID, true],
+    [
+      "la forma real, sin el número final",
+      { msgType: "Update", polygons: [OTRA_ZONA] },
+      "urn:oid:2.49.0.1.32.0.2026.12.21.09.02.02",
+      true,
+    ],
+  ])(
+    "I-397 · reemplazo: citada por %s",
+    async (_caso, otra, references, aparece) => {
+      stubFetch({
+        [INDICE]: rss([URL_ALERTA, URL_OTRA]),
+        [URL_ALERTA]: cap({
+          severity: "Severe",
+          event: "Tormentas",
+          onset: "2026-12-21T08:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+          identifier: ID,
+        }),
+        [URL_OTRA]: cap({
+          severity: "Severe",
+          event: "Tormentas",
+          onset: "2026-12-21T08:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+          identifier: "urn:oid:otra.1",
+          references,
+          ...otra,
+        }),
+      });
+
+      const html = renderToStaticMarkup(await AlertaSmn());
+
+      if (aparece) expect(html).toContain('role="status"');
+      else expect(html).not.toContain('role="status"');
+    },
+  );
 });
