@@ -33,7 +33,12 @@ const cuando = (fecha: Date, ahora: Date) => {
 };
 
 const etiqueta = (xml: string, nombre: string) =>
-  xml.match(new RegExp(`<${nombre}>([^<]*)</${nombre}>`))?.[1] ?? "";
+  xml.match(
+    new RegExp(`<(?:cap:)?${nombre}>([^<]*)</(?:cap:)?${nombre}>`),
+  )?.[1] ?? "";
+
+const inicioDe = (xml: string) =>
+  etiqueta(xml, "onset") || etiqueta(xml, "sent");
 
 const NIVELES: Record<
   string,
@@ -62,7 +67,9 @@ const vale = (xml: string) => {
   if (etiqueta(xml, "status") !== "Actual") return false;
   if (!MSG_TYPES.includes(etiqueta(xml, "msgType"))) return false;
   if (!NIVELES[etiqueta(xml, "severity")]) return false;
-  const poligonos = [...xml.matchAll(/<polygon>([^<]*)<\/polygon>/g)].map((m) =>
+  const poligonos = [
+    ...xml.matchAll(/<(?:cap:)?polygon>([^<]*)<\/(?:cap:)?polygon>/g),
+  ].map((m) =>
     m[1]!
       .trim()
       .split(/\s+/)
@@ -70,7 +77,7 @@ const vale = (xml: string) => {
   );
   if (!poligonos.some((p) => puntoEnPoligono(BARRIO_CENTER, p))) return false;
   const ahora = new Date();
-  const inicio = new Date(etiqueta(xml, "onset"));
+  const inicio = new Date(inicioDe(xml));
   const fin = new Date(etiqueta(xml, "expires"));
   if (!(fin > ahora)) return false;
   return dia(inicio) <= dia(new Date(ahora.getTime() + DIA_MS));
@@ -99,13 +106,13 @@ export async function AlertaSmn() {
       (a, b) =>
         NIVELES[etiqueta(b, "severity")]!.peso -
           NIVELES[etiqueta(a, "severity")]!.peso ||
-        Date.parse(etiqueta(a, "onset")) - Date.parse(etiqueta(b, "onset")) ||
+        Date.parse(inicioDe(a)) - Date.parse(inicioDe(b)) ||
         Date.parse(etiqueta(b, "expires")) - Date.parse(etiqueta(a, "expires")),
     );
   if (!xml) return null;
   const nivel = NIVELES[etiqueta(xml, "severity")]!;
   const ahora = new Date();
-  const inicio = new Date(etiqueta(xml, "onset"));
+  const inicio = new Date(inicioDe(xml));
   const fin = new Date(etiqueta(xml, "expires"));
   const horario =
     inicio <= ahora

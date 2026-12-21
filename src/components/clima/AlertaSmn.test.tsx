@@ -487,4 +487,22 @@ describe("AlertaSmn", () => {
 
     expect(html.match(/role="status"/g)).toHaveLength(1);
   });
+
+  it("I-399 · aviso a corto plazo real: con prefijo cap:, sin onset y con sent muestra el cartel", async () => {
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<cap:alert xmlns:cap="urn:oasis:names:tc:emergency:cap:1.2">
+<cap:identifier>urn:oid:2.49.0.1.32.0.2026.12.21.12.30.00.1</cap:identifier>
+<cap:status>Actual</cap:status><cap:msgType>Alert</cap:msgType>
+<cap:sent>2026-12-21T12:30:00-03:00</cap:sent>
+<cap:info><cap:event>TORMENTAS FUERTES</cap:event><cap:severity>Severe</cap:severity>
+<cap:expires>2026-12-21T17:00:00-03:00</cap:expires>
+<cap:area><cap:polygon>${DENTRO}</cap:polygon></cap:area>
+</cap:info></cap:alert>`;
+    stubFetch({ [INDICE]: rss([URL_ALERTA]), [URL_ALERTA]: xml });
+
+    const html = renderToStaticMarkup(await AlertaSmn());
+
+    expect(html).toMatch(/>Alerta naranja por tormentas fuertes</);
+    expect(html).toMatch(/>Hasta hoy a las 17:00</);
+  });
 });
