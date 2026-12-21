@@ -150,4 +150,36 @@ describe("AlertaSmn", () => {
 
     expect(html).toMatch(new RegExp(`<[^>]*text-base[^>]*>${esperado}</`));
   });
+  it("U-111 · (regresión) el horario usa la zona de Córdoba", async () => {
+    vi.setSystemTime(new Date("2026-12-22T01:00:00Z"));
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T20:00:00-03:00",
+        expires: "2026-12-22T02:30:00Z",
+      }),
+    });
+
+    const html = renderToStaticMarkup(await AlertaSmn());
+
+    expect(html).toMatch(/<[^>]*text-base[^>]*>Hasta hoy a las 23:30</);
+
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T20:00:00-03:00",
+        expires: "2026-12-24T02:30:00Z",
+      }),
+    });
+
+    const html2 = renderToStaticMarkup(await AlertaSmn());
+
+    expect(html2).toMatch(
+      /<[^>]*text-base[^>]*>Hasta el miércoles 23 a las 23:30</,
+    );
+  });
 });
