@@ -781,16 +781,48 @@ describe("AlertaSmn", () => {
         throw new Error("sin red");
       }),
     );
-    const fallidas = await Promise.allSettled([AlertaSmn(), AlertaSmn()]);
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fallidas = await Promise.all([AlertaSmn(), AlertaSmn()]);
+    error.mockRestore();
 
     expect(pedidosDelIndice()).toBe(1);
-    expect(fallidas.map((f) => f.status)).toEqual(["rejected", "rejected"]);
+    expect(fallidas).toEqual([null, null]);
 
     stubFetch(mapa);
     const siguiente = renderToStaticMarkup(await AlertaSmn());
 
     expect(pedidosDelIndice()).toBe(1);
     expect(siguiente).toContain("Alerta naranja por tormentas");
+  });
+  it("I-406 · (CA-5, CA-6) el índice responde 500: sin cartel y console.error; la visita siguiente en el mismo tramo vuelve a pedir y muestra la alerta", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const pedidosDelIndice = () =>
+      vi.mocked(fetch).mock.calls.filter(([url]) => url === INDICE).length;
+
+    stubFetch({});
+    vi.mocked(fetch).mockImplementation(
+      async () => new Response("caído", { status: 500 }),
+    );
+    const primera = await AlertaSmn();
+
+    expect(primera).toBeNull();
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(pedidosDelIndice()).toBe(1);
+
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T15:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+      }),
+    });
+    const siguiente = renderToStaticMarkup(await AlertaSmn());
+
+    expect(pedidosDelIndice()).toBe(1);
+    expect(siguiente).toContain("Alerta naranja por tormentas");
+    error.mockRestore();
   });
   it("I-405 · (CA-2, CA-5) con la alerta en caché, una visita posterior al expires en el mismo tramo no muestra cartel ni pide nada", async () => {
     stubFetch({

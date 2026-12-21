@@ -121,7 +121,9 @@ const vigente = (a: Alerta) => {
 };
 
 async function bajar() {
-  const indice = await (await fetch(INDICE, { redirect: "error" })).text();
+  const respuesta = await fetch(INDICE, { redirect: "error" });
+  if (!respuesta.ok) throw new Error(`índice SMN: ${respuesta.status}`);
+  const indice = await respuesta.text();
   const urls = [...indice.matchAll(/<link>([^<]*)<\/link>/g)]
     .map((m) => m[1]!)
     .filter((url) => URL_CAP.test(url));
@@ -159,7 +161,13 @@ function alertasGuardadas() {
 }
 
 export async function AlertaSmn() {
-  const guardadas = await alertasGuardadas();
+  let guardadas: Awaited<ReturnType<typeof bajar>>;
+  try {
+    guardadas = await alertasGuardadas();
+  } catch (e) {
+    console.error("AlertaSmn: no se pudo bajar el índice", e);
+    return null;
+  }
   const [alerta] = guardadas
     .map((a) => ({ ...a, inicio: new Date(a.inicio), fin: new Date(a.fin) }))
     .filter(vigente)
