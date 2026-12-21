@@ -1,12 +1,33 @@
 const INDICE = "https://ssl.smn.gob.ar/CAP/AR.php";
 
-const hora = (iso: string) =>
+const hora = (fecha: Date) =>
   new Intl.DateTimeFormat("es-AR", {
     timeZone: "America/Argentina/Cordoba",
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-  }).format(new Date(iso));
+  }).format(fecha);
+
+const ZONA = "America/Argentina/Cordoba";
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+const dia = (fecha: Date) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(fecha);
+
+const cuando = (fecha: Date, ahora: Date) => {
+  const d = dia(fecha);
+  if (d === dia(ahora)) return `hoy a las ${hora(fecha)}`;
+  if (d === dia(new Date(ahora.getTime() + DIA_MS)))
+    return `mañana a las ${hora(fecha)}`;
+  const nombre = new Intl.DateTimeFormat("es-AR", {
+    timeZone: ZONA,
+    weekday: "long",
+    day: "numeric",
+  })
+    .format(fecha)
+    .replace(",", "");
+  return `el ${nombre} a las ${hora(fecha)}`;
+};
 
 const etiqueta = (xml: string, nombre: string) =>
   xml.match(new RegExp(`<${nombre}>([^<]*)</${nombre}>`))?.[1] ?? "";
@@ -32,6 +53,13 @@ export async function AlertaSmn() {
   const xml = await (await fetch(url)).text();
   const nivel = NIVELES[etiqueta(xml, "severity")];
   if (!nivel) return null;
+  const ahora = new Date();
+  const inicio = new Date(etiqueta(xml, "onset"));
+  const fin = new Date(etiqueta(xml, "expires"));
+  const horario =
+    inicio <= ahora
+      ? `Hasta ${cuando(fin, ahora)}`
+      : `Desde ${cuando(inicio, ahora)} hasta ${cuando(fin, ahora)}`;
   const evento = etiqueta(xml, "event").toLowerCase();
 
   return (
@@ -42,10 +70,7 @@ export async function AlertaSmn() {
       <span className="block text-lg font-bold leading-snug">
         Alerta {nivel.palabra} por {evento}
       </span>
-      <span className="block text-base">
-        Desde hoy a las {hora(etiqueta(xml, "onset"))} hasta mañana a las{" "}
-        {hora(etiqueta(xml, "expires"))}
-      </span>
+      <span className="block text-base">{horario}</span>
       <span className="block text-base">
         Fuente: Servicio Meteorológico Nacional
       </span>

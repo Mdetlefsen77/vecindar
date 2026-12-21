@@ -109,4 +109,45 @@ describe("AlertaSmn", () => {
       expect(html).not.toContain('role="status"');
     },
   );
+
+  it.each([
+    [
+      "ya empezada",
+      "2026-12-21T08:00:00-03:00",
+      "2026-12-22T08:59:59-03:00",
+      "Hasta mañana a las 08:59",
+    ],
+    [
+      "empieza justo ahora",
+      "2026-12-21T13:00:00-03:00",
+      "2026-12-22T08:59:59-03:00",
+      "Hasta mañana a las 08:59",
+    ],
+    [
+      "futura de mañana",
+      "2026-12-22T00:00:00-03:00",
+      "2026-12-23T08:59:59-03:00",
+      "Desde mañana a las 00:00 hasta el miércoles 23 a las 08:59",
+    ],
+    [
+      "termina hoy 23:59:59",
+      "2026-12-21T08:00:00-03:00",
+      "2026-12-21T23:59:59-03:00",
+      "Hasta hoy a las 23:59",
+    ],
+  ])("U-110 · horario: %s", async (_caso, onset, expires, esperado) => {
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset,
+        expires,
+      }),
+    });
+
+    const html = renderToStaticMarkup(await AlertaSmn());
+
+    expect(html).toMatch(new RegExp(`<[^>]*text-base[^>]*>${esperado}</`));
+  });
 });
