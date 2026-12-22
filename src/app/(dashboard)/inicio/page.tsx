@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma/client";
 import { getUserId } from "@/lib/api/guard";
 import { Suspense } from "react";
 import Link from "next/link";
+import { AlertaSmn } from "@/components/clima/AlertaSmn";
 import { TarjetaClima } from "@/components/clima/TarjetaClima";
 import { TarjetaEncuesta } from "@/components/encuesta/TarjetaEncuesta";
 import { rondaActual } from "@/lib/encuesta";
@@ -366,6 +367,10 @@ export default async function InicioPage() {
           </span>
         </Link>
       )}
+
+      <Suspense fallback={null}>
+        <AlertaSmn />
+      </Suspense>
 
       <Suspense fallback={null}>
         <TarjetaClima />

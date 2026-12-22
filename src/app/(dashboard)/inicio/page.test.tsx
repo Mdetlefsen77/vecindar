@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import { use } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { respuestas } = vi.hoisted(() => ({
+const { respuestas, cartel } = vi.hoisted(() => ({
   respuestas: new Set<string>(),
+  cartel: { suspendido: false },
 }));
 
 vi.mock("@/lib/auth", () => ({
@@ -17,7 +19,13 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 vi.mock("@/components/clima/TarjetaClima", () => ({
-  TarjetaClima: () => null,
+  TarjetaClima: () => <p>MARCA-TARJETA</p>,
+}));
+vi.mock("@/components/clima/AlertaSmn", () => ({
+  AlertaSmn: () => {
+    if (cartel.suspendido) use(new Promise(() => {}));
+    return <p>MARCA-CARTEL</p>;
+  },
 }));
 vi.mock("@/components/crecimiento/InvitarVecino", () => ({
   default: () => null,
@@ -241,5 +249,39 @@ describe("/inicio · textos chicos", () => {
     expect(vacio).toBeDefined();
     expect(vacio!.classList.contains("text-gray-700")).toBe(true);
     expect(vacio!.classList.contains("text-gray-500")).toBe(false);
+  });
+});
+
+describe("/inicio · cartel del SMN", () => {
+  it("I-410 con un incidente activo el orden es incidente, cartel, tarjeta y SOS", async () => {
+    vi.mocked(prisma.incidente.count).mockResolvedValue(1);
+    vi.mocked(prisma.incidente.findFirst).mockResolvedValue({
+      id: 5,
+      tipo: "ROBO",
+      ubicacionText: "Calle 1",
+      createdAt: new Date(),
+      lote: null,
+    } as never);
+    const html = renderToStaticMarkup(await InicioPage());
+    const orden = [
+      "Incidente activo: Robo",
+      "MARCA-CARTEL",
+      "MARCA-TARJETA",
+      "Botón de pánico",
+    ].map((t) => html.indexOf(t));
+    expect(orden.every((i) => i >= 0)).toBe(true);
+    expect(orden).toEqual([...orden].sort((a, b) => a - b));
+  });
+
+  it("I-412 con el cartel suspendido para siempre /inicio muestra el SOS y la tarjeta del clima", async () => {
+    cartel.suspendido = true;
+    try {
+      const html = renderToStaticMarkup(await InicioPage());
+      expect(html).toContain("Botón de pánico");
+      expect(html).toContain("MARCA-TARJETA");
+      expect(html).not.toContain("MARCA-CARTEL");
+    } finally {
+      cartel.suspendido = false;
+    }
   });
 });

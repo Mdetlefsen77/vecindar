@@ -2,6 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { Suspense } from "react";
+import { AlertaSmn } from "@/components/clima/AlertaSmn";
 import { AvisoClimaFuerte } from "@/components/clima/AvisoClimaFuerte";
 import CompartirEnGrupo from "@/components/notificaciones-externas/CompartirEnGrupo";
 import { prisma } from "@/lib/prisma/client";
@@ -30,8 +32,14 @@ export default async function ClimaPage() {
   const base = process.env.OPEN_METEO_URL ?? "https://api.open-meteo.com";
   const clave = process.env.OPEN_METEO_API_KEY;
   const apikey = clave ? `&apikey=${clave}` : "";
+  const cartel = (
+    <Suspense fallback={null}>
+      <AlertaSmn />
+    </Suspense>
+  );
   const error = (
-    <div className="max-w-2xl mx-auto px-4 py-6">
+    <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
+      {cartel}
       <div className="rounded-2xl bg-white border border-gray-200 shadow-sm px-4 py-4 space-y-2">
         <p className="text-lg font-semibold text-gray-900">
           No pudimos traer el pronóstico, probá más tarde
@@ -176,6 +184,7 @@ export default async function ClimaPage() {
           <h1 className="text-2xl font-bold text-gray-900">Pronóstico</h1>
         </div>
       </div>
+      {cartel}
       {aviso && <AvisoClimaFuerte aviso={aviso} />}
       <section className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">

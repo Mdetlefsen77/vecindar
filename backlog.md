@@ -1,6 +1,6 @@
 # Backlog · Vecindar
 
-HU-01..05: clima en el inicio. HU-06 en adelante: pendientes de `pendientes.md`, por tandas (tanda 1: HU-06..09; tanda 2: HU-10..12; tanda 3: HU-13..18). HU-19..28: tanda 4, arreglos de UX/UI del relevamiento del 2026-12-01. HU-29..31: tanda 5. HU-32..43: tanda 6, estética de cuenta y encuesta, módulo de clima y El Niño. HU-44: alertas del SMN.
+HU-01..05: clima en el inicio. HU-06 en adelante: pendientes de `pendientes.md`, por tandas (tanda 1: HU-06..09; tanda 2: HU-10..12; tanda 3: HU-13..18). HU-19..28: tanda 4, arreglos de UX/UI del relevamiento del 2026-12-01. HU-29..31: tanda 5. HU-32..43: tanda 6, estética de cuenta y encuesta, módulo de clima y El Niño. HU-44: alertas del SMN. HU-45: falla parcial del SMN contra la vigencia (pendiente de HU-44).
 
 ## Decisiones del MVP
 **Clima (HU-01..05)**
@@ -345,12 +345,17 @@ Como **admin** quiero **borrar una nota vieja o equivocada** para **que en El Ni
 - `DELETE /api/el-nino/[id]` como admin → la nota deja de verse; con otro rol → `403`; una nota que no existe → `404`.
 - En `/el-nino`, el admin ve un botón para borrar cada nota, con confirmación; los demás no lo ven.
 
-## HU-44 · La alerta del SMN para el barrio se ve en el inicio
+## ✅ HU-44 · La alerta del SMN para el barrio se ve en el inicio
 Como **vecino** quiero **ver si el Servicio Meteorológico Nacional tiene una alerta para el barrio** para **guardar el auto y prepararme antes de que llegue la tormenta**.
 - Con una alerta del SMN cuyo polígono contiene al barrio y que no venció, `/inicio` y `/clima` muestran un cartel con el nivel escrito (amarilla, naranja o roja), el evento, desde y hasta cuándo, y "Fuente: Servicio Meteorológico Nacional". Va antes del aviso de clima fuerte de Open-Meteo.
 - Una alerta de otra zona, vencida o cancelada no aparece, aunque la respuesta venga de la caché. Una repetida en el feed aparece una sola vez.
 - Con varias alertas para el barrio se muestra la de mayor nivel; a igual nivel, la que empieza antes.
 - Si el SMN falla o tarda, las dos páginas cargan igual, sin el cartel, y esa falla no queda en caché como "sin alertas". El cartel no demora el resto del inicio.
+
+## HU-45 · Una falla parcial del SMN no esconde la alerta por la vigencia
+Como **vecino** quiero **que una falla suelta del SMN no esconda una alerta para el barrio** para **no quedarme sin aviso por un archivo caído**.
+- _Pendiente de HU-44:_ (seguridad) si falla una alerta suelta (un `500`, un corte o un redirect) y la única que alcanza al barrio no está vigente (empieza pasado mañana o ya venció), hoy se guarda como éxito y durante el tramo de 10 minutos no se ve nada ni queda `console.error`. Tiene que contar como falla: sin cartel, `console.error`, nada guardado y la visita siguiente vuelve a pedir. Test propuesto: con el reloj en 2026-12-21 13:00, una `Severe` que alcanza con `onset` 2026-12-23T09:00 y otra que responde `500`, dos visitas en el mismo tramo; otra fila con la que alcanza ya vencida. Mutación: volver a `fallas && !alcanzadas.length` (`src/components/clima/AlertaSmn.tsx`). Corrección sugerida por el barrido: `fallas && !alcanzadas.some(vigente)`.
+- _Pendiente de HU-44:_ (hardening) `references` vacío o con espacios al principio da `[""]` y una alerta sin `<identifier>` queda "reemplazada". CAP exige `identifier`; decidir si se filtra el vacío.
 
 ## Notas
 - 2026-11-04 · (HU-05) En el plan Hobby de Vercel los crons son solo diarios: la push sale a una hora fija, así que una tormenta que se forma en el día puede no avisarse a tiempo. Hay que elegir la hora en `/story HU-05`.
@@ -468,3 +473,5 @@ Como **vecino** quiero **ver si el Servicio Meteorológico Nacional tiene una al
 - 2026-12-11 · (HU-38, seguridad) Hardening del barrido de `POST /api/clima/reportes` (sin hallazgo): (1) `fotoDeLaSubida` no comprueba que la foto la haya subido el mismo autor (también en avisos; las fotos ya son públicas en el bucket); (2) un usuario borrado con JWT vigente pasa `requireSession` (`guard.ts:43`, `cuenta === null`) y el `create` falla por la FK con un 500 sin manejar; (3) la transacción con el advisory lock usa el timeout por defecto de Prisma: con muchos POST simultáneos del mismo autor, los que esperan pueden dar 500 en vez de 429 (falla cerrado).
 - 2026-12-11 · (HU-38, UX) Jerarquía de los rótulos de formulario: los `legend`/rótulos van en `text-sm` (14 px) en `/clima/reportar`, `avisos/nuevo` e `ImageUpload`, pero en `/clima/reportar` la instrucción y el estado del mapa pasaron a `text-base` (UX-12), así que "¿Dónde?" queda más chico que su contenido. Decidir para todo el sistema si los rótulos pasan a `text-base` (UX-15). También: el borde `border-gray-200` de los botones de tipo no elegidos mide 1.24:1 sobre blanco (patrón compartido con `avisos/nuevo`).
 - 2026-12-18 · (fuera de tanda, pedido del navigator) Los reportes de clima se comparten por WhatsApp como avisos y partes (`tipoEvento: "CLIMA"`, link reutilizable a `/clima#reporte-<id>`, solo mientras el reporte tiene menos de 24 h) y aceptan hasta 3 fotos (`reportes_clima.foto` pasó a `imagenes text[]`, la migración copia la foto existente). Más ajustes de estilo en `/clima` y `/clima/reportar`.
+- 2026-12-22 · (HU-44, seguridad) Hardening del barrido de `AlertaSmn` (sin hallazgo): `respuesta.text()` y `alerta.text()` no tienen tope de largo y la cantidad de `<link>` del índice tampoco (`src/components/clima/AlertaSmn.tsx`); solo lo acota el plazo de 8 s y solo importa si alguien altera el feed del SMN.
+- 2026-12-22 · (HU-44) Deuda vista de pasada en `AlertaSmn`: el `console.error` dice "no se pudo bajar el índice" pero también cubre fallas de alertas y el plazo; `decodificar` no decodifica `&quot;` ni `&apos;`; en `AlertaSmn.test.tsx`, I-402 espera con `while (!listo)` y `.then` (giraría si el componente lanza; `.finally` lo evita), la tabla de I-408 tiene un campo `previo` sin uso y la tabla de fallas que rechazan está duplicada entre I-418 e I-420.
