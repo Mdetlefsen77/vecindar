@@ -1080,6 +1080,21 @@ describe("AlertaSmn", () => {
       error.mockRestore();
     },
   );
+  it('I-421 · (CA-1) el ⚠️ del cartel lleva aria-hidden="true"', async () => {
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T15:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+      }),
+    });
+
+    const html = renderToStaticMarkup(await AlertaSmn());
+
+    expect(html).toMatch(/<span[^>]*aria-hidden="true"[^>]*>⚠️<\/span>/);
+  });
   it("I-406 · (CA-5, CA-6) el índice responde 500: sin cartel y console.error; la visita siguiente en el mismo tramo vuelve a pedir y muestra la alerta", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const pedidosDelIndice = () =>
