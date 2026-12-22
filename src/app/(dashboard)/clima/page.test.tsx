@@ -1,3 +1,4 @@
+import { use } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -8,8 +9,13 @@ vi.mock("next/navigation", () => ({
   redirect: vi.fn(),
 }));
 
+const { cartel } = vi.hoisted(() => ({ cartel: { suspendido: false } }));
+
 vi.mock("@/components/clima/AlertaSmn", () => ({
-  AlertaSmn: () => <p>MARCA-CARTEL</p>,
+  AlertaSmn: () => {
+    if (cartel.suspendido) use(new Promise(() => {}));
+    return <p>MARCA-CARTEL</p>;
+  },
 }));
 
 vi.mock("@/lib/prisma/client", () => ({
@@ -23,6 +29,7 @@ import ClimaPage from "@/app/(dashboard)/clima/page";
 import { climaFuerte } from "@/lib/clima";
 
 afterEach(() => {
+  cartel.suspendido = false;
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -1908,6 +1915,27 @@ describe("/clima", () => {
       const error = renderToStaticMarkup(await ClimaPage());
 
       expect(error).toContain("MARCA-CARTEL");
+      expect(error).toContain(
+        "No pudimos traer el pronóstico, probá más tarde",
+      );
+    });
+
+    it("I-412 con el cartel suspendido para siempre muestra Reportes del barrio y, con Open-Meteo en 500, el error", async () => {
+      cartel.suspendido = true;
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(html).toContain("Reportes del barrio");
+      expect(html).not.toContain("MARCA-CARTEL");
+
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(respuestaOpenMeteo({}, 500)),
+      );
+
+      const error = renderToStaticMarkup(await ClimaPage());
+
       expect(error).toContain(
         "No pudimos traer el pronóstico, probá más tarde",
       );

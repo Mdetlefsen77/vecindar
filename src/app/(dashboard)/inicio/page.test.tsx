@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import { use } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { respuestas } = vi.hoisted(() => ({
+const { respuestas, cartel } = vi.hoisted(() => ({
   respuestas: new Set<string>(),
+  cartel: { suspendido: false },
 }));
 
 vi.mock("@/lib/auth", () => ({
@@ -20,7 +22,10 @@ vi.mock("@/components/clima/TarjetaClima", () => ({
   TarjetaClima: () => <p>MARCA-TARJETA</p>,
 }));
 vi.mock("@/components/clima/AlertaSmn", () => ({
-  AlertaSmn: () => <p>MARCA-CARTEL</p>,
+  AlertaSmn: () => {
+    if (cartel.suspendido) use(new Promise(() => {}));
+    return <p>MARCA-CARTEL</p>;
+  },
 }));
 vi.mock("@/components/crecimiento/InvitarVecino", () => ({
   default: () => null,
@@ -266,5 +271,17 @@ describe("/inicio · cartel del SMN", () => {
     ].map((t) => html.indexOf(t));
     expect(orden.every((i) => i >= 0)).toBe(true);
     expect(orden).toEqual([...orden].sort((a, b) => a - b));
+  });
+
+  it("I-412 con el cartel suspendido para siempre /inicio muestra el SOS y la tarjeta del clima", async () => {
+    cartel.suspendido = true;
+    try {
+      const html = renderToStaticMarkup(await InicioPage());
+      expect(html).toContain("Botón de pánico");
+      expect(html).toContain("MARCA-TARJETA");
+      expect(html).not.toContain("MARCA-CARTEL");
+    } finally {
+      cartel.suspendido = false;
+    }
   });
 });
