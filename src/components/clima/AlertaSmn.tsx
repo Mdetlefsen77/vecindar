@@ -216,14 +216,19 @@ export async function AlertaSmn() {
   return (
     <div
       role="status"
-      className={`rounded-2xl border ${nivel!.clases} px-4 py-3`}
+      className={`flex items-center gap-3 rounded-2xl border ${nivel!.clases} px-4 py-3 min-h-[60px]`}
     >
-      <span className="block text-lg font-bold leading-snug">
-        Alerta {nivel!.palabra} por {evento}
+      <span aria-hidden="true" className="text-3xl leading-none">
+        ⚠️
       </span>
-      <span className="block text-base">{horario}</span>
-      <span className="block text-base">
-        Fuente: Servicio Meteorológico Nacional
+      <span className="flex-1 min-w-0">
+        <span className="block text-lg font-bold leading-snug">
+          Alerta {nivel!.palabra} por {evento}
+        </span>
+        <span className="block text-base">{horario}</span>
+        <span className="block text-base">
+          Fuente: Servicio Meteorológico Nacional
+        </span>
       </span>
     </div>
   );
