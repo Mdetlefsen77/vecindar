@@ -1003,6 +1003,35 @@ describe("AlertaSmn", () => {
     expect(almacen.size).toBe(0);
     error.mockRestore();
   });
+  it.each(["constructor", "toString", "__proto__"])(
+    "I-419 · (CA-4, CA-6) (seguridad) severity heredado de Object.prototype (%s) junto a una Severe válida: dos renders en el mismo tramo → naranja, sin excepción ni undefined",
+    async (severity) => {
+      const HEREDADA =
+        "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/heredada.xml";
+      stubFetch({
+        [INDICE]: rss([HEREDADA, URL_ALERTA]),
+        [HEREDADA]: cap({
+          severity,
+          event: "Tormentas",
+          onset: "2026-12-21T15:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+          identifier: "h.1",
+        }),
+        [URL_ALERTA]: cap({
+          severity: "Severe",
+          event: "Tormentas",
+          onset: "2026-12-21T15:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+        }),
+      });
+
+      for (let i = 0; i < 2; i++) {
+        const html = renderToStaticMarkup(await AlertaSmn());
+        expect(html).toContain("Alerta naranja por tormentas");
+        expect(html).not.toContain("undefined");
+      }
+    },
+  );
   it("I-406 · (CA-5, CA-6) el índice responde 500: sin cartel y console.error; la visita siguiente en el mismo tramo vuelve a pedir y muestra la alerta", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const pedidosDelIndice = () =>
