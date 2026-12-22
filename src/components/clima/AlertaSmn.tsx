@@ -6,6 +6,7 @@ const INDICE = "https://ssl.smn.gob.ar/CAP/AR.php";
 const URL_CAP =
   /^https:\/\/ssl\.smn\.gob\.ar\/feeds\/CAP\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.xml$/;
 const MAX_PEDIDOS = 8;
+const PLAZO_MS = 8000;
 const TRAMO_MS = 10 * 60 * 1000;
 const ZONA = "America/Argentina/Cordoba";
 
@@ -121,7 +122,17 @@ const vigente = (a: Alerta) => {
 };
 
 async function bajar() {
-  const respuesta = await fetch(INDICE, { redirect: "error" });
+  const corte = new AbortController();
+  const timer = setTimeout(() => corte.abort(), PLAZO_MS);
+  try {
+    return await bajarConPlazo(corte.signal);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function bajarConPlazo(signal: AbortSignal) {
+  const respuesta = await fetch(INDICE, { redirect: "error", signal });
   if (!respuesta.ok) throw new Error(`índice SMN: ${respuesta.status}`);
   const indice = await respuesta.text();
   if (!indice.includes("<rss")) throw new Error("índice SMN: no es RSS");
@@ -134,7 +145,9 @@ async function bajar() {
     Array.from({ length: Math.min(MAX_PEDIDOS, urls.length) }, async () => {
       while (siguiente < urls.length) {
         const i = siguiente++;
-        xmls[i] = await (await fetch(urls[i]!, { redirect: "error" })).text();
+        xmls[i] = await (
+          await fetch(urls[i]!, { redirect: "error", signal })
+        ).text();
       }
     }),
   );

@@ -618,8 +618,8 @@ describe("AlertaSmn", () => {
     renderToStaticMarkup(await AlertaSmn());
 
     expect(vi.mocked(fetch).mock.calls).toEqual([
-      [INDICE, { redirect: "error" }],
-      [URL_ALERTA, { redirect: "error" }],
+      [INDICE, expect.objectContaining({ redirect: "error" })],
+      [URL_ALERTA, expect.objectContaining({ redirect: "error" })],
     ]);
   });
   it("I-402 · (CA-4) con 20 alertas en el índice, nunca hay más de 8 pedidos abiertos, sí llega a haber 8 y se piden las 20", async () => {
@@ -854,6 +854,64 @@ describe("AlertaSmn", () => {
       expect(resultado).toBeNull();
       expect(error).toHaveBeenCalledTimes(falla ? 1 : 0);
       expect(almacen.size).toBe(falla ? 0 : 1);
+      error.mockRestore();
+    },
+  );
+  it.each([
+    { caso: "el índice no responde", indiceMs: 0, previo: 0 },
+    {
+      caso: "el índice tarda 5 s y la alerta no responde",
+      indiceMs: 5000,
+      previo: 5000,
+    },
+  ])(
+    "I-408 · (CA-6) $caso: a los 7,999 s sigue esperando; a los 8 s sin cartel, console.error y la visita siguiente vuelve a pedir",
+    async ({ indiceMs }) => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      const sinRespuesta = (init?: RequestInit) =>
+        new Promise<Response>((_, rechazar) =>
+          init!.signal!.addEventListener("abort", () =>
+            rechazar(init!.signal!.reason),
+          ),
+        );
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string, init?: RequestInit) => {
+          if (url !== INDICE) return sinRespuesta(init);
+          if (indiceMs === 0) return sinRespuesta(init);
+          await new Promise((r) => setTimeout(r, indiceMs));
+          return new Response(rss([URL_ALERTA]), { status: 200 });
+        }),
+      );
+      const pedidosDelIndice = () =>
+        vi.mocked(fetch).mock.calls.filter(([url]) => url === INDICE).length;
+
+      let resultado: unknown = "pendiente";
+      const visita = AlertaSmn().then((r) => {
+        resultado = r;
+      });
+      await vi.advanceTimersByTimeAsync(7999);
+      expect(resultado).toBe("pendiente");
+      expect(error).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(1);
+      await visita;
+      expect(resultado).toBeNull();
+      expect(error).toHaveBeenCalledTimes(1);
+      expect(pedidosDelIndice()).toBe(1);
+
+      stubFetch({
+        [INDICE]: rss([URL_ALERTA]),
+        [URL_ALERTA]: cap({
+          severity: "Severe",
+          event: "Tormentas",
+          onset: "2026-12-21T15:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+        }),
+      });
+      const siguiente = renderToStaticMarkup(await AlertaSmn());
+
+      expect(siguiente).toContain("Alerta naranja por tormentas");
       error.mockRestore();
     },
   );
