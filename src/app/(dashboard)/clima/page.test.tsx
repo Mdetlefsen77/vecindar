@@ -8,6 +8,10 @@ vi.mock("next/navigation", () => ({
   redirect: vi.fn(),
 }));
 
+vi.mock("@/components/clima/AlertaSmn", () => ({
+  AlertaSmn: () => <p>MARCA-CARTEL</p>,
+}));
+
 vi.mock("@/lib/prisma/client", () => ({
   prisma: { reporteClima: { findMany: vi.fn().mockResolvedValue([]) } },
 }));
@@ -1872,5 +1876,41 @@ describe("/clima", () => {
         expect(html).toContain(texto);
       });
     }
+  });
+
+  describe("cartel del SMN", () => {
+    it("I-411 con aviso de clima fuerte el cartel va después del h1 y antes del aviso; con Open-Meteo en 500 se ven el cartel y el error", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(
+          new Response(
+            JSON.stringify({
+              current: { temperature_2m: 20, weather_code: 0 },
+              daily: { ...DIAS, weather_code: [95, 0, 0, 0] },
+            }),
+          ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const orden = ["Pronóstico</h1>", "MARCA-CARTEL", 'role="status"'].map(
+        (t) => html.indexOf(t),
+      );
+      expect(orden.every((i) => i >= 0)).toBe(true);
+      expect(orden).toEqual([...orden].sort((a, b) => a - b));
+
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(respuestaOpenMeteo({}, 500)),
+      );
+
+      const error = renderToStaticMarkup(await ClimaPage());
+
+      expect(error).toContain("MARCA-CARTEL");
+      expect(error).toContain(
+        "No pudimos traer el pronóstico, probá más tarde",
+      );
+    });
   });
 });
