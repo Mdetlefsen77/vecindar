@@ -455,6 +455,32 @@ describe("AlertaSmn", () => {
       else expect(html).not.toContain('role="status"');
     },
   );
+  it("I-417 · reemplazo: citada por un Alert posterior que ya no alcanza al barrio → sin cartel", async () => {
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA, URL_OTRA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T08:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+        identifier: ID,
+      }),
+      [URL_OTRA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T08:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+        identifier: "urn:oid:otra.1",
+        msgType: "Alert",
+        references: ID,
+        polygons: [OTRA_ZONA],
+      }),
+    });
+
+    const html = renderToStaticMarkup(await AlertaSmn());
+
+    expect(html).not.toContain('role="status"');
+  });
   it.each([
     ["la que alcanza va primera", true],
     ["la que alcanza va segunda", false],
