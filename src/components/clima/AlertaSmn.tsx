@@ -102,7 +102,9 @@ const leer = (xml: string) => ({
         .split(/\s+/)
         .map((par) => par.split(",").map(Number) as [number, number]),
     )
-    .filter((p) => p.every((par) => par.every(Number.isFinite))),
+    .filter((p) =>
+      p.every((par) => par.length === 2 && par.every(Number.isFinite)),
+    ),
 });
 
 type Alerta = ReturnType<typeof leer>;

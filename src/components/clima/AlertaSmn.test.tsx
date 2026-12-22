@@ -607,6 +607,51 @@ describe("AlertaSmn", () => {
     expect(html).not.toContain('role="status"');
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+  const poligonoEn = (texto: string) =>
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T15:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+        polygons: [texto],
+      }),
+    });
+
+  it.each([
+    ["espacios y salto de línea al principio y al final", `\n  ${DENTRO}  \n`],
+  ])(
+    "U-114 · (CA-4) texto del polígono bien leído: %s → aparece",
+    async (_, texto) => {
+      poligonoEn(texto);
+
+      const html = renderToStaticMarkup(await AlertaSmn());
+
+      expect(html).toContain('role="status"');
+    },
+  );
+
+  it.each([
+    [
+      "un par de 1 valor",
+      "-31.40,-64.40 -31.40,-64.15 -31.60,-64.15 -31.60,-64.40 -31.40",
+    ],
+    [
+      "un par de 3 valores",
+      "-31.40,-64.40,0 -31.40,-64.15,0 -31.60,-64.15,0 -31.60,-64.40,0 -31.40,-64.40,0",
+    ],
+  ])(
+    "U-114 · (CA-4) texto del polígono mal formado: %s → se descarta",
+    async (_, texto) => {
+      poligonoEn(texto);
+
+      const html = renderToStaticMarkup(await AlertaSmn());
+
+      expect(html).not.toContain('role="status"');
+    },
+  );
+
   it("I-401 · (seguridad) el índice trae una URL válida y una de otro host: fetch no recibe la segunda y todo pedido lleva redirect error", async () => {
     const OTRO = "https://evil.com/feeds/CAP/xml_generados/tormenta.xml";
     stubFetch({
