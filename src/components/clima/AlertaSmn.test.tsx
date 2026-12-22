@@ -844,6 +844,94 @@ describe("AlertaSmn", () => {
     expect(almacen.size).toBe(0);
     error.mockRestore();
   });
+  it.each([
+    [
+      "el fetch de una alerta rechaza con TypeError",
+      async () => {
+        throw new TypeError("fetch failed");
+      },
+    ],
+    [
+      "una alerta responde 200 y su .text() rechaza",
+      async () => {
+        const r = new Response("x", { status: 200 });
+        vi.spyOn(r, "text").mockRejectedValue(new TypeError("cuerpo cortado"));
+        return r;
+      },
+    ],
+  ])(
+    "I-418 · (CA-6) (seguridad) falla suelta que rechaza: %s y otra alcanza al barrio se ve, sin console.error",
+    async (_caso, falla) => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) =>
+          url === INDICE
+            ? new Response(rss([ROTA, URL_ALERTA]), { status: 200 })
+            : url === ROTA
+              ? falla()
+              : new Response(
+                  cap({
+                    severity: "Severe",
+                    event: "Tormentas",
+                    onset: "2026-12-21T15:00:00-03:00",
+                    expires: "2026-12-22T08:59:59-03:00",
+                  }),
+                  { status: 200 },
+                ),
+        ),
+      );
+
+      const html = renderToStaticMarkup(await AlertaSmn());
+
+      expect(html).toContain("Alerta naranja por tormentas");
+      expect(error).toHaveBeenCalledTimes(0);
+      error.mockRestore();
+    },
+  );
+  it("I-418 · (CA-6) (seguridad) una alerta alcanza al barrio y otra no responde: a los 7,999 s sigue esperando; a los 8 s sin cartel, console.error y nada guardado", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const COLGADA =
+      "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/colgada.xml";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) =>
+        url === INDICE
+          ? new Response(rss([COLGADA, URL_ALERTA]), { status: 200 })
+          : url === COLGADA
+            ? new Promise<Response>((_, rechazar) =>
+                init!.signal!.addEventListener("abort", () =>
+                  rechazar(init!.signal!.reason),
+                ),
+              )
+            : new Response(
+                cap({
+                  severity: "Severe",
+                  event: "Tormentas",
+                  onset: "2026-12-21T15:00:00-03:00",
+                  expires: "2026-12-22T08:59:59-03:00",
+                }),
+                { status: 200 },
+              ),
+      ),
+    );
+
+    let resultado: unknown = "pendiente";
+    const visita = AlertaSmn().then((r) => {
+      resultado = r;
+    });
+    await vi.advanceTimersByTimeAsync(7999);
+    expect(resultado).toBe("pendiente");
+    expect(error).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(1);
+    await visita;
+    expect(resultado).toBeNull();
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(almacen.size).toBe(0);
+    error.mockRestore();
+  });
   it("I-406 · (CA-5, CA-6) el índice responde 500: sin cartel y console.error; la visita siguiente en el mismo tramo vuelve a pedir y muestra la alerta", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const pedidosDelIndice = () =>

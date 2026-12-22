@@ -146,12 +146,17 @@ async function bajarConPlazo(signal: AbortSignal) {
     Array.from({ length: Math.min(MAX_PEDIDOS, urls.length) }, async () => {
       while (siguiente < urls.length) {
         const i = siguiente++;
-        const alerta = await fetch(urls[i]!, { redirect: "error", signal });
-        if (!alerta.ok) {
+        try {
+          const alerta = await fetch(urls[i]!, { redirect: "error", signal });
+          if (!alerta.ok) {
+            fallas++;
+            continue;
+          }
+          xmls[i] = await alerta.text();
+        } catch (e) {
+          if (signal.aborted) throw e;
           fallas++;
-          continue;
         }
-        xmls[i] = await alerta.text();
       }
     }),
   );
