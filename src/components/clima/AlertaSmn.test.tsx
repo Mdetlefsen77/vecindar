@@ -1032,6 +1032,54 @@ describe("AlertaSmn", () => {
       }
     },
   );
+  it.each([
+    [
+      "el fetch de una alerta rechaza con TypeError",
+      async () => {
+        throw new TypeError("fetch failed");
+      },
+    ],
+    [
+      "una alerta responde 200 y su .text() rechaza",
+      async () => {
+        const r = new Response("x", { status: 200 });
+        vi.spyOn(r, "text").mockRejectedValue(new TypeError("cuerpo cortado"));
+        return r;
+      },
+    ],
+  ])(
+    "I-420 · (CA-5, CA-6) (seguridad) falla suelta que rechaza y la otra alerta está en otra zona (%s): sin cartel, console.error y nada guardado",
+    async (_caso, falla) => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) =>
+          url === INDICE
+            ? new Response(rss([ROTA, URL_ALERTA]), { status: 200 })
+            : url === ROTA
+              ? falla()
+              : new Response(
+                  cap({
+                    severity: "Severe",
+                    event: "Tormentas",
+                    onset: "2026-12-21T15:00:00-03:00",
+                    expires: "2026-12-22T08:59:59-03:00",
+                    polygons: [OTRA_ZONA],
+                  }),
+                  { status: 200 },
+                ),
+        ),
+      );
+
+      const resultado = await AlertaSmn();
+
+      expect(resultado).toBeNull();
+      expect(error).toHaveBeenCalledTimes(1);
+      expect(almacen.size).toBe(0);
+      error.mockRestore();
+    },
+  );
   it("I-406 · (CA-5, CA-6) el índice responde 500: sin cartel y console.error; la visita siguiente en el mismo tramo vuelve a pedir y muestra la alerta", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const pedidosDelIndice = () =>
