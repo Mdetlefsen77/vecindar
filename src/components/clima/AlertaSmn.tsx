@@ -140,24 +140,33 @@ async function bajarConPlazo(signal: AbortSignal) {
     .map((m) => m[1]!)
     .filter((url) => URL_CAP.test(url));
   const xmls: string[] = [];
+  let fallas = 0;
   let siguiente = 0;
   await Promise.all(
     Array.from({ length: Math.min(MAX_PEDIDOS, urls.length) }, async () => {
       while (siguiente < urls.length) {
         const i = siguiente++;
-        xmls[i] = await (
-          await fetch(urls[i]!, { redirect: "error", signal })
-        ).text();
+        const alerta = await fetch(urls[i]!, { redirect: "error", signal });
+        if (!alerta.ok) {
+          fallas++;
+          continue;
+        }
+        xmls[i] = await alerta.text();
       }
     }),
   );
-  const alertas = xmls.map(leer);
+  const alertas = xmls.filter((x) => x !== undefined).map(leer);
   const reemplazadas = new Set(
     alertas
       .filter((a) => a.status === "Actual" && REEMPLAZAN.includes(a.msgType))
       .flatMap((a) => a.references),
   );
-  return alertas.filter((a) => !reemplazadas.has(a.identifier) && alcanzan(a));
+  const alcanzadas = alertas.filter(
+    (a) => !reemplazadas.has(a.identifier) && alcanzan(a),
+  );
+  if (fallas && !alcanzadas.length)
+    throw new Error(`alertas SMN: ${fallas} sin responder`);
+  return alcanzadas;
 }
 
 const enCurso = new Map<string, Promise<Awaited<ReturnType<typeof bajar>>>>();

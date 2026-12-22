@@ -794,6 +794,56 @@ describe("AlertaSmn", () => {
     expect(pedidosDelIndice()).toBe(1);
     expect(siguiente).toContain("Alerta naranja por tormentas");
   });
+  it("I-409 · (CA-6) falla parcial: una alerta responde 500 y otra alcanza al barrio se ve; si ninguna alcanza, sin cartel, console.error y no se guarda", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
+    const respuestas = (cuerpoBuena: string) => async (url: string) =>
+      url === INDICE
+        ? new Response(rss([ROTA, URL_ALERTA]), { status: 200 })
+        : url === ROTA
+          ? new Response("caído", { status: 500 })
+          : new Response(cuerpoBuena, { status: 200 });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        respuestas(
+          cap({
+            severity: "Severe",
+            event: "Tormentas",
+            onset: "2026-12-21T15:00:00-03:00",
+            expires: "2026-12-22T08:59:59-03:00",
+          }),
+        ),
+      ),
+    );
+    const conAlcance = renderToStaticMarkup(await AlertaSmn());
+
+    expect(conAlcance).toContain("Alerta naranja por tormentas");
+    expect(error).toHaveBeenCalledTimes(0);
+
+    almacen.clear();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        respuestas(
+          cap({
+            severity: "Severe",
+            event: "Tormentas",
+            onset: "2026-12-21T15:00:00-03:00",
+            expires: "2026-12-22T08:59:59-03:00",
+            polygons: [OTRA_ZONA],
+          }),
+        ),
+      ),
+    );
+    const sinAlcance = await AlertaSmn();
+
+    expect(sinAlcance).toBeNull();
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(almacen.size).toBe(0);
+    error.mockRestore();
+  });
   it("I-406 · (CA-5, CA-6) el índice responde 500: sin cartel y console.error; la visita siguiente en el mismo tramo vuelve a pedir y muestra la alerta", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const pedidosDelIndice = () =>
