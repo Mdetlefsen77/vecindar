@@ -32,9 +32,7 @@ const cuando = (fecha: Date, ahora: Date) => {
     timeZone: ZONA,
     weekday: "long",
     day: "numeric",
-  })
-    .format(fecha)
-    .replace(",", "");
+  }).format(fecha);
   return `el ${nombre} a las ${hora(fecha)}`;
 };
 
