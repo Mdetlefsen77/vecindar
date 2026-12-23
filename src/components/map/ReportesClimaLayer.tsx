@@ -18,7 +18,7 @@ export default function ReportesClimaLayer({
     const marcadores = reportes.map((reporte) => {
       const { emoji, label } = TIPO_REPORTE_CLIMA[reporte.tipo];
       const detalle = reporte.detalle
-        ? `<p style="margin:0 0 6px; font-size:15px; color:#374151; line-height:1.4; white-space:pre-line">${escapeHtml(reporte.detalle)}</p>`
+        ? `<p style="margin:0 0 6px; font-size:16px; color:#374151; line-height:1.4; white-space:pre-line">${escapeHtml(reporte.detalle)}</p>`
         : "";
       const cantidad = reporte.imagenes.length;
       const fotos = reporte.imagenes
@@ -37,7 +37,7 @@ export default function ReportesClimaLayer({
       const ancho = Math.min(240, map.getSize().x - 92);
       return L.marker([reporte.latitud, reporte.longitud], {
         icon: L.divIcon({
-          html: `<div aria-hidden="true" style="width:44px; height:44px; box-sizing:border-box; border-radius:50%; background:#e0f2fe; border:2px solid #0ea5e9; box-shadow:0 2px 6px rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:center; font-size:22px;">${emoji}</div>`,
+          html: `<div aria-hidden="true" style="width:44px; height:44px; box-sizing:border-box; border-radius:50%; background:#e0f2fe; border:2px solid #0284c7; box-shadow:0 2px 6px rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:center; font-size:22px;">${emoji}</div>`,
           className: "",
           iconSize: [44, 44],
           popupAnchor: [0, -22],

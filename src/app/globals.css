@@ -155,7 +155,8 @@ select {
   border-radius: 8px;
 }
 
-.leaflet-popup-content {
+/* Con .leaflet-container gana a leaflet.css en cualquier orden de carga; si no, el globo se corta en celulares chicos. */
+.leaflet-container .leaflet-popup-content {
   margin: 12px;
   font-size: 15px;
 }
