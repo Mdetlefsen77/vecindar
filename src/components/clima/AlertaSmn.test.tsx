@@ -1259,7 +1259,7 @@ describe("AlertaSmn", () => {
       ).toHaveLength(2);
     },
   );
-  it("I-425 · (CA-2) (seguridad) con una falla, al vencer la vigente guardada se vuelve a pedir y lo nuevo se guarda", async () => {
+  it("I-425 · I-431 · (CA-2) (seguridad) con una falla, al vencer la vigente guardada se vuelve a pedir y lo nuevo se guarda", async () => {
     const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
     const vigenteHasta1305 = cap({
       severity: "Severe",
@@ -1283,6 +1283,7 @@ describe("AlertaSmn", () => {
     const alas1300 = renderToStaticMarkup(await AlertaSmn());
     expect(alas1300).toContain("Alerta naranja por tormentas");
     const primeraBajada = pedidos();
+    expect(primeraBajada).toBe(3);
 
     vi.setSystemTime(new Date("2026-12-21T16:04:59.999Z"));
     const antesDeVencer = renderToStaticMarkup(await AlertaSmn());
@@ -1536,32 +1537,43 @@ describe("AlertaSmn", () => {
     expect(error).not.toHaveBeenCalled();
   });
 
-  it("I-429 · (CA-3) (regresión) un Cancel con un espacio al principio de references reemplaza a la Severe citada", async () => {
-    const CANCEL = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/cancel.xml";
-    stubFetch({
-      [INDICE]: rss([URL_ALERTA, CANCEL]),
-      [URL_ALERTA]: cap({
-        severity: "Severe",
-        event: "Tormentas",
-        onset: "2026-12-21T12:00:00-03:00",
-        expires: "2026-12-22T08:59:59-03:00",
-        identifier: "urn:oid:severa.1",
-      }),
-      [CANCEL]: cap({
-        severity: "Severe",
-        event: "Tormentas",
-        onset: "2026-12-21T12:00:00-03:00",
-        expires: "2026-12-22T08:59:59-03:00",
-        msgType: "Cancel",
-        identifier: "urn:oid:cancel.1",
-        references: " urn:oid:severa.1",
-      }),
-    });
+  it.each([
+    ["un espacio al principio", " urn:oid:severa.1"],
+    ["un salto de línea al principio", "\nurn:oid:severa.1"],
+    ["una tabulación al principio", "\turn:oid:severa.1"],
+    ["un espacio entre dos ids", "urn:oid:ajeno.1 urn:oid:severa.1"],
+    ["un salto de línea entre dos ids", "urn:oid:ajeno.1\nurn:oid:severa.1"],
+    ["una tabulación entre dos ids", "urn:oid:ajeno.1\turn:oid:severa.1"],
+  ])(
+    "I-429 · I-432 · (CA-3) (regresión) un Cancel que cita en references a una Severe vigente la reemplaza: %s",
+    async (_caso, references) => {
+      const CANCEL =
+        "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/cancel.xml";
+      stubFetch({
+        [INDICE]: rss([URL_ALERTA, CANCEL]),
+        [URL_ALERTA]: cap({
+          severity: "Severe",
+          event: "Tormentas",
+          onset: "2026-12-21T12:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+          identifier: "urn:oid:severa.1",
+        }),
+        [CANCEL]: cap({
+          severity: "Severe",
+          event: "Tormentas",
+          onset: "2026-12-21T12:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+          msgType: "Cancel",
+          identifier: "urn:oid:cancel.1",
+          references,
+        }),
+      });
 
-    const resultado = await AlertaSmn();
+      const resultado = await AlertaSmn();
 
-    expect(resultado).toBeNull();
-  });
+      expect(resultado).toBeNull();
+    },
+  );
 
   it("I-405 · (CA-2, CA-5) con la alerta en caché, una visita posterior al expires en el mismo tramo no muestra cartel ni pide nada", async () => {
     stubFetch({
