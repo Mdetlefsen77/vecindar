@@ -1266,6 +1266,56 @@ describe("AlertaSmn", () => {
       error.mockRestore();
     },
   );
+  it("I-425 · (CA-2) (seguridad) con una falla, al vencer la vigente guardada se vuelve a pedir y lo nuevo se guarda", async () => {
+    const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
+    const vigenteHasta1305 = cap({
+      severity: "Severe",
+      event: "Tormentas",
+      onset: "2026-12-21T12:00:00-03:00",
+      expires: "2026-12-21T13:05:00-03:00",
+    });
+    let rota = new Response("caído", { status: 500 });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url === INDICE
+          ? new Response(rss([ROTA, URL_ALERTA]), { status: 200 })
+          : url === ROTA
+            ? rota.clone()
+            : new Response(vigenteHasta1305, { status: 200 }),
+      ),
+    );
+    const pedidos = () => vi.mocked(fetch).mock.calls.length;
+
+    const alas1300 = renderToStaticMarkup(await AlertaSmn());
+    expect(alas1300).toContain("Alerta naranja por tormentas");
+    const primeraBajada = pedidos();
+
+    vi.setSystemTime(new Date("2026-12-21T16:04:59.999Z"));
+    const antesDeVencer = renderToStaticMarkup(await AlertaSmn());
+    expect(antesDeVencer).toContain("Alerta naranja por tormentas");
+    expect(pedidos()).toBe(primeraBajada);
+
+    rota = new Response(
+      cap({
+        severity: "Extreme",
+        event: "Tormentas",
+        onset: "2026-12-21T13:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+      }),
+      { status: 200 },
+    );
+    vi.setSystemTime(new Date("2026-12-21T16:05:00Z"));
+    const alVencer = renderToStaticMarkup(await AlertaSmn());
+    expect(alVencer).toContain("Alerta roja por tormentas");
+    const segundaBajada = pedidos();
+
+    vi.setSystemTime(new Date("2026-12-21T16:06:00Z"));
+    const despues = renderToStaticMarkup(await AlertaSmn());
+    expect(despues).toContain("Alerta roja por tormentas");
+    expect(pedidos()).toBe(segundaBajada);
+  });
+
   it("I-405 · (CA-2, CA-5) con la alerta en caché, una visita posterior al expires en el mismo tramo no muestra cartel ni pide nada", async () => {
     stubFetch({
       [INDICE]: rss([URL_ALERTA]),

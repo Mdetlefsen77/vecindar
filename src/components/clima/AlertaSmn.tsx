@@ -173,40 +173,47 @@ async function bajarConPlazo(signal: AbortSignal) {
   );
   if (fallas && !alcanzadas.some(vigente))
     throw new Error(`alertas SMN: ${fallas} sin responder`);
-  return alcanzadas;
+  return { alertas: alcanzadas, fallas };
 }
 
 const enCurso = new Map<string, Promise<Awaited<ReturnType<typeof bajar>>>>();
 
-function alertasGuardadas() {
+function alertasGuardadas(...extra: string[]) {
   const tramo = String(Math.floor(Date.now() / TRAMO_MS));
-  let bajada = enCurso.get(tramo);
+  const claves = ["alerta-smn-fallas", tramo, ...extra];
+  const clave = claves.join();
+  let bajada = enCurso.get(clave);
   if (!bajada) {
-    bajada = unstable_cache(bajar, ["alerta-smn", tramo])();
-    enCurso.set(tramo, bajada);
-    const soltar = () => enCurso.delete(tramo);
+    bajada = unstable_cache(bajar, claves)();
+    enCurso.set(clave, bajada);
+    const soltar = () => enCurso.delete(clave);
     bajada.then(soltar, soltar);
   }
   return bajada;
 }
 
+const vigentes = ({ alertas }: Awaited<ReturnType<typeof bajar>>) =>
+  alertas
+    .map((a) => ({ ...a, inicio: new Date(a.inicio), fin: new Date(a.fin) }))
+    .filter(vigente);
+
 export async function AlertaSmn() {
-  let guardadas: Awaited<ReturnType<typeof bajar>>;
+  let mostrables: ReturnType<typeof vigentes>;
   try {
-    guardadas = await alertasGuardadas();
+    const guardadas = await alertasGuardadas();
+    mostrables = vigentes(guardadas);
+    if (guardadas.fallas && !mostrables.length)
+      mostrables = vigentes(await alertasGuardadas("segunda"));
   } catch (e) {
     console.error("AlertaSmn: no se pudo bajar el índice", e);
     return null;
   }
-  const [alerta] = guardadas
-    .map((a) => ({ ...a, inicio: new Date(a.inicio), fin: new Date(a.fin) }))
-    .filter(vigente)
-    .sort(
-      (a, b) =>
-        b.nivel!.peso - a.nivel!.peso ||
-        a.inicio.getTime() - b.inicio.getTime() ||
-        b.fin.getTime() - a.fin.getTime(),
-    );
+  const [alerta] = mostrables.sort(
+    (a, b) =>
+      b.nivel!.peso - a.nivel!.peso ||
+      a.inicio.getTime() - b.inicio.getTime() ||
+      b.fin.getTime() - a.fin.getTime(),
+  );
   if (!alerta) return null;
   const { nivel, evento, inicio, fin } = alerta;
   const ahora = new Date();
