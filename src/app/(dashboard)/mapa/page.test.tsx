@@ -48,6 +48,7 @@ describe("MapaPage", () => {
     expect(prisma.usuario.findUnique).not.toHaveBeenCalled();
     expect(prisma.oficio.findMany).not.toHaveBeenCalled();
     expect(prisma.categoriaOficio.findUnique).not.toHaveBeenCalled();
+    expect(prisma.reporteClima.findMany).not.toHaveBeenCalled();
   });
 
   it("I-444: busca el lote del usuario de la sesión y lo pasa con los oficios", async () => {
