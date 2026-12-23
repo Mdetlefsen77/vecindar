@@ -21,7 +21,9 @@ import {
   fondoDelCielo,
   lluviaCaida,
   esHoraDeOpenMeteo,
+  filtroReportesVigentes,
   nombreDelDia,
+  pinDeReporte,
   TIPO_REPORTE_CLIMA,
 } from "@/lib/clima";
 
@@ -76,7 +78,7 @@ export default async function ClimaPage() {
   // eslint-disable-next-line react-hooks/purity
   const ahora = Date.now();
   const reportes = await prisma.reporteClima.findMany({
-    where: { createdAt: { gt: new Date(ahora - 24 * 3_600_000) } },
+    where: filtroReportesVigentes(ahora),
     orderBy: { createdAt: "desc" },
     select: {
       id: true,
@@ -202,17 +204,7 @@ export default async function ClimaPage() {
           </Link>
         </div>
         {reportes.length > 0 && (
-          <MapaReportes
-            reportes={reportes.map((r) => ({
-              id: r.id,
-              tipo: r.tipo,
-              detalle: r.detalle,
-              imagenes: r.imagenes,
-              latitud: r.latitud,
-              longitud: r.longitud,
-              createdAt: r.createdAt,
-            }))}
-          />
+          <MapaReportes reportes={reportes.map(pinDeReporte)} />
         )}
         {reportes.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-gray-300 bg-white px-4 py-3 text-base text-gray-600">

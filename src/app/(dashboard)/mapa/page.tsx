@@ -6,6 +6,7 @@ import { getUserId, parseId } from "@/lib/api/guard";
 import { esGestor, GESTORES_PANICO, VEN_DETALLE_LOTES } from "@/lib/permisos";
 import { OSM_TILE_ORIGIN, mosaicoCentralUrl } from "@/lib/barrio/constantes";
 import { GRUPO_OFICIO } from "@/lib/oficios";
+import { filtroReportesVigentes, pinDeReporte } from "@/lib/clima";
 import MapaCliente from "./MapaCliente";
 
 // Desde Oficios se llega con ?capa=oficios, y opcionalmente la manzana de un
@@ -55,7 +56,7 @@ export default async function MapaPage({
       : null,
     prisma.reporteClima.findMany({
       // eslint-disable-next-line react-hooks/purity
-      where: { createdAt: { gt: new Date(Date.now() - 24 * 3_600_000) } },
+      where: filtroReportesVigentes(Date.now()),
       orderBy: { createdAt: "desc" },
     }),
   ]);
@@ -71,15 +72,7 @@ export default async function MapaPage({
         manzana: o.usuario.lote.manzana.numero,
         recomendaciones: o._count.recomendaciones,
       }))}
-      reportes={reportes.map((r) => ({
-        id: r.id,
-        tipo: r.tipo,
-        detalle: r.detalle,
-        imagenes: r.imagenes,
-        latitud: r.latitud,
-        longitud: r.longitud,
-        createdAt: r.createdAt,
-      }))}
+      reportes={reportes.map(pinDeReporte)}
       soloOficios={capa === "oficios"}
       oficiosDe={manzana?.trim() || null}
       rubro={categoria?.nombre ?? null}
