@@ -115,3 +115,31 @@ describe("MapaReportes · encuadre (HU-39)", () => {
     }
   });
 });
+
+describe("MapaReportes · carga (HU-39)", () => {
+  it("I-453 · mientras carga reserva 220 px, y el mapa queda aislado", async () => {
+    // El import dinámico queda resuelto para el módulo: sin uno nuevo, los
+    // tests anteriores ya habrían cargado el mapa.
+    vi.resetModules();
+    const { default: Mapa } = await import("@/components/clima/MapaReportes");
+    const { container } = render(<Mapa reportes={[pin(1, -31.495)]} />);
+    const altos = () =>
+      [...container.querySelectorAll<HTMLElement>("div")].filter(
+        (div) => div.style.height === "220px",
+      );
+
+    expect(container.querySelector(".leaflet-container")).toBeNull();
+    expect(altos()).toHaveLength(1);
+
+    const mapa = await waitFor(
+      () => {
+        const elemento = container.querySelector(".leaflet-container");
+        expect(elemento).not.toBeNull();
+        return elemento!;
+      },
+      { timeout: 4000 },
+    );
+    expect(altos()).toEqual([mapa]);
+    expect(mapa.closest(".isolate")).not.toBeNull();
+  });
+});

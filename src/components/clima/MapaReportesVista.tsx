@@ -36,7 +36,8 @@ export default function MapaReportesVista({
   }, [map, reportes]);
 
   return (
-    <div className="rounded-2xl overflow-hidden border border-gray-200">
+    // `isolate` encierra los z-index de Leaflet: sin él tapan las barras fijas.
+    <div className="isolate rounded-2xl overflow-hidden border border-gray-200">
       <div ref={containerRef} style={{ height: "220px" }} />
       {map && <ReportesClimaLayer map={map} reportes={reportes} />}
     </div>

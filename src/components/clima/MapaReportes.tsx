@@ -16,6 +16,12 @@ export type PinClima = {
 // Leaflet solo funciona en el cliente.
 const MapaReportesVista = dynamic(() => import("./MapaReportesVista"), {
   ssr: false,
+  loading: () => (
+    <div
+      className="rounded-2xl bg-gray-100 animate-pulse"
+      style={{ height: "220px" }}
+    />
+  ),
 });
 
 export default function MapaReportes({ reportes }: { reportes: PinClima[] }) {
