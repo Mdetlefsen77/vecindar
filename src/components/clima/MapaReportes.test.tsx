@@ -117,7 +117,7 @@ describe("MapaReportes · encuadre (HU-39)", () => {
 });
 
 describe("MapaReportes · carga (HU-39)", () => {
-  it("I-453 · mientras carga reserva 220 px, y el mapa queda aislado", async () => {
+  it("I-453 · mientras carga reserva 360 px, y el mapa queda aislado", async () => {
     // El import dinámico queda resuelto para el módulo: sin uno nuevo, los
     // tests anteriores ya habrían cargado el mapa.
     vi.resetModules();
@@ -125,7 +125,7 @@ describe("MapaReportes · carga (HU-39)", () => {
     const { container } = render(<Mapa reportes={[pin(1, -31.495)]} />);
     const altos = () =>
       [...container.querySelectorAll<HTMLElement>("div")].filter(
-        (div) => div.style.height === "220px",
+        (div) => div.style.height === "360px",
       );
 
     expect(container.querySelector(".leaflet-container")).toBeNull();

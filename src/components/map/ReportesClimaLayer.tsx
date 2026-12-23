@@ -44,7 +44,7 @@ export default function ReportesClimaLayer({
         .bindPopup(
           () =>
             `<h3 style="margin:0 0 4px; font-size:17px; font-weight:700; color:#111827;">${emoji} ${label}</h3>${detalle}${galeria}<p style="margin:8px 0 0; font-size:14px; color:#4b5563;">${tiempoRelativo(reporte.createdAt)}</p>`,
-          { minWidth: 240, maxWidth: 280 },
+          { minWidth: 240, maxWidth: 280, maxHeight: map.getSize().y - 60 },
         )
         .addTo(map);
     });

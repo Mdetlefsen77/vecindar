@@ -19,7 +19,7 @@ const MapaReportesVista = dynamic(() => import("./MapaReportesVista"), {
   loading: () => (
     <div
       className="rounded-2xl bg-gray-100 animate-pulse"
-      style={{ height: "220px" }}
+      style={{ height: "360px" }}
     />
   ),
 });

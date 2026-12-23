@@ -1,7 +1,15 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import L from "leaflet";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 import type { PinClima } from "@/components/clima/MapaReportes";
 import ReportesClimaLayer from "@/components/map/ReportesClimaLayer";
 
@@ -323,5 +331,33 @@ describe("ReportesClimaLayer", () => {
 
     unmount();
     expect(marcadores()).toHaveLength(0);
+  });
+
+  it.each([
+    ["más alto que un mapa de 360 px", 360, 1000, "300px", true],
+    ["más alto que un mapa de 600 px", 600, 1000, "540px", true],
+    ["que entra en el mapa", 360, 200, "", false],
+  ])("I-455 el globo %s", (_, altoMapa, altoGlobo, alto, conScroll) => {
+    // jsdom no calcula tamaños: se miden a mano el mapa y el texto del globo.
+    Object.defineProperty(map.getContainer(), "clientHeight", {
+      value: altoMapa,
+    });
+    map.invalidateSize();
+    const medida = vi
+      .spyOn(HTMLElement.prototype, "offsetHeight", "get")
+      .mockImplementation(function (this: HTMLElement) {
+        return this.classList.contains("leaflet-popup-content") ? altoGlobo : 0;
+      });
+    onTestFinished(() => medida.mockRestore());
+    render(<ReportesClimaLayer map={map} reportes={[pin({})]} />);
+    const contenedor = map.getContainer();
+
+    fireEvent.click(contenedor.querySelector('[title="Reporte: Granizo"]')!);
+
+    const globo = contenedor.querySelector<HTMLElement>(
+      ".leaflet-popup-content",
+    )!;
+    expect(globo.style.height).toBe(alto);
+    expect(globo.classList.contains("leaflet-popup-scrolled")).toBe(conScroll);
   });
 });
