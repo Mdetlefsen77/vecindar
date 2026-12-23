@@ -70,6 +70,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("AlertaSmn", () => {
@@ -913,7 +914,6 @@ describe("AlertaSmn", () => {
     expect(sinAlcance).toBeNull();
     expect(error).toHaveBeenCalledTimes(1);
     expect(almacen.size).toBe(0);
-    error.mockRestore();
   });
   it.each([
     [
@@ -958,7 +958,6 @@ describe("AlertaSmn", () => {
 
       expect(html).toContain("Alerta naranja por tormentas");
       expect(error).toHaveBeenCalledTimes(0);
-      error.mockRestore();
     },
   );
   it("I-418 · (CA-6) (seguridad) una alerta alcanza al barrio y otra no responde: a los 7,999 s sigue esperando; a los 8 s sin cartel, console.error y nada guardado", async () => {
@@ -1001,7 +1000,6 @@ describe("AlertaSmn", () => {
     expect(resultado).toBeNull();
     expect(error).toHaveBeenCalledTimes(1);
     expect(almacen.size).toBe(0);
-    error.mockRestore();
   });
   it.each(["constructor", "toString", "__proto__"])(
     "I-419 · (CA-4, CA-6) (seguridad) severity heredado de Object.prototype (%s) junto a una Severe válida: dos renders en el mismo tramo → naranja, sin excepción ni undefined",
@@ -1077,7 +1075,6 @@ describe("AlertaSmn", () => {
       expect(resultado).toBeNull();
       expect(error).toHaveBeenCalledTimes(1);
       expect(almacen.size).toBe(0);
-      error.mockRestore();
     },
   );
   it('I-421 · (CA-1) el ⚠️ del cartel lleva aria-hidden="true"', async () => {
@@ -1123,7 +1120,6 @@ describe("AlertaSmn", () => {
 
     expect(pedidosDelIndice()).toBe(1);
     expect(siguiente).toContain("Alerta naranja por tormentas");
-    error.mockRestore();
   });
   it.each([
     {
@@ -1155,7 +1151,6 @@ describe("AlertaSmn", () => {
       expect(resultado).toBeNull();
       expect(error).toHaveBeenCalledTimes(falla ? 1 : 0);
       expect(almacen.size).toBe(falla ? 0 : 1);
-      error.mockRestore();
     },
   );
   it.each([
@@ -1213,9 +1208,373 @@ describe("AlertaSmn", () => {
       const siguiente = renderToStaticMarkup(await AlertaSmn());
 
       expect(siguiente).toContain("Alerta naranja por tormentas");
-      error.mockRestore();
     },
   );
+  it.each([
+    [
+      "empieza pasado mañana 00:00",
+      "2026-12-23T00:00:00-03:00",
+      "2026-12-23T08:59:59-03:00",
+    ],
+    [
+      "vence justo ahora",
+      "2026-12-21T08:00:00-03:00",
+      "2026-12-21T13:00:00-03:00",
+    ],
+  ])(
+    "I-422 · (CA-1) (seguridad) una falla y una Severe que alcanza al barrio pero no está vigente (%s): dos visitas sin cartel, con console.error y sin guardar",
+    async (_caso, onset, expires) => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) =>
+          url === INDICE
+            ? new Response(rss([ROTA, URL_ALERTA]), { status: 200 })
+            : url === ROTA
+              ? new Response("caído", { status: 500 })
+              : new Response(
+                  cap({
+                    severity: "Severe",
+                    event: "Tormentas",
+                    onset,
+                    expires,
+                  }),
+                  { status: 200 },
+                ),
+        ),
+      );
+
+      const primera = await AlertaSmn();
+      expect(primera).toBeNull();
+      expect(error).toHaveBeenCalledTimes(1);
+
+      const segunda = await AlertaSmn();
+      expect(segunda).toBeNull();
+      expect(error).toHaveBeenCalledTimes(2);
+
+      expect(almacen.size).toBe(0);
+      expect(
+        vi.mocked(fetch).mock.calls.filter(([url]) => url === INDICE),
+      ).toHaveLength(2);
+    },
+  );
+  it("I-425 · I-431 · (CA-2) (seguridad) con una falla, al vencer la vigente guardada se vuelve a pedir y lo nuevo se guarda", async () => {
+    const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
+    const vigenteHasta1305 = cap({
+      severity: "Severe",
+      event: "Tormentas",
+      onset: "2026-12-21T12:00:00-03:00",
+      expires: "2026-12-21T13:05:00-03:00",
+    });
+    let rota = new Response("caído", { status: 500 });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url === INDICE
+          ? new Response(rss([ROTA, URL_ALERTA]), { status: 200 })
+          : url === ROTA
+            ? rota.clone()
+            : new Response(vigenteHasta1305, { status: 200 }),
+      ),
+    );
+    const pedidos = () => vi.mocked(fetch).mock.calls.length;
+
+    const alas1300 = renderToStaticMarkup(await AlertaSmn());
+    expect(alas1300).toContain("Alerta naranja por tormentas");
+    const primeraBajada = pedidos();
+    expect(primeraBajada).toBe(3);
+
+    vi.setSystemTime(new Date("2026-12-21T16:04:59.999Z"));
+    const antesDeVencer = renderToStaticMarkup(await AlertaSmn());
+    expect(antesDeVencer).toContain("Alerta naranja por tormentas");
+    expect(pedidos()).toBe(primeraBajada);
+
+    rota = new Response(
+      cap({
+        severity: "Extreme",
+        event: "Tormentas",
+        onset: "2026-12-21T13:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+      }),
+      { status: 200 },
+    );
+    vi.setSystemTime(new Date("2026-12-21T16:05:00Z"));
+    const alVencer = renderToStaticMarkup(await AlertaSmn());
+    expect(alVencer).toContain("Alerta roja por tormentas");
+    const segundaBajada = pedidos();
+
+    vi.setSystemTime(new Date("2026-12-21T16:06:00Z"));
+    const despues = renderToStaticMarkup(await AlertaSmn());
+    expect(despues).toContain("Alerta roja por tormentas");
+    expect(pedidos()).toBe(segundaBajada);
+  });
+
+  describe("sobre una vigente hasta las 13:05 guardada con una falla", () => {
+    const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
+    const roja = cap({
+      severity: "Extreme",
+      event: "Tormentas",
+      onset: "2026-12-21T13:00:00-03:00",
+      expires: "2026-12-22T08:59:59-03:00",
+    });
+    // null: el archivo está caído
+    let rota: string | null;
+    const pedidosDelIndice = () =>
+      vi.mocked(fetch).mock.calls.filter(([url]) => url === INDICE).length;
+
+    beforeEach(async () => {
+      rota = null;
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) => {
+          if (url === INDICE)
+            return new Response(rss([ROTA, URL_ALERTA]), { status: 200 });
+          if (url === ROTA)
+            return rota === null
+              ? new Response("caído", { status: 500 })
+              : new Response(rota, { status: 200 });
+          return new Response(
+            cap({
+              severity: "Severe",
+              event: "Tormentas",
+              onset: "2026-12-21T12:00:00-03:00",
+              expires: "2026-12-21T13:05:00-03:00",
+            }),
+            { status: 200 },
+          );
+        }),
+      );
+      expect(renderToStaticMarkup(await AlertaSmn())).toContain(
+        "Alerta naranja por tormentas",
+      );
+      vi.setSystemTime(new Date("2026-12-21T16:05:00Z"));
+    });
+
+    it("I-426 · (CA-2) (regresión) (seguridad) si la segunda bajada falla: sin cartel, console.error y la visita siguiente vuelve a pedir", async () => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      expect(await AlertaSmn()).toBeNull();
+      expect(error).toHaveBeenCalledTimes(1);
+
+      rota = roja;
+      vi.setSystemTime(new Date("2026-12-21T16:06:00Z"));
+      const siguiente = renderToStaticMarkup(await AlertaSmn());
+
+      expect(siguiente).toContain("Alerta roja por tormentas");
+    });
+
+    it("I-427 · (CA-2) (regresión) dos visitas simultáneas comparten la segunda bajada", async () => {
+      rota = roja;
+      const antes = pedidosDelIndice();
+
+      const visitas = await Promise.all([AlertaSmn(), AlertaSmn()]);
+
+      expect(pedidosDelIndice()).toBe(antes + 1);
+      for (const visita of visitas)
+        expect(renderToStaticMarkup(visita)).toContain(
+          "Alerta roja por tormentas",
+        );
+    });
+  });
+
+  describe("I-430 · (CA-2) (seguridad) la segunda bajada", () => {
+    const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
+    const alerta = (severity: string, expires: string, polygons?: string[]) =>
+      cap({
+        severity,
+        event: "Tormentas",
+        onset: "2026-12-21T12:00:00-03:00",
+        expires,
+        polygons,
+      });
+    const MANIANA = "2026-12-22T08:59:59-03:00";
+    // null: el archivo está caído
+    let archivos: { rota: string | null; otra: string };
+    const pedidos = () => vi.mocked(fetch).mock.calls.length;
+    const visita = async (hora: string) => {
+      vi.setSystemTime(new Date(`2026-12-21T${hora}-03:00`));
+      return renderToStaticMarkup(await AlertaSmn());
+    };
+
+    beforeEach(() => {
+      archivos = {
+        rota: null,
+        otra: alerta("Severe", "2026-12-21T13:05:00-03:00"),
+      };
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) => {
+          if (url === INDICE)
+            return new Response(rss([ROTA, URL_ALERTA]), { status: 200 });
+          const cuerpo = url === ROTA ? archivos.rota : archivos.otra;
+          return cuerpo === null
+            ? new Response("caído", { status: 500 })
+            : new Response(cuerpo, { status: 200 });
+        }),
+      );
+    });
+
+    it("con otra falla, al vencer lo que trajo se vuelve a consultar en el mismo tramo", async () => {
+      expect(await visita("13:00:00")).toContain("Alerta naranja");
+
+      archivos.otra = alerta("Extreme", "2026-12-21T13:07:00-03:00");
+      expect(await visita("13:05:00")).toContain("Alerta roja");
+
+      archivos.rota = alerta("Moderate", MANIANA);
+      expect(await visita("13:07:00")).toContain("Alerta amarilla");
+    });
+
+    it("sin fallas y sin vigentes se guarda; el tramo siguiente tiene su propia segunda bajada", async () => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      expect(await visita("13:00:00")).toContain("Alerta naranja");
+
+      archivos.rota = alerta("Extreme", MANIANA, [OTRA_ZONA]);
+      expect(await visita("13:05:00")).toBe("");
+      const guardado = pedidos();
+      expect(await visita("13:06:00")).toBe("");
+      expect(pedidos()).toBe(guardado);
+      expect(error).not.toHaveBeenCalled();
+
+      archivos = {
+        rota: null,
+        otra: alerta("Severe", "2026-12-21T13:15:00-03:00"),
+      };
+      expect(await visita("13:10:00")).toContain("Alerta naranja");
+
+      archivos.rota = alerta("Extreme", MANIANA);
+      expect(await visita("13:15:00")).toContain("Alerta roja");
+    });
+  });
+
+  it.each([
+    ["es la única del índice, sin references", []],
+    [
+      "otra, de otra zona, trae un references que empieza con un espacio",
+      [
+        cap({
+          severity: "Severe",
+          event: "Tormentas",
+          onset: "2026-12-21T12:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+          polygons: [OTRA_ZONA],
+          identifier: "urn:oid:otra.1",
+          references: " urn:oid:ajeno.1",
+        }),
+      ],
+    ],
+  ])(
+    "I-428 · (CA-3) (seguridad) una Severe vigente sin identifier se ve: %s",
+    async (_caso, otras) => {
+      const urls = otras.map((_, i) => URL_ALERTA.replace(".xml", `${i}.xml`));
+      stubFetch({
+        [INDICE]: rss([URL_ALERTA, ...urls]),
+        [URL_ALERTA]: cap({
+          severity: "Severe",
+          event: "Tormentas",
+          onset: "2026-12-21T12:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+          identifier: "",
+        }),
+        ...Object.fromEntries(urls.map((url, i) => [url, otras[i]!])),
+      });
+
+      const html = renderToStaticMarkup(await AlertaSmn());
+
+      expect(html).toContain("Alerta naranja por tormentas");
+    },
+  );
+
+  it("I-423 · (CA-1) (regresión) con una falla, una vigente y otra que empieza pasado mañana: se ve la vigente, sin console.error y se guarda", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
+    const FUTURA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/futura.xml";
+    stubFetch({
+      [INDICE]: rss([ROTA, URL_ALERTA, FUTURA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T12:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+      }),
+      [FUTURA]: cap({
+        severity: "Extreme",
+        event: "Tormentas",
+        onset: "2026-12-23T00:00:00-03:00",
+        expires: "2026-12-23T08:59:59-03:00",
+      }),
+    });
+
+    const primera = renderToStaticMarkup(await AlertaSmn());
+    const pedidos = vi.mocked(fetch).mock.calls.length;
+    const segunda = renderToStaticMarkup(await AlertaSmn());
+
+    expect(primera).toContain("Alerta naranja por tormentas");
+    expect(segunda).toContain("Alerta naranja por tormentas");
+    expect(vi.mocked(fetch).mock.calls.length).toBe(pedidos);
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("I-424 · (CA-1) (regresión) sin fallas y la única que alcanza empieza pasado mañana: sin cartel, sin console.error y se guarda", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-23T00:00:00-03:00",
+        expires: "2026-12-23T08:59:59-03:00",
+      }),
+    });
+
+    const primera = await AlertaSmn();
+    const pedidos = vi.mocked(fetch).mock.calls.length;
+    const segunda = await AlertaSmn();
+
+    expect(primera).toBeNull();
+    expect(segunda).toBeNull();
+    expect(vi.mocked(fetch).mock.calls.length).toBe(pedidos);
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["un espacio al principio", " urn:oid:severa.1"],
+    ["un salto de línea al principio", "\nurn:oid:severa.1"],
+    ["una tabulación al principio", "\turn:oid:severa.1"],
+    ["un espacio entre dos ids", "urn:oid:ajeno.1 urn:oid:severa.1"],
+    ["un salto de línea entre dos ids", "urn:oid:ajeno.1\nurn:oid:severa.1"],
+    ["una tabulación entre dos ids", "urn:oid:ajeno.1\turn:oid:severa.1"],
+  ])(
+    "I-429 · I-432 · (CA-3) (regresión) un Cancel que cita en references a una Severe vigente la reemplaza: %s",
+    async (_caso, references) => {
+      const CANCEL =
+        "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/cancel.xml";
+      stubFetch({
+        [INDICE]: rss([URL_ALERTA, CANCEL]),
+        [URL_ALERTA]: cap({
+          severity: "Severe",
+          event: "Tormentas",
+          onset: "2026-12-21T12:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+          identifier: "urn:oid:severa.1",
+        }),
+        [CANCEL]: cap({
+          severity: "Severe",
+          event: "Tormentas",
+          onset: "2026-12-21T12:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+          msgType: "Cancel",
+          identifier: "urn:oid:cancel.1",
+          references,
+        }),
+      });
+
+      const resultado = await AlertaSmn();
+
+      expect(resultado).toBeNull();
+    },
+  );
+
   it("I-405 · (CA-2, CA-5) con la alerta en caché, una visita posterior al expires en el mismo tramo no muestra cartel ni pide nada", async () => {
     stubFetch({
       [INDICE]: rss([URL_ALERTA]),
