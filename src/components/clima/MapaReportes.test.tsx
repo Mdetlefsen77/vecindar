@@ -38,6 +38,25 @@ describe("MapaReportes (HU-39)", () => {
     );
     expect(container.querySelectorAll(".leaflet-container")).toHaveLength(1);
   });
+
+  it("I-456 · al desmontarse destruye el mapa de Leaflet", async () => {
+    const { container, unmount } = render(
+      <MapaReportes reportes={[pin(1, -31.495)]} />,
+    );
+    const mapa = await waitFor(
+      () => {
+        const elemento = container.querySelector(".leaflet-container");
+        expect(elemento).not.toBeNull();
+        return elemento!;
+      },
+      { timeout: 4000 },
+    );
+
+    unmount();
+
+    // React saca el recuadro entero; lo de adentro solo lo quita Leaflet.
+    expect(mapa.querySelector(".leaflet-map-pane")).toBeNull();
+  });
 });
 
 describe("MapaReportes · encuadre (HU-39)", () => {
