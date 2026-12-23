@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import L from "leaflet";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PinClima } from "@/components/clima/MapaReportes";
@@ -92,5 +92,42 @@ describe("ReportesClimaLayer", () => {
         title: "Reporte: Calle anegada",
       },
     ]);
+  });
+
+  it("I-436 el clic en un marcador abre el globo de ese reporte, y antes no hay ninguno", () => {
+    render(
+      <ReportesClimaLayer
+        map={map}
+        reportes={[
+          pin({
+            id: 1,
+            tipo: "LLUVIA_FUERTE",
+            detalle: "Baja mucha agua",
+            latitud: -31.301,
+            createdAt: new Date("2026-12-23T16:00:00-03:00"),
+          }),
+          pin({
+            id: 2,
+            tipo: "GRANIZO",
+            detalle: "Piedras chicas",
+            latitud: -31.302,
+          }),
+        ]}
+      />,
+    );
+    const contenedor = map.getContainer();
+
+    expect(contenedor.querySelector(".leaflet-popup")).toBeNull();
+
+    fireEvent.click(contenedor.querySelector('[title="Reporte: Granizo"]')!);
+
+    const globo = contenedor.querySelector(".leaflet-popup-content")!;
+    expect(globo.textContent).toContain("🧊");
+    expect(globo.textContent).toContain("Granizo");
+    expect(globo.textContent).toContain("Piedras chicas");
+    expect(globo.textContent).toContain("hace 5 min");
+    expect(globo.textContent).not.toMatch(
+      /🌧️|Lluvia fuerte|Baja mucha agua|hace 2 h/,
+    );
   });
 });

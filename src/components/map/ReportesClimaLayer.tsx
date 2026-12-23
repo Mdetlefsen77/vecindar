@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import L from "leaflet";
 import type { PinClima } from "@/components/clima/MapaReportes";
 import { TIPO_REPORTE_CLIMA } from "@/lib/clima";
+import { tiempoRelativo } from "@/lib/fechas";
+import { escapeHtml } from "./html";
 
 export default function ReportesClimaLayer({
   map,
@@ -22,7 +24,11 @@ export default function ReportesClimaLayer({
           iconSize: [44, 44],
         }),
         title: `Reporte: ${label}`,
-      }).addTo(map);
+      })
+        .bindPopup(
+          `<h3>${emoji} ${label}</h3><p>${escapeHtml(reporte.detalle ?? "")}</p><p>${tiempoRelativo(reporte.createdAt)}</p>`,
+        )
+        .addTo(map);
     });
   }, [map, reportes]);
 
