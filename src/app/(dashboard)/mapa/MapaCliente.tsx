@@ -28,12 +28,13 @@ const MapView = dynamic(() => import("@/components/map/MapView"), {
 // recién cuando hacen falta, igual que el mapa.
 const cargarLotes = () => import("@/lib/barrio/lotes");
 
-type LayerKey = "manzanas" | "incidentes" | "oficios" | "alertas";
+type LayerKey = "manzanas" | "incidentes" | "oficios" | "clima" | "alertas";
 
 const LAYER_LABELS: Record<LayerKey, string> = {
   manzanas: "Manzanas",
   incidentes: "Incidentes",
   oficios: "Servicios",
+  clima: "Clima",
   alertas: "Alertas SOS",
 };
 
@@ -42,6 +43,7 @@ const CAPA_ACTIVA: Record<LayerKey, string> = {
   manzanas: "bg-blue-50 border-blue-500 text-blue-800",
   incidentes: "bg-orange-50 border-orange-500 text-orange-800",
   oficios: "bg-indigo-50 border-indigo-500 text-indigo-800",
+  clima: "bg-sky-50 border-sky-500 text-sky-800",
   alertas: "bg-red-50 border-red-500 text-red-700",
 };
 
@@ -59,6 +61,7 @@ const REFRESCO_VECINO_MS = 60_000;
 export default function MapaCliente({
   miLote,
   oficios,
+  reportes,
   soloOficios,
   oficiosDe,
   rubro,
@@ -86,6 +89,7 @@ export default function MapaCliente({
     manzanas: true,
     incidentes: !soloOficios,
     oficios: true,
+    clima: !soloOficios,
     alertas: verSos && !soloOficios,
   });
   const [dias, setDias] = useState<number>(30);
@@ -424,9 +428,11 @@ export default function MapaCliente({
           showIncidentes={layers.incidentes}
           showAlertas={verSos && layers.alertas}
           showOficios={layers.oficios}
+          showClima={layers.clima}
           incidentes={incidentes}
           alertas={alertas}
           oficios={oficios}
+          reportes={reportes}
           oficiosDe={oficiosDe}
           detalleLotes={detalleLotes}
           miLote={miLote}

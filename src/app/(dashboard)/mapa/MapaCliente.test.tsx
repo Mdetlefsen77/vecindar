@@ -16,6 +16,7 @@ const { MapViewMock } = vi.hoisted(() => ({
 vi.mock("next/dynamic", () => ({ default: () => MapViewMock }));
 
 import MapaCliente from "@/app/(dashboard)/mapa/MapaCliente";
+import type { PinClima } from "@/components/clima/MapaReportes";
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -30,12 +31,37 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function abrir({ verSos = false, soloOficios = false } = {}) {
+const REPORTES: PinClima[] = [
+  {
+    id: 1,
+    tipo: "GRANIZO",
+    detalle: "Piedras chicas",
+    imagenes: [],
+    latitud: -31.493,
+    longitud: -64.152,
+    createdAt: new Date("2026-12-23T20:55:00Z"),
+  },
+  {
+    id: 2,
+    tipo: "CALLE_ANEGADA",
+    detalle: null,
+    imagenes: [],
+    latitud: -31.498,
+    longitud: -64.148,
+    createdAt: new Date("2026-12-23T19:00:00Z"),
+  },
+];
+
+async function abrir({
+  verSos = false,
+  soloOficios = false,
+  reportes = [] as PinClima[],
+} = {}) {
   render(
     <MapaCliente
       miLote={null}
       oficios={[]}
-      reportes={[]}
+      reportes={reportes}
       soloOficios={soloOficios}
       oficiosDe={null}
       rubro={null}
@@ -147,5 +173,55 @@ describe("MapaCliente · capas", () => {
       alertas: true,
     });
     expect(leyenda()).not.toBeNull();
+  });
+});
+
+describe("MapaCliente · capa Clima", () => {
+  /** La capa de clima que recibió `MapView` en su último dibujo. */
+  function climaEnElMapa() {
+    const props = MapViewMock.mock.lastCall![0];
+    return { visible: props.showClima, reportes: props.reportes };
+  }
+
+  it.each([
+    { caso: "vecino", verSos: false, soloOficios: false, encendida: true },
+    { caso: "con SOS", verSos: true, soloOficios: false, encendida: true },
+    {
+      caso: "desde Oficios",
+      verSos: false,
+      soloOficios: true,
+      encendida: false,
+    },
+  ])("I-448: el botón Clima y su capa al montar, $caso", async (fila) => {
+    await abrir({ ...fila, reportes: REPORTES });
+
+    expect(boton("Clima")).not.toBeNull();
+    expect(boton("Servicios")!.nextElementSibling).toBe(boton("Clima"));
+    expect(boton("Clima")!.getAttribute("aria-pressed")).toBe(
+      String(fila.encendida),
+    );
+    expect(
+      boton("Clima")!.className.includes(
+        "bg-sky-50 border-sky-500 text-sky-800",
+      ),
+    ).toBe(fila.encendida);
+    expect(climaEnElMapa()).toEqual({
+      visible: fila.encendida,
+      reportes: REPORTES,
+    });
+  });
+
+  it("I-448: tocar Clima apaga la capa y la vuelve a encender", async () => {
+    await abrir({ reportes: REPORTES });
+
+    fireEvent.click(boton("Clima")!);
+
+    expect(boton("Clima")!.getAttribute("aria-pressed")).toBe("false");
+    expect(climaEnElMapa().visible).toBe(false);
+
+    fireEvent.click(boton("Clima")!);
+
+    expect(boton("Clima")!.getAttribute("aria-pressed")).toBe("true");
+    expect(climaEnElMapa().visible).toBe(true);
   });
 });
