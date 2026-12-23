@@ -29,7 +29,8 @@ export default function ReportesClimaLayer({
         title: `Reporte: ${label}`,
       })
         .bindPopup(
-          `<h3>${emoji} ${label}</h3>${detalle}<p>${tiempoRelativo(reporte.createdAt)}</p>`,
+          () =>
+            `<h3>${emoji} ${label}</h3>${detalle}<p>${tiempoRelativo(reporte.createdAt)}</p>`,
         )
         .addTo(map);
     });

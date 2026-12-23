@@ -165,4 +165,21 @@ describe("ReportesClimaLayer", () => {
       ).toEqual(parrafos);
     },
   );
+
+  it("I-438 al volver a abrir el globo, hace cuánto se calcula de nuevo", () => {
+    render(<ReportesClimaLayer map={map} reportes={[pin({})]} />);
+    const contenedor = map.getContainer();
+    const marcador = contenedor.querySelector('[title="Reporte: Granizo"]')!;
+    const globo = () =>
+      contenedor.querySelector(".leaflet-popup-content")!.textContent;
+
+    fireEvent.click(marcador);
+    expect(globo()).toContain("hace 5 min");
+    fireEvent.click(contenedor.querySelector(".leaflet-popup-close-button")!);
+
+    vi.setSystemTime(new Date("2026-12-23T18:10:00-03:00"));
+    fireEvent.click(marcador);
+
+    expect(globo()).toContain("hace 15 min");
+  });
 });
