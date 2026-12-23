@@ -28,7 +28,7 @@ export default async function MapaPage({
   const { capa, manzana, rubro } = await searchParams;
   const rubroId = parseId(rubro);
 
-  const [usuario, oficios, categoria] = await Promise.all([
+  const [usuario, oficios, categoria, reportes] = await Promise.all([
     prisma.usuario.findUnique({
       where: { id: getUserId(session) },
       select: { lote: { select: { numero: true } } },
@@ -53,6 +53,11 @@ export default async function MapaPage({
           select: { nombre: true },
         })
       : null,
+    prisma.reporteClima.findMany({
+      // eslint-disable-next-line react-hooks/purity
+      where: { createdAt: { gt: new Date(Date.now() - 24 * 3_600_000) } },
+      orderBy: { createdAt: "desc" },
+    }),
   ]);
 
   return (
@@ -65,6 +70,15 @@ export default async function MapaPage({
         emoji: GRUPO_OFICIO[o.categoria.grupo].emoji,
         manzana: o.usuario.lote.manzana.numero,
         recomendaciones: o._count.recomendaciones,
+      }))}
+      reportes={reportes.map((r) => ({
+        id: r.id,
+        tipo: r.tipo,
+        detalle: r.detalle,
+        imagenes: r.imagenes,
+        latitud: r.latitud,
+        longitud: r.longitud,
+        createdAt: r.createdAt,
       }))}
       soloOficios={capa === "oficios"}
       oficiosDe={manzana?.trim() || null}

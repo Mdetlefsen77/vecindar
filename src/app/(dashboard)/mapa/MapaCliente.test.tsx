@@ -35,6 +35,7 @@ async function abrir({ verSos = false, soloOficios = false } = {}) {
     <MapaCliente
       miLote={null}
       oficios={[]}
+      reportes={[]}
       soloOficios={soloOficios}
       oficiosDe={null}
       rubro={null}

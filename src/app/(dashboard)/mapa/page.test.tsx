@@ -16,6 +16,7 @@ vi.mock("@/lib/prisma/client", () => ({
     usuario: { findUnique: vi.fn().mockResolvedValue(null) },
     oficio: { findMany: vi.fn().mockResolvedValue([]) },
     categoriaOficio: { findUnique: vi.fn().mockResolvedValue(null) },
+    reporteClima: { findMany: vi.fn().mockResolvedValue([]) },
   },
 }));
 
@@ -26,6 +27,7 @@ import MapaPage from "@/app/(dashboard)/mapa/page";
 
 afterEach(() => {
   vi.clearAllMocks();
+  vi.useRealTimers();
 });
 
 function conSesion(role: string) {
@@ -108,5 +110,44 @@ describe("MapaPage", () => {
     const { props } = await abrir({ capa });
 
     expect(props.soloOficios).toBe(solo);
+  });
+
+  it("I-447: trae los reportes de las últimas 24 horas y pasa solo los datos del pin", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-23T18:00:00-03:00"));
+    conSesion("VECINO");
+    const granizo = {
+      id: 2,
+      tipo: "GRANIZO",
+      detalle: "Piedras chicas",
+      imagenes: ["https://x.supabase.co/a.jpg"],
+      latitud: -31.495,
+      longitud: -64.182,
+      createdAt: new Date("2026-12-23T17:55:00-03:00"),
+    };
+    const calle = {
+      id: 1,
+      tipo: "CALLE_ANEGADA",
+      detalle: null,
+      imagenes: [],
+      latitud: -31.499,
+      longitud: -64.186,
+      createdAt: new Date("2026-12-23T12:00:00-03:00"),
+    };
+    const autor = { nombre: "Ana", apellido: "Pérez" };
+    vi.mocked(prisma.reporteClima.findMany).mockResolvedValueOnce([
+      { ...granizo, autorId: 42, autor },
+      { ...calle, autorId: 7, autor },
+    ] as never);
+
+    const { props } = await abrir();
+
+    expect(prisma.reporteClima.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { createdAt: { gt: new Date("2026-12-22T18:00:00-03:00") } },
+        orderBy: { createdAt: "desc" },
+      }),
+    );
+    expect(props.reportes).toEqual([granizo, calle]);
   });
 });

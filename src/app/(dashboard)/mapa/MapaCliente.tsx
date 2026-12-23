@@ -7,6 +7,7 @@ import type { IncidentePin } from "@/components/map/IncidentesLayer";
 import type { AlertaPin } from "@/components/map/AlertasLayer";
 import type { OficioPin } from "@/components/map/OficiosLayer";
 import type { Foco } from "@/components/map/MapView";
+import type { PinClima } from "@/components/clima/MapaReportes";
 import TituloSeccion from "@/components/ui/TituloSeccion";
 import { tiempoRelativo } from "@/lib/fechas";
 
@@ -68,6 +69,8 @@ export default function MapaCliente({
   miLote: string | null;
   /** Oficios publicados, ubicados por la manzana de su dueño. */
   oficios: OficioPin[];
+  /** Reportes de clima de las últimas 24 horas. */
+  reportes: PinClima[];
   /** Se llegó desde Oficios: arranca mostrando solo manzanas y oficios. */
   soloOficios: boolean;
   /** Manzana de un oficio: el mapa va ahí y abre su lista. */
