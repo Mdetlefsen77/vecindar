@@ -360,4 +360,17 @@ describe("ReportesClimaLayer", () => {
     expect(globo.style.height).toBe(alto);
     expect(globo.classList.contains("leaflet-popup-scrolled")).toBe(conScroll);
   });
+
+  it("I-457 el emoji del marcador va oculto para el lector de pantalla, que dice el title", () => {
+    render(<ReportesClimaLayer map={map} reportes={[pin({})]} />);
+
+    const marcador = map
+      .getContainer()
+      .querySelector<HTMLElement>(".leaflet-marker-icon")!;
+
+    expect(marcador.querySelector('[aria-hidden="true"]')?.textContent).toBe(
+      "🧊",
+    );
+    expect(marcador.title).toBe("Reporte: Granizo");
+  });
 });

@@ -35,7 +35,7 @@ export default function ReportesClimaLayer({
       const galeria = `<div style="display:grid;gap:8px;grid-template-columns:repeat(${cantidad},1fr)">${fotos}</div>`;
       return L.marker([reporte.latitud, reporte.longitud], {
         icon: L.divIcon({
-          html: `<div style="width:44px; height:44px; box-sizing:border-box; border-radius:50%; background:#e0f2fe; border:2px solid #0ea5e9; box-shadow:0 2px 6px rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:center; font-size:22px;">${emoji}</div>`,
+          html: `<div aria-hidden="true" style="width:44px; height:44px; box-sizing:border-box; border-radius:50%; background:#e0f2fe; border:2px solid #0ea5e9; box-shadow:0 2px 6px rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:center; font-size:22px;">${emoji}</div>`,
           className: "",
           iconSize: [44, 44],
         }),
