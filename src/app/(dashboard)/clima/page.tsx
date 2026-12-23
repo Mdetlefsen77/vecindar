@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { Suspense } from "react";
 import { AlertaSmn } from "@/components/clima/AlertaSmn";
 import { AvisoClimaFuerte } from "@/components/clima/AvisoClimaFuerte";
+import MapaReportes from "@/components/clima/MapaReportes";
 import CompartirEnGrupo from "@/components/notificaciones-externas/CompartirEnGrupo";
 import { prisma } from "@/lib/prisma/client";
 import { getUserId } from "@/lib/api/guard";
@@ -83,6 +84,8 @@ export default async function ClimaPage() {
       tipo: true,
       detalle: true,
       imagenes: true,
+      latitud: true,
+      longitud: true,
       createdAt: true,
       autor: { select: { nombre: true, apellido: true } },
     },
@@ -198,6 +201,17 @@ export default async function ClimaPage() {
             Reportar el clima
           </Link>
         </div>
+        <MapaReportes
+          reportes={reportes.map((r) => ({
+            id: r.id,
+            tipo: r.tipo,
+            detalle: r.detalle,
+            imagenes: r.imagenes,
+            latitud: r.latitud,
+            longitud: r.longitud,
+            createdAt: r.createdAt,
+          }))}
+        />
         {reportes.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-gray-300 bg-white px-4 py-3 text-base text-gray-600">
             Nadie reportó el clima en las últimas 24 horas.

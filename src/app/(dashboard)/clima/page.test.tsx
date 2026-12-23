@@ -18,6 +18,15 @@ vi.mock("@/components/clima/AlertaSmn", () => ({
   },
 }));
 
+const { mapa } = vi.hoisted(() => ({ mapa: { props: [] as unknown[] } }));
+
+vi.mock("@/components/clima/MapaReportes", () => ({
+  default: (props: unknown) => {
+    mapa.props.push(props);
+    return <p>MARCA-MAPA</p>;
+  },
+}));
+
 vi.mock("@/lib/prisma/client", () => ({
   prisma: { reporteClima: { findMany: vi.fn().mockResolvedValue([]) } },
 }));
@@ -30,6 +39,7 @@ import { climaFuerte } from "@/lib/clima";
 
 afterEach(() => {
   cartel.suspendido = false;
+  mapa.props = [];
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -1864,6 +1874,61 @@ describe("/clima", () => {
       expect(html).toContain('id="reporte-5"');
       expect(html).toContain('id="reporte-6"');
       expect(html.match(/📤 Compartir en WhatsApp/g)).toHaveLength(2);
+    });
+
+    it("I-433 el mapa va entre Reportar el clima y la lista, y recibe solo los siete datos de cada reporte", async () => {
+      vi.mocked(auth).mockResolvedValueOnce({ user: { id: "42" } } as never);
+      vi.mocked(prisma.reporteClima.findMany).mockResolvedValue([
+        reporte("GRANIZO", {
+          id: 5,
+          autorId: 42,
+          detalle: "Piedras chicas",
+          imagenes: [FOTO],
+          latitud: -31.41,
+          longitud: -64.19,
+          createdAt: hace(5 * 60_000),
+        }),
+        reporte("CALLE_ANEGADA", {
+          id: 6,
+          autorId: 8,
+          latitud: -31.43,
+          longitud: -64.21,
+          createdAt: hace(2 * 3_600_000),
+        }),
+      ] as never);
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      const boton = html.indexOf("Reportar el clima");
+      const marca = html.indexOf("MARCA-MAPA");
+      expect(boton).toBeGreaterThan(-1);
+      expect(marca).toBeGreaterThan(boton);
+      expect(html.indexOf("<ul", boton)).toBeGreaterThan(marca);
+      expect(mapa.props).toEqual([
+        {
+          reportes: [
+            {
+              id: 5,
+              tipo: "GRANIZO",
+              detalle: "Piedras chicas",
+              imagenes: [FOTO],
+              latitud: -31.41,
+              longitud: -64.19,
+              createdAt: hace(5 * 60_000),
+            },
+            {
+              id: 6,
+              tipo: "CALLE_ANEGADA",
+              detalle: null,
+              imagenes: [],
+              latitud: -31.43,
+              longitud: -64.21,
+              createdAt: hace(2 * 3_600_000),
+            },
+          ],
+        },
+      ]);
     });
 
     for (const [tipo, texto] of [
