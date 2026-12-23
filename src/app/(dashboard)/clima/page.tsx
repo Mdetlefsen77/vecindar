@@ -201,17 +201,19 @@ export default async function ClimaPage() {
             Reportar el clima
           </Link>
         </div>
-        <MapaReportes
-          reportes={reportes.map((r) => ({
-            id: r.id,
-            tipo: r.tipo,
-            detalle: r.detalle,
-            imagenes: r.imagenes,
-            latitud: r.latitud,
-            longitud: r.longitud,
-            createdAt: r.createdAt,
-          }))}
-        />
+        {reportes.length > 0 && (
+          <MapaReportes
+            reportes={reportes.map((r) => ({
+              id: r.id,
+              tipo: r.tipo,
+              detalle: r.detalle,
+              imagenes: r.imagenes,
+              latitud: r.latitud,
+              longitud: r.longitud,
+              createdAt: r.createdAt,
+            }))}
+          />
+        )}
         {reportes.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-gray-300 bg-white px-4 py-3 text-base text-gray-600">
             Nadie reportó el clima en las últimas 24 horas.

@@ -1931,6 +1931,16 @@ describe("/clima", () => {
       ]);
     });
 
+    it("I-434 sin reportes no monta el mapa y dice que nadie reportó", async () => {
+      vi.mocked(prisma.reporteClima.findMany).mockResolvedValue([] as never);
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuestaOpenMeteo()));
+
+      const html = renderToStaticMarkup(await ClimaPage());
+
+      expect(mapa.props).toEqual([]);
+      expect(html).toContain("Nadie reportó el clima en las últimas 24 horas.");
+    });
+
     for (const [tipo, texto] of [
       ["GRANIZO", "🧊</span>Granizo"],
       ["LLUVIA_FUERTE", "🌧️</span>Lluvia fuerte"],
