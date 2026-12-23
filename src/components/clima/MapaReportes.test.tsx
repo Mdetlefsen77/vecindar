@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
 import { cleanup, render, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import L from "leaflet";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import MapaReportes, { type PinClima } from "@/components/clima/MapaReportes";
+import { BARRIO_ZOOM } from "@/lib/barrio/constantes";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 function pin(id: number, latitud: number): PinClima {
   return {
@@ -32,5 +37,81 @@ describe("MapaReportes (HU-39)", () => {
       { timeout: 4000 },
     );
     expect(container.querySelectorAll(".leaflet-container")).toHaveLength(1);
+  });
+});
+
+describe("MapaReportes · encuadre (HU-39)", () => {
+  // jsdom no calcula tamaños: sin esto Leaflet ve un contenedor de 0 × 0.
+  function medirContenedor() {
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(340);
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(220);
+  }
+
+  // Centro de cada marcador, en píxeles desde la esquina del recuadro.
+  async function centros(reportes: PinClima[]) {
+    medirContenedor();
+    const { container, rerender } = render(
+      <MapaReportes reportes={reportes} />,
+    );
+    await waitFor(
+      () =>
+        expect(container.querySelectorAll(".leaflet-marker-icon")).toHaveLength(
+          reportes.length,
+        ),
+      { timeout: 4000 },
+    );
+    return { container, puntos: posiciones(container), rerender };
+  }
+
+  function posiciones(container: HTMLElement) {
+    const panel = L.DomUtil.getPosition(
+      container.querySelector<HTMLElement>(".leaflet-map-pane")!,
+    );
+    return [
+      ...container.querySelectorAll<HTMLElement>(".leaflet-marker-icon"),
+    ].map((marcador) => L.DomUtil.getPosition(marcador).add(panel));
+  }
+
+  it.each([
+    ["en los extremos que acepta el formulario", -31.49, -31.5025],
+    ["que sin margen quedarían cortados", -31.4925, -31.4998],
+  ])("I-452 · dos reportes %s se ven enteros", async (_caso, norte, sur) => {
+    const { puntos } = await centros([pin(1, norte), pin(2, sur)]);
+
+    for (const { x, y } of puntos) {
+      expect(x).toBeGreaterThanOrEqual(22);
+      expect(x).toBeLessThanOrEqual(340 - 22);
+      expect(y).toBeGreaterThanOrEqual(22);
+      expect(y).toBeLessThanOrEqual(220 - 22);
+    }
+  });
+
+  it("I-452 · con un solo reporte se centra en él, sin acercarse más que el barrio", async () => {
+    const { container, puntos } = await centros([pin(1, -31.4905)]);
+
+    expect(puntos[0].x).toBeCloseTo(170, -1);
+    expect(puntos[0].y).toBeCloseTo(110, -1);
+    const zooms = [
+      ...container.querySelectorAll<HTMLImageElement>("img.leaflet-tile"),
+    ].map((mosaico) => Number(new URL(mosaico.src).pathname.split("/")[1]));
+    expect(zooms.length).toBeGreaterThan(0);
+    expect(Math.max(...zooms)).toBeLessThanOrEqual(BARRIO_ZOOM);
+  });
+
+  it("I-454 · si llega otro reporte, encuadra los dos en el mismo mapa", async () => {
+    const { container, rerender } = await centros([pin(1, -31.49)]);
+    const panel = container.querySelector(".leaflet-map-pane");
+
+    rerender(<MapaReportes reportes={[pin(1, -31.49), pin(2, -31.5025)]} />);
+
+    expect(container.querySelector(".leaflet-map-pane")).toBe(panel);
+    const puntos = posiciones(container);
+    expect(puntos).toHaveLength(2);
+    for (const { x, y } of puntos) {
+      expect(x).toBeGreaterThanOrEqual(22);
+      expect(x).toBeLessThanOrEqual(340 - 22);
+      expect(y).toBeGreaterThanOrEqual(22);
+      expect(y).toBeLessThanOrEqual(220 - 22);
+    }
   });
 });

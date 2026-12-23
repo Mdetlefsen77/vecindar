@@ -4,11 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import ReportesClimaLayer from "@/components/map/ReportesClimaLayer";
-import {
-  BARRIO_CENTER,
-  BARRIO_ZOOM,
-  OSM_TILE_URL,
-} from "@/lib/barrio/constantes";
+import { BARRIO_ZOOM, OSM_TILE_URL } from "@/lib/barrio/constantes";
 import type { PinClima } from "./MapaReportes";
 
 export default function MapaReportesVista({
@@ -20,7 +16,7 @@ export default function MapaReportesVista({
   const [map, setMap] = useState<L.Map | null>(null);
 
   useEffect(() => {
-    const m = L.map(containerRef.current!).setView(BARRIO_CENTER, BARRIO_ZOOM);
+    const m = L.map(containerRef.current!);
     L.tileLayer(OSM_TILE_URL, {
       attribution: "&copy; OpenStreetMap",
       maxZoom: 19,
@@ -30,6 +26,14 @@ export default function MapaReportesVista({
       m.remove();
     };
   }, []);
+
+  useEffect(() => {
+    // El margen es medio marcador, para que ninguno quede cortado en el borde.
+    map?.fitBounds(
+      reportes.map((r) => [r.latitud, r.longitud]),
+      { padding: [22, 22], maxZoom: BARRIO_ZOOM },
+    );
+  }, [map, reportes]);
 
   return (
     <div className="rounded-2xl overflow-hidden border border-gray-200">
