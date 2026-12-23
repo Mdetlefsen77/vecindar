@@ -311,4 +311,17 @@ describe("ReportesClimaLayer", () => {
       );
     },
   );
+
+  it("I-441 al cambiar los reportes y al desmontar, no quedan marcadores viejos", () => {
+    const dos = [pin({ id: 1 }), pin({ id: 2, latitud: -31.302 })];
+    const { rerender, unmount } = render(
+      <ReportesClimaLayer map={map} reportes={dos} />,
+    );
+
+    rerender(<ReportesClimaLayer map={map} reportes={[dos[1]]} />);
+    expect(marcadores()).toHaveLength(1);
+
+    unmount();
+    expect(marcadores()).toHaveLength(0);
+  });
 });
