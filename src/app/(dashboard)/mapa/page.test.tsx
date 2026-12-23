@@ -147,6 +147,16 @@ describe("MapaPage", () => {
       expect.objectContaining({
         where: { createdAt: { gt: new Date("2026-12-22T18:00:00-03:00") } },
         orderBy: { createdAt: "desc" },
+        // Exacto: un campo de más, como `autorId`, se leería de la base.
+        select: {
+          id: true,
+          tipo: true,
+          detalle: true,
+          imagenes: true,
+          latitud: true,
+          longitud: true,
+          createdAt: true,
+        },
       }),
     );
     expect(props.reportes).toEqual([granizo, calle]);

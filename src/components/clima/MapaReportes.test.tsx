@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import L from "leaflet";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import MapaReportes, { type PinClima } from "@/components/clima/MapaReportes";
@@ -115,6 +115,19 @@ describe("MapaReportes · encuadre (HU-39)", () => {
     ].map((mosaico) => Number(new URL(mosaico.src).pathname.split("/")[1]));
     expect(zooms.length).toBeGreaterThan(0);
     expect(Math.max(...zooms)).toBeLessThanOrEqual(BARRIO_ZOOM);
+  });
+
+  it("I-459 · la rueda del mouse sobre el mapa no cambia el zoom", async () => {
+    const { container } = await centros([pin(1, -31.49), pin(2, -31.5025)]);
+    const antes = posiciones(container);
+
+    fireEvent.wheel(container.querySelector(".leaflet-container")!, {
+      deltaY: -500,
+    });
+    // Leaflet junta los giros de la rueda 40 ms antes de hacer zoom.
+    await new Promise((listo) => setTimeout(listo, 100));
+
+    expect(posiciones(container)).toEqual(antes);
   });
 
   it("I-454 · si llega otro reporte, encuadra los dos en el mismo mapa", async () => {

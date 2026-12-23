@@ -411,6 +411,22 @@ describe("ReportesClimaLayer", () => {
     },
   );
 
+  it("I-460 el globo se ancla 22 px arriba del centro del marcador", () => {
+    render(<ReportesClimaLayer map={map} reportes={[pin({})]} />);
+    const contenedor = map.getContainer();
+    const marcador = contenedor.querySelector<HTMLElement>(
+      ".leaflet-marker-icon",
+    )!;
+
+    fireEvent.click(marcador);
+
+    const globo = contenedor.querySelector<HTMLElement>(".leaflet-popup")!;
+    const base =
+      L.DomUtil.getPosition(globo).y - parseFloat(globo.style.bottom);
+    // Leaflet baja todos los globos 7 px respecto de su ancla.
+    expect(base - L.DomUtil.getPosition(marcador).y).toBe(-22 + 7);
+  });
+
   it("I-457 el emoji del marcador va oculto para el lector de pantalla, que dice el title", () => {
     render(<ReportesClimaLayer map={map} reportes={[pin({})]} />);
 
