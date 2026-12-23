@@ -1316,6 +1316,76 @@ describe("AlertaSmn", () => {
     expect(pedidos()).toBe(segundaBajada);
   });
 
+  describe("I-430 · (CA-2) (seguridad) la segunda bajada", () => {
+    const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
+    const alerta = (severity: string, expires: string, polygons?: string[]) =>
+      cap({
+        severity,
+        event: "Tormentas",
+        onset: "2026-12-21T12:00:00-03:00",
+        expires,
+        polygons,
+      });
+    const MANIANA = "2026-12-22T08:59:59-03:00";
+    // null: el archivo está caído
+    let archivos: { rota: string | null; otra: string };
+    const pedidos = () => vi.mocked(fetch).mock.calls.length;
+    const visita = async (hora: string) => {
+      vi.setSystemTime(new Date(`2026-12-21T${hora}-03:00`));
+      return renderToStaticMarkup(await AlertaSmn());
+    };
+
+    beforeEach(() => {
+      archivos = {
+        rota: null,
+        otra: alerta("Severe", "2026-12-21T13:05:00-03:00"),
+      };
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) => {
+          if (url === INDICE)
+            return new Response(rss([ROTA, URL_ALERTA]), { status: 200 });
+          const cuerpo = url === ROTA ? archivos.rota : archivos.otra;
+          return cuerpo === null
+            ? new Response("caído", { status: 500 })
+            : new Response(cuerpo, { status: 200 });
+        }),
+      );
+    });
+
+    it("con otra falla, al vencer lo que trajo se vuelve a consultar en el mismo tramo", async () => {
+      expect(await visita("13:00:00")).toContain("Alerta naranja");
+
+      archivos.otra = alerta("Extreme", "2026-12-21T13:07:00-03:00");
+      expect(await visita("13:05:00")).toContain("Alerta roja");
+
+      archivos.rota = alerta("Moderate", MANIANA);
+      expect(await visita("13:07:00")).toContain("Alerta amarilla");
+    });
+
+    it("sin fallas y sin vigentes se guarda; el tramo siguiente tiene su propia segunda bajada", async () => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      expect(await visita("13:00:00")).toContain("Alerta naranja");
+
+      archivos.rota = alerta("Extreme", MANIANA, [OTRA_ZONA]);
+      expect(await visita("13:05:00")).toBe("");
+      const guardado = pedidos();
+      expect(await visita("13:06:00")).toBe("");
+      expect(pedidos()).toBe(guardado);
+      expect(error).not.toHaveBeenCalled();
+
+      archivos = {
+        rota: null,
+        otra: alerta("Severe", "2026-12-21T13:15:00-03:00"),
+      };
+      expect(await visita("13:10:00")).toContain("Alerta naranja");
+
+      archivos.rota = alerta("Extreme", MANIANA);
+      expect(await visita("13:15:00")).toContain("Alerta roja");
+      error.mockRestore();
+    });
+  });
+
   it("I-405 · (CA-2, CA-5) con la alerta en caché, una visita posterior al expires en el mismo tramo no muestra cartel ni pide nada", async () => {
     stubFetch({
       [INDICE]: rss([URL_ALERTA]),

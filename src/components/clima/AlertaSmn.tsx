@@ -200,10 +200,12 @@ const vigentes = ({ alertas }: Awaited<ReturnType<typeof bajar>>) =>
 export async function AlertaSmn() {
   let mostrables: ReturnType<typeof vigentes>;
   try {
-    const guardadas = await alertasGuardadas();
+    let guardadas = await alertasGuardadas();
     mostrables = vigentes(guardadas);
-    if (guardadas.fallas && !mostrables.length)
-      mostrables = vigentes(await alertasGuardadas("segunda"));
+    for (let n = 1; guardadas.fallas && !mostrables.length; n++) {
+      guardadas = await alertasGuardadas(String(n));
+      mostrables = vigentes(guardadas);
+    }
   } catch (e) {
     console.error("AlertaSmn: no se pudo bajar el índice", e);
     return null;
