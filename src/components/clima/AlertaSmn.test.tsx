@@ -70,6 +70,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("AlertaSmn", () => {
@@ -913,7 +914,6 @@ describe("AlertaSmn", () => {
     expect(sinAlcance).toBeNull();
     expect(error).toHaveBeenCalledTimes(1);
     expect(almacen.size).toBe(0);
-    error.mockRestore();
   });
   it.each([
     [
@@ -958,7 +958,6 @@ describe("AlertaSmn", () => {
 
       expect(html).toContain("Alerta naranja por tormentas");
       expect(error).toHaveBeenCalledTimes(0);
-      error.mockRestore();
     },
   );
   it("I-418 · (CA-6) (seguridad) una alerta alcanza al barrio y otra no responde: a los 7,999 s sigue esperando; a los 8 s sin cartel, console.error y nada guardado", async () => {
@@ -1001,7 +1000,6 @@ describe("AlertaSmn", () => {
     expect(resultado).toBeNull();
     expect(error).toHaveBeenCalledTimes(1);
     expect(almacen.size).toBe(0);
-    error.mockRestore();
   });
   it.each(["constructor", "toString", "__proto__"])(
     "I-419 · (CA-4, CA-6) (seguridad) severity heredado de Object.prototype (%s) junto a una Severe válida: dos renders en el mismo tramo → naranja, sin excepción ni undefined",
@@ -1077,7 +1075,6 @@ describe("AlertaSmn", () => {
       expect(resultado).toBeNull();
       expect(error).toHaveBeenCalledTimes(1);
       expect(almacen.size).toBe(0);
-      error.mockRestore();
     },
   );
   it('I-421 · (CA-1) el ⚠️ del cartel lleva aria-hidden="true"', async () => {
@@ -1123,7 +1120,6 @@ describe("AlertaSmn", () => {
 
     expect(pedidosDelIndice()).toBe(1);
     expect(siguiente).toContain("Alerta naranja por tormentas");
-    error.mockRestore();
   });
   it.each([
     {
@@ -1155,7 +1151,6 @@ describe("AlertaSmn", () => {
       expect(resultado).toBeNull();
       expect(error).toHaveBeenCalledTimes(falla ? 1 : 0);
       expect(almacen.size).toBe(falla ? 0 : 1);
-      error.mockRestore();
     },
   );
   it.each([
@@ -1213,7 +1208,6 @@ describe("AlertaSmn", () => {
       const siguiente = renderToStaticMarkup(await AlertaSmn());
 
       expect(siguiente).toContain("Alerta naranja por tormentas");
-      error.mockRestore();
     },
   );
   it.each([
@@ -1263,7 +1257,6 @@ describe("AlertaSmn", () => {
       expect(
         vi.mocked(fetch).mock.calls.filter(([url]) => url === INDICE),
       ).toHaveLength(2);
-      error.mockRestore();
     },
   );
   it("I-425 · (CA-2) (seguridad) con una falla, al vencer la vigente guardada se vuelve a pedir y lo nuevo se guarda", async () => {
@@ -1368,7 +1361,6 @@ describe("AlertaSmn", () => {
       const siguiente = renderToStaticMarkup(await AlertaSmn());
 
       expect(siguiente).toContain("Alerta roja por tormentas");
-      error.mockRestore();
     });
 
     it("I-427 · (CA-2) (regresión) dos visitas simultáneas comparten la segunda bajada", async () => {
@@ -1451,7 +1443,6 @@ describe("AlertaSmn", () => {
 
       archivos.rota = alerta("Extreme", MANIANA);
       expect(await visita("13:15:00")).toContain("Alerta roja");
-      error.mockRestore();
     });
   });
 
@@ -1521,7 +1512,6 @@ describe("AlertaSmn", () => {
     expect(segunda).toContain("Alerta naranja por tormentas");
     expect(vi.mocked(fetch).mock.calls.length).toBe(pedidos);
     expect(error).not.toHaveBeenCalled();
-    error.mockRestore();
   });
 
   it("I-424 · (CA-1) (regresión) sin fallas y la única que alcanza empieza pasado mañana: sin cartel, sin console.error y se guarda", async () => {
@@ -1544,7 +1534,6 @@ describe("AlertaSmn", () => {
     expect(segunda).toBeNull();
     expect(vi.mocked(fetch).mock.calls.length).toBe(pedidos);
     expect(error).not.toHaveBeenCalled();
-    error.mockRestore();
   });
 
   it("I-429 · (CA-3) (regresión) un Cancel con un espacio al principio de references reemplaza a la Severe citada", async () => {
