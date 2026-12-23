@@ -130,4 +130,39 @@ describe("ReportesClimaLayer", () => {
       /🌧️|Lluvia fuerte|Baja mucha agua|hace 2 h/,
     );
   });
+
+  it.each([
+    ["sin detalle", null, [["hace 5 min", ""]]],
+    [
+      "de 300 caracteres",
+      `${"a".repeat(299)}z`,
+      [
+        [`${"a".repeat(299)}z`, "pre-line"],
+        ["hace 5 min", ""],
+      ],
+    ],
+    [
+      "de dos líneas",
+      "Piedras chicas\nen la plaza",
+      [
+        ["Piedras chicas\nen la plaza", "pre-line"],
+        ["hace 5 min", ""],
+      ],
+    ],
+  ])(
+    "I-437 los párrafos del globo con un detalle %s",
+    (_, detalle, parrafos) => {
+      render(<ReportesClimaLayer map={map} reportes={[pin({ detalle })]} />);
+      const contenedor = map.getContainer();
+
+      fireEvent.click(contenedor.querySelector('[title="Reporte: Granizo"]')!);
+
+      expect(
+        Array.from(
+          contenedor.querySelectorAll<HTMLElement>(".leaflet-popup-content p"),
+          (p) => [p.textContent, p.style.whiteSpace],
+        ),
+      ).toEqual(parrafos);
+    },
+  );
 });
