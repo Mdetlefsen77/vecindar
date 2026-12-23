@@ -224,4 +224,27 @@ describe("MapaCliente · capa Clima", () => {
     expect(boton("Clima")!.getAttribute("aria-pressed")).toBe("true");
     expect(climaEnElMapa().visible).toBe(true);
   });
+
+  it.each([
+    { cuantos: "dos reportes", reportes: REPORTES, linea: "2" },
+    { cuantos: "ningún reporte", reportes: [], linea: "0" },
+  ])(
+    "I-449: la leyenda cuenta los reportes con la capa encendida, con $cuantos",
+    async ({ reportes, linea }) => {
+      await abrir({ reportes });
+      const leyenda = () =>
+        screen
+          .queryAllByRole("listitem")
+          .map((li) => li.textContent)
+          .filter((texto) => texto.includes("Reportes de clima"));
+
+      expect(leyenda()).toEqual([
+        `Reportes de clima: ${linea} · últimas 24 horas`,
+      ]);
+
+      fireEvent.click(boton("Clima")!);
+
+      expect(leyenda()).toEqual([]);
+    },
+  );
 });

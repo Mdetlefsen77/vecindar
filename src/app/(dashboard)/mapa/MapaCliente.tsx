@@ -504,6 +504,12 @@ export default function MapaCliente({
               </span>
             </li>
           )}
+          {layers.clima && (
+            <li className="flex items-center gap-3">
+              <span className="w-5 h-5 rounded-full bg-sky-100 border-2 border-sky-500 flex-shrink-0" />
+              Reportes de clima: {reportes.length} · últimas 24 horas
+            </li>
+          )}
           {verSos && layers.alertas && (
             <li className="flex items-center gap-3">
               <span className="w-5 h-5 rounded-full bg-red-600 flex-shrink-0" />
