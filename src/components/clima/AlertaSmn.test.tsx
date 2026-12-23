@@ -1316,6 +1316,75 @@ describe("AlertaSmn", () => {
     expect(pedidos()).toBe(segundaBajada);
   });
 
+  describe("sobre una vigente hasta las 13:05 guardada con una falla", () => {
+    const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
+    const roja = cap({
+      severity: "Extreme",
+      event: "Tormentas",
+      onset: "2026-12-21T13:00:00-03:00",
+      expires: "2026-12-22T08:59:59-03:00",
+    });
+    // null: el archivo está caído
+    let rota: string | null;
+    const pedidosDelIndice = () =>
+      vi.mocked(fetch).mock.calls.filter(([url]) => url === INDICE).length;
+
+    beforeEach(async () => {
+      rota = null;
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) => {
+          if (url === INDICE)
+            return new Response(rss([ROTA, URL_ALERTA]), { status: 200 });
+          if (url === ROTA)
+            return rota === null
+              ? new Response("caído", { status: 500 })
+              : new Response(rota, { status: 200 });
+          return new Response(
+            cap({
+              severity: "Severe",
+              event: "Tormentas",
+              onset: "2026-12-21T12:00:00-03:00",
+              expires: "2026-12-21T13:05:00-03:00",
+            }),
+            { status: 200 },
+          );
+        }),
+      );
+      expect(renderToStaticMarkup(await AlertaSmn())).toContain(
+        "Alerta naranja por tormentas",
+      );
+      vi.setSystemTime(new Date("2026-12-21T16:05:00Z"));
+    });
+
+    it("I-426 · (CA-2) (regresión) (seguridad) si la segunda bajada falla: sin cartel, console.error y la visita siguiente vuelve a pedir", async () => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      expect(await AlertaSmn()).toBeNull();
+      expect(error).toHaveBeenCalledTimes(1);
+
+      rota = roja;
+      vi.setSystemTime(new Date("2026-12-21T16:06:00Z"));
+      const siguiente = renderToStaticMarkup(await AlertaSmn());
+
+      expect(siguiente).toContain("Alerta roja por tormentas");
+      error.mockRestore();
+    });
+
+    it("I-427 · (CA-2) (regresión) dos visitas simultáneas comparten la segunda bajada", async () => {
+      rota = roja;
+      const antes = pedidosDelIndice();
+
+      const visitas = await Promise.all([AlertaSmn(), AlertaSmn()]);
+
+      expect(pedidosDelIndice()).toBe(antes + 1);
+      for (const visita of visitas)
+        expect(renderToStaticMarkup(visita)).toContain(
+          "Alerta roja por tormentas",
+        );
+    });
+  });
+
   describe("I-430 · (CA-2) (seguridad) la segunda bajada", () => {
     const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
     const alerta = (severity: string, expires: string, polygons?: string[]) =>
@@ -1423,6 +1492,87 @@ describe("AlertaSmn", () => {
       expect(html).toContain("Alerta naranja por tormentas");
     },
   );
+
+  it("I-423 · (CA-1) (regresión) con una falla, una vigente y otra que empieza pasado mañana: se ve la vigente, sin console.error y se guarda", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
+    const FUTURA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/futura.xml";
+    stubFetch({
+      [INDICE]: rss([ROTA, URL_ALERTA, FUTURA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T12:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+      }),
+      [FUTURA]: cap({
+        severity: "Extreme",
+        event: "Tormentas",
+        onset: "2026-12-23T00:00:00-03:00",
+        expires: "2026-12-23T08:59:59-03:00",
+      }),
+    });
+
+    const primera = renderToStaticMarkup(await AlertaSmn());
+    const pedidos = vi.mocked(fetch).mock.calls.length;
+    const segunda = renderToStaticMarkup(await AlertaSmn());
+
+    expect(primera).toContain("Alerta naranja por tormentas");
+    expect(segunda).toContain("Alerta naranja por tormentas");
+    expect(vi.mocked(fetch).mock.calls.length).toBe(pedidos);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("I-424 · (CA-1) (regresión) sin fallas y la única que alcanza empieza pasado mañana: sin cartel, sin console.error y se guarda", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-23T00:00:00-03:00",
+        expires: "2026-12-23T08:59:59-03:00",
+      }),
+    });
+
+    const primera = await AlertaSmn();
+    const pedidos = vi.mocked(fetch).mock.calls.length;
+    const segunda = await AlertaSmn();
+
+    expect(primera).toBeNull();
+    expect(segunda).toBeNull();
+    expect(vi.mocked(fetch).mock.calls.length).toBe(pedidos);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("I-429 · (CA-3) (regresión) un Cancel con un espacio al principio de references reemplaza a la Severe citada", async () => {
+    const CANCEL = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/cancel.xml";
+    stubFetch({
+      [INDICE]: rss([URL_ALERTA, CANCEL]),
+      [URL_ALERTA]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T12:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+        identifier: "urn:oid:severa.1",
+      }),
+      [CANCEL]: cap({
+        severity: "Severe",
+        event: "Tormentas",
+        onset: "2026-12-21T12:00:00-03:00",
+        expires: "2026-12-22T08:59:59-03:00",
+        msgType: "Cancel",
+        identifier: "urn:oid:cancel.1",
+        references: " urn:oid:severa.1",
+      }),
+    });
+
+    const resultado = await AlertaSmn();
+
+    expect(resultado).toBeNull();
+  });
 
   it("I-405 · (CA-2, CA-5) con la alerta en caché, una visita posterior al expires en el mismo tramo no muestra cartel ni pide nada", async () => {
     stubFetch({
