@@ -45,6 +45,23 @@ function marcadores() {
   }));
 }
 
+// Del atributo, porque jsdom no conoce todas las propiedades de CSS.
+function estilos(elemento: Element) {
+  return Object.fromEntries(
+    (elemento.getAttribute("style") ?? "").split(";").map((d) => d.split(":")),
+  );
+}
+
+// Columnas en las que quedan repartidas las fotos; sin grilla es una sola.
+function columnasDe(img: Element | undefined) {
+  if (!img) return undefined;
+  const rejilla = estilos(img.closest("a")!.parentElement!);
+  if (rejilla.display !== "grid") return 1;
+  return Number(
+    rejilla["grid-template-columns"].match(/^repeat\((\d),1fr\)$/)?.[1],
+  );
+}
+
 describe("ReportesClimaLayer", () => {
   it("I-435 un marcador por reporte en su punto, con el emoji y el title de su tipo", () => {
     render(
@@ -181,5 +198,67 @@ describe("ReportesClimaLayer", () => {
     fireEvent.click(marcador);
 
     expect(globo()).toContain("hace 15 min");
+  });
+
+  const A = "https://x.supabase.co/a.jpg";
+  const B = "https://x.supabase.co/b.jpg";
+  const C = "https://x.supabase.co/c.jpg";
+
+  it.each([
+    ["ninguna foto", [], undefined, []],
+    ["una foto", [A], 1, [[A, "Foto del reporte: Granizo", "16/9"]]],
+    [
+      "dos fotos",
+      [A, B],
+      2,
+      [
+        [A, "Foto 1 de 2 del reporte: Granizo", "1"],
+        [B, "Foto 2 de 2 del reporte: Granizo", "1"],
+      ],
+    ],
+    [
+      "tres fotos",
+      [A, B, C],
+      3,
+      [
+        [A, "Foto 1 de 3 del reporte: Granizo", "1"],
+        [B, "Foto 2 de 3 del reporte: Granizo", "1"],
+        [C, "Foto 3 de 3 del reporte: Granizo", "1"],
+      ],
+    ],
+  ])("I-439 el globo con %s", (_, imagenes, columnas, fotos) => {
+    render(<ReportesClimaLayer map={map} reportes={[pin({ imagenes })]} />);
+    const contenedor = map.getContainer();
+
+    fireEvent.click(contenedor.querySelector('[title="Reporte: Granizo"]')!);
+
+    const imgs = Array.from(
+      contenedor.querySelectorAll(".leaflet-popup-content img"),
+    );
+    expect(
+      imgs.map((img) => {
+        const enlace = img.closest("a");
+        return {
+          src: img.getAttribute("src"),
+          alt: img.getAttribute("alt"),
+          proporcion: estilos(img)["aspect-ratio"],
+          ajuste: estilos(img)["object-fit"],
+          href: enlace?.getAttribute("href"),
+          target: enlace?.getAttribute("target"),
+          rel: enlace?.getAttribute("rel"),
+        };
+      }),
+    ).toEqual(
+      fotos.map(([url, alt, proporcion]) => ({
+        src: url,
+        alt,
+        proporcion,
+        ajuste: "cover",
+        href: url,
+        target: "_blank",
+        rel: "noopener noreferrer",
+      })),
+    );
+    expect(columnasDe(imgs[0])).toBe(columnas);
   });
 });
