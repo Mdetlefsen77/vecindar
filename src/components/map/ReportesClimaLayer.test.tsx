@@ -261,4 +261,54 @@ describe("ReportesClimaLayer", () => {
     );
     expect(columnasDe(imgs[0])).toBe(columnas);
   });
+
+  const INYECCION = "<img src=x onerror=alert(1)>";
+
+  it.each([
+    ["un detalle con una etiqueta", INYECCION, [], [INYECCION], [], []],
+    [
+      "un detalle con & y comillas",
+      'Tom & "Jerry"',
+      [],
+      ['Tom & "Jerry"'],
+      [],
+      [],
+    ],
+    [
+      "una URL de foto que cierra el atributo",
+      null,
+      ['https://x.supabase.co/a.jpg" onerror="alert(1)'],
+      [],
+      [false],
+      [["href", "target", "rel"]],
+    ],
+  ])(
+    "I-440 el globo no ejecuta %s",
+    (_, detalle, imagenes, textos, imgsConOnerror, atributosDeEnlaces) => {
+      render(
+        <ReportesClimaLayer
+          map={map}
+          reportes={[pin({ detalle, imagenes })]}
+        />,
+      );
+      const contenedor = map.getContainer();
+
+      fireEvent.click(contenedor.querySelector('[title="Reporte: Granizo"]')!);
+
+      const todos = (selector: string) =>
+        Array.from(
+          contenedor.querySelectorAll(`.leaflet-popup-content ${selector}`),
+        );
+      expect(todos("p").map((p) => p.textContent)).toEqual([
+        ...textos,
+        "hace 5 min",
+      ]);
+      expect(todos("img").map((img) => img.hasAttribute("onerror"))).toEqual(
+        imgsConOnerror,
+      );
+      expect(todos("a").map((a) => a.getAttributeNames())).toEqual(
+        atributosDeEnlaces,
+      );
+    },
+  );
 });
