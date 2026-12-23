@@ -1386,6 +1386,44 @@ describe("AlertaSmn", () => {
     });
   });
 
+  it.each([
+    ["es la única del índice, sin references", []],
+    [
+      "otra, de otra zona, trae un references que empieza con un espacio",
+      [
+        cap({
+          severity: "Severe",
+          event: "Tormentas",
+          onset: "2026-12-21T12:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+          polygons: [OTRA_ZONA],
+          identifier: "urn:oid:otra.1",
+          references: " urn:oid:ajeno.1",
+        }),
+      ],
+    ],
+  ])(
+    "I-428 · (CA-3) (seguridad) una Severe vigente sin identifier se ve: %s",
+    async (_caso, otras) => {
+      const urls = otras.map((_, i) => URL_ALERTA.replace(".xml", `${i}.xml`));
+      stubFetch({
+        [INDICE]: rss([URL_ALERTA, ...urls]),
+        [URL_ALERTA]: cap({
+          severity: "Severe",
+          event: "Tormentas",
+          onset: "2026-12-21T12:00:00-03:00",
+          expires: "2026-12-22T08:59:59-03:00",
+          identifier: "",
+        }),
+        ...Object.fromEntries(urls.map((url, i) => [url, otras[i]!])),
+      });
+
+      const html = renderToStaticMarkup(await AlertaSmn());
+
+      expect(html).toContain("Alerta naranja por tormentas");
+    },
+  );
+
   it("I-405 · (CA-2, CA-5) con la alerta en caché, una visita posterior al expires en el mismo tramo no muestra cartel ni pide nada", async () => {
     stubFetch({
       [INDICE]: rss([URL_ALERTA]),

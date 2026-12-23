@@ -88,7 +88,7 @@ const leer = (xml: string) => ({
   status: etiqueta(xml, "status"),
   msgType: etiqueta(xml, "msgType"),
   identifier: etiqueta(xml, "identifier"),
-  references: etiqueta(xml, "references").split(/\s+/),
+  references: etiqueta(xml, "references").split(/\s+/).filter(Boolean),
   nivel: Object.hasOwn(NIVELES, etiqueta(xml, "severity"))
     ? NIVELES[etiqueta(xml, "severity")]
     : undefined,
