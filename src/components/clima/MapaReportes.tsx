@@ -1,3 +1,6 @@
+"use client";
+
+import dynamic from "next/dynamic";
 import type { TIPO_REPORTE_CLIMA } from "@/lib/clima";
 
 export type PinClima = {
@@ -10,6 +13,11 @@ export type PinClima = {
   createdAt: Date;
 };
 
-export default function MapaReportes(props: { reportes: PinClima[] }) {
-  return null;
+// Leaflet solo funciona en el cliente.
+const MapaReportesVista = dynamic(() => import("./MapaReportesVista"), {
+  ssr: false,
+});
+
+export default function MapaReportes({ reportes }: { reportes: PinClima[] }) {
+  return <MapaReportesVista reportes={reportes} />;
 }
