@@ -1216,6 +1216,56 @@ describe("AlertaSmn", () => {
       error.mockRestore();
     },
   );
+  it.each([
+    [
+      "empieza pasado mañana 00:00",
+      "2026-12-23T00:00:00-03:00",
+      "2026-12-23T08:59:59-03:00",
+    ],
+    [
+      "vence justo ahora",
+      "2026-12-21T08:00:00-03:00",
+      "2026-12-21T13:00:00-03:00",
+    ],
+  ])(
+    "I-422 · (CA-1) (seguridad) una falla y una Severe que alcanza al barrio pero no está vigente (%s): dos visitas sin cartel, con console.error y sin guardar",
+    async (_caso, onset, expires) => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      const ROTA = "https://ssl.smn.gob.ar/feeds/CAP/xml_generados/rota.xml";
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string) =>
+          url === INDICE
+            ? new Response(rss([ROTA, URL_ALERTA]), { status: 200 })
+            : url === ROTA
+              ? new Response("caído", { status: 500 })
+              : new Response(
+                  cap({
+                    severity: "Severe",
+                    event: "Tormentas",
+                    onset,
+                    expires,
+                  }),
+                  { status: 200 },
+                ),
+        ),
+      );
+
+      const primera = await AlertaSmn();
+      expect(primera).toBeNull();
+      expect(error).toHaveBeenCalledTimes(1);
+
+      const segunda = await AlertaSmn();
+      expect(segunda).toBeNull();
+      expect(error).toHaveBeenCalledTimes(2);
+
+      expect(almacen.size).toBe(0);
+      expect(
+        vi.mocked(fetch).mock.calls.filter(([url]) => url === INDICE),
+      ).toHaveLength(2);
+      error.mockRestore();
+    },
+  );
   it("I-405 · (CA-2, CA-5) con la alerta en caché, una visita posterior al expires en el mismo tramo no muestra cartel ni pide nada", async () => {
     stubFetch({
       [INDICE]: rss([URL_ALERTA]),

@@ -171,7 +171,7 @@ async function bajarConPlazo(signal: AbortSignal) {
   const alcanzadas = alertas.filter(
     (a) => !reemplazadas.has(a.identifier) && alcanzan(a),
   );
-  if (fallas && !alcanzadas.length)
+  if (fallas && !alcanzadas.some(vigente))
     throw new Error(`alertas SMN: ${fallas} sin responder`);
   return alcanzadas;
 }
