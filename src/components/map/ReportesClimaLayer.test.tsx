@@ -361,6 +361,56 @@ describe("ReportesClimaLayer", () => {
     expect(globo.classList.contains("leaflet-popup-scrolled")).toBe(conScroll);
   });
 
+  it.each([
+    ["de 600 px con fotos anchas", 600, 1000, 240],
+    ["de 600 px con poco texto", 600, 0, 240],
+    ["de 326 px con fotos anchas", 326, 1000, 234],
+    ["de 326 px con poco texto", 326, 0, 234],
+    ["de 286 px con fotos anchas", 286, 1000, 194],
+  ])(
+    "I-458 el globo en un mapa %s",
+    async (_, anchoMapa, anchoNatural, ancho) => {
+      // jsdom no calcula tamaños: se miden a mano el mapa, el texto y el globo,
+      // que suma al texto 12 px de margen y 1 de relleno por lado.
+      Object.defineProperties(map.getContainer(), {
+        clientWidth: { value: anchoMapa },
+        clientHeight: { value: 360 },
+      });
+      map.invalidateSize();
+      const medida = vi
+        .spyOn(HTMLElement.prototype, "offsetWidth", "get")
+        .mockImplementation(function (this: HTMLElement) {
+          if (this.classList.contains("leaflet-popup-content")) {
+            return anchoNatural;
+          }
+          const texto = this.querySelector<HTMLElement>(
+            ".leaflet-popup-content",
+          );
+          return texto ? parseInt(texto.style.width) + 26 : 0;
+        });
+      onTestFinished(() => medida.mockRestore());
+      render(<ReportesClimaLayer map={map} reportes={[pin({})]} />);
+      const contenedor = map.getContainer();
+
+      // Con el reloj fijo, la animación del desplazamiento no avanza.
+      vi.useRealTimers();
+      fireEvent.click(contenedor.querySelector('[title="Reporte: Granizo"]')!);
+
+      const globo = contenedor.querySelector<HTMLElement>(".leaflet-popup")!;
+      // Leaflet le suma 1 px al ancho que se le pide.
+      expect(
+        globo.querySelector<HTMLElement>(".leaflet-popup-content")!.style.width,
+      ).toBe(`${ancho + 1}px`);
+      await vi.waitFor(() =>
+        expect(
+          L.DomUtil.getPosition(map.getPane("mapPane")!).x +
+            L.DomUtil.getPosition(globo).x +
+            parseFloat(globo.style.left),
+        ).toBeGreaterThanOrEqual(60),
+      );
+    },
+  );
+
   it("I-457 el emoji del marcador va oculto para el lector de pantalla, que dice el title", () => {
     render(<ReportesClimaLayer map={map} reportes={[pin({})]} />);
 

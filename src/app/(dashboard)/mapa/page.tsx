@@ -58,6 +58,16 @@ export default async function MapaPage({
       // eslint-disable-next-line react-hooks/purity
       where: filtroReportesVigentes(Date.now()),
       orderBy: { createdAt: "desc" },
+      // Solo lo del pin: `autorId` no se lee.
+      select: {
+        id: true,
+        tipo: true,
+        detalle: true,
+        imagenes: true,
+        latitud: true,
+        longitud: true,
+        createdAt: true,
+      },
     }),
   ]);
 

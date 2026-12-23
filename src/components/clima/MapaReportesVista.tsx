@@ -16,7 +16,7 @@ export default function MapaReportesVista({
   const [map, setMap] = useState<L.Map | null>(null);
 
   useEffect(() => {
-    const m = L.map(containerRef.current!);
+    const m = L.map(containerRef.current!, { scrollWheelZoom: false });
     L.tileLayer(OSM_TILE_URL, {
       attribution: "&copy; OpenStreetMap",
       maxZoom: 19,
