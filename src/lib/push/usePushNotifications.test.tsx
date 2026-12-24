@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 
 import PushNotificationToggle from "@/components/ui/PushNotificationToggle";
 import PushOptInBanner from "@/components/ui/PushOptInBanner";
@@ -104,6 +110,22 @@ describe("activar notificaciones · el servidor rechaza el registro", () => {
   });
 });
 
+describe("activar notificaciones · el servidor acepta el registro", () => {
+  it("I-498 · con un 201 queda en 'Notificaciones activas', sin error", async () => {
+    simularServidor(() => Response.json({}, { status: 201 }));
+    render(<PushNotificationToggle />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Activar notificaciones$/ }),
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Notificaciones activas" }),
+    ).toBeTruthy();
+    expect(screen.queryByText(/No se pudo activar/)).toBeNull();
+  });
+});
+
 describe("al abrir con el dispositivo ya suscripto en el navegador", () => {
   it("I-494 · si el servidor responde 400, el botón muestra 'Activar notificaciones'", async () => {
     simularNavegador({ toJSON: () => ({}) });
@@ -121,4 +143,37 @@ describe("al abrir con el dispositivo ya suscripto en el navegador", () => {
       await screen.findByRole("button", { name: /Activar notificaciones$/ }),
     ).toBeTruthy();
   });
+
+  it.each([
+    ["un 201", () => Response.json({}, { status: 201 })],
+    ["un 401", () => Response.json({}, { status: 401 })],
+    ["un 500", () => new Response("Internal Server Error", { status: 500 })],
+    [
+      "sin conexión",
+      (): Response => {
+        throw new TypeError("Failed to fetch");
+      },
+    ],
+  ])(
+    "I-499 · con %s sigue en 'Notificaciones activas'",
+    async (_caso, respuesta) => {
+      simularNavegador({ toJSON: () => ({}) });
+      let soltar!: () => void;
+      const retenida = new Promise<void>((resolve) => {
+        soltar = resolve;
+      });
+      simularServidor(async () => {
+        await retenida;
+        return respuesta();
+      });
+      render(<PushNotificationToggle />);
+      await screen.findByRole("button", { name: "Notificaciones activas" });
+
+      await act(async () => soltar());
+
+      expect(
+        screen.getByRole("button", { name: "Notificaciones activas" }),
+      ).toBeTruthy();
+    },
+  );
 });
