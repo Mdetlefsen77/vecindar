@@ -460,6 +460,8 @@ describe("pushDeReporte", () => {
     ["emoji en el corte", `${a(138)}${FAMILIA}bb`, `${a(138)}${FAMILIA}…`],
     ["emoji como carácter 140", `${a(139)}${FAMILIA}`, `${a(139)}${FAMILIA}`],
     ["140 recién al limpiar", `${a(138)}   b`, `${a(138)} b`],
+    ["U-122 espacios de Unicode", "a\u00a0\u2028b", "a b"],
+    ["U-122 controles fuera de ASCII", "a\u007f\u0085b", "a b"],
   ])("U-121 cuerpo: %s", (_caso, detalle, cuerpo) => {
     expect(pushDeReporte({ id: 31, tipo: "GRANIZO", detalle }).body).toBe(
       cuerpo,

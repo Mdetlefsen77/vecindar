@@ -240,6 +240,12 @@ describe("POST /api/clima/reportes", () => {
         avisa: false,
       },
       {
+        caso: "I-489 · el mismo vecino avisó hace 5 min",
+        tipo: "GRANIZO",
+        previos: [{ ...previo("GRANIZO", true, 5 * MINUTO), autorId: 42 }],
+        avisa: false,
+      },
+      {
         caso: "GRANIZO avisado hace 30 min justos",
         tipo: "GRANIZO",
         previos: [previo("GRANIZO", true, 30 * MINUTO)],
