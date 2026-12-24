@@ -12,6 +12,12 @@ import { proxy } from "./proxy";
 
 const SECRET = "secreto-de-prueba-HU-13";
 
+// Emitido con next-auth 5.0.0-beta.30 antes de actualizar (sub "u1", sal
+// __Secure-authjs.session-token, vence en 2126). No regenerarlo: representa
+// una sesión abierta con la versión anterior (HU-48).
+const TOKEN_BETA_30 =
+  "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIiwia2lkIjoiWUxremIzQ21nYWxYX1cxSGZ2bVRmSkpEc0ZiRXZKbGxTai1MZ2ZvOU1YdG1RdF9pX3RxeEk5Qy1MQXhGX2V4cFZXaEpRenFmY21NYWhzc25FaUVFaFEifQ..cbyzFuBQDKwNrgaegCsgrg.BQPtK0I_WxTtbAzg9XYr9m9SC74sooOz1uy3TtbpHiRAxKPKANX-fRCz6VgV42bhaFUsr4k7m532xI7-tyVci53Smmy92Fk98OJMXeftVrfIU4aSW16SrKX_GWUrTVfb.7v68U1XvHv8DF5To60rxDRA9lNQVG8W7QgljiunJYWo";
+
 function token(salt: string) {
   return encode({ token: { sub: "u1" }, secret: SECRET, salt });
 }
@@ -168,6 +174,32 @@ describe("proxy · cookie de sesión según el protocolo (getToken real)", () =>
 
     expect(res.headers.get("location")).toBe(
       "https://vecindar.test/login?callbackUrl=%2Finicio",
+    );
+  });
+
+  it("I-473 · con un token de sesión emitido por next-auth beta.30, /inicio no redirige", async () => {
+    const req = new NextRequest("https://vecindar.test/inicio", {
+      headers: {
+        cookie: `__Secure-authjs.session-token=${TOKEN_BETA_30}`,
+      },
+    });
+
+    const res = await proxy(req);
+
+    expect(res.headers.get("location")).toBeNull();
+    expect(res.status).toBe(200);
+  });
+
+  it("I-472 · sin cookie y con Authorization: Bearer %, /mapa redirige a /login con su callbackUrl", async () => {
+    const req = new NextRequest("https://vecindar.test/mapa", {
+      headers: { authorization: "Bearer %" },
+    });
+
+    const res = await proxy(req);
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe(
+      "https://vecindar.test/login?callbackUrl=%2Fmapa",
     );
   });
 });

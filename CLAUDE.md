@@ -1,5 +1,5 @@
 ## Proyecto
-- **Stack:** TypeScript 5 (strict) · Next.js 16.1.6 (App Router) + React 19.2.3 · Prisma 7.4.1 + PostgreSQL · NextAuth 5 beta · zod 4 · npm (`package-lock.json`)
+- **Stack:** TypeScript 5 (strict) · Next.js 16.5.3 (App Router) + React 19.2.3 · Prisma 7.4.1 + PostgreSQL · NextAuth 5 beta · zod 4 · npm (`package-lock.json`)
 - **Instalar:** `npm install`
 - **Tests:** `npm test` (vitest 4, `vitest run`, una sola corrida; no carga `.env`) · **un test:** `npx vitest run <archivo>` · **por nombre:** `npx vitest run -t "<nombre>"`
 - **Typecheck:** `npx tsc --noEmit --incremental false` · **Lint:** `npm run lint` · **Build:** `npm run build` (ver Efectos)
