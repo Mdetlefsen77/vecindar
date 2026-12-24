@@ -331,8 +331,8 @@ Como **vecino** quiero **recibir un aviso cuando alguien reporta granizo o lluvi
 
 ## HU-50 · Las notificaciones se mandan solo a servicios conocidos
 Como **administrador del barrio** quiero **que la app mande las notificaciones solo a los servicios de Google, Apple, Mozilla y Microsoft** para **que nadie use el servidor para conectarse a otro lado**.
-- `POST /api/push/subscribe` rechaza con `400` una dirección que no sea `https://` de un servicio de notificaciones conocido. La lista exacta de hosts se decide en `/story`.
-- Las suscripciones ya guardadas con otra dirección no reciben envíos.
+- `POST /api/push/subscribe` rechaza con `400` una dirección que no sea `https://` de un servicio de notificaciones conocido (la lista está en `stories/HU-50.md`), y la persona ve un error claro en vez de "Notificaciones activas".
+- Las suscripciones ya guardadas con otra dirección no reciben envíos, pero no se borran.
 - Cada envío tiene un tiempo límite: una dirección que no responde no alarga la tarea.
 - _Pendiente de HU-40:_ (seguridad, fuera del barrido, anterior a HU-40) `suscripcionPushSchema` acepta cualquier texto como `endpoint` (`src/lib/validation/push.ts:4`), `src/app/api/push/subscribe/route.ts` lo guarda y `web-push` le hace un `POST` por HTTPS en cada envío, sin `timeout` (`src/lib/push/enviarPush.ts:51-61`). Una cuenta con sesión elige host y puerto. No se sabe qué alcanza la red de Vercel. **Prioritaria: va a continuación de HU-40.**
 
@@ -390,6 +390,7 @@ Como **administrador del barrio** quiero **que ninguna dirección entregue datos
 - _A refinar:_ una función común en lugar del `auth()` de cada página. La actualización de Next va antes, en HU-48. La sesión ya lee el rol de la base en cada `auth()` (`src/lib/auth.ts`), así que revisar ahí la cuenta no sumaría consultas; hoy I-101 fija que esa consulta trae solo el rol. Son 32 páginas; las otras 5 son formularios sin datos propios, y `/reportes` lee la sesión (no la base) también en `generateMetadata`. **Prioritaria.**
 
 ## Notas
+- 2026-12-24 · (HU-50) `POST /api/push/test` cuenta todas las suscripciones de la cuenta, también las que no reciben envíos por tener una dirección desconocida: puede responder `ok` sin mandar nada. Lo mismo `conPush` en cobranza (`src/lib/cobranzaServer.ts`): muestra como "con notificaciones" a quien solo tiene una dirección desconocida.
 - 2026-12-24 · (HU-40) Para mirar en producción después del merge: que llegue un push real de un reporte y que al tocarlo abra `/clima` en ese reporte; en un celular, cuánto del texto se ve con la notificación plegada, los emojis del título y la aclaración de `/clima/reportar` con la letra agrandada.
 - 2026-12-24 · (HU-40) I-490 mira la aclaración de `/clima/reportar` sin tipo elegido; falta un caso por cada uno de los 4 tipos, que siga visible al elegirlo (mutación: `{tipo === null && …}`). Sumarlo cuando se toque ese formulario.
 - 2026-12-24 · (HU-40, ux) En `/clima/reportar` los rótulos están en `text-sm`, más chicos que sus ayudas en `text-base` (`src/app/(dashboard)/clima/reportar/page.tsx`). En `/avisos/nuevo`, el 🔔 de la aclaración no lleva `aria-hidden` (línea 100).
