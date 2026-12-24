@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { exigirCuenta } from "@/lib/cuenta";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma/client";
 import Link from "next/link";
@@ -23,8 +23,7 @@ const TIPO_LABEL: Record<string, string> = {
 // base que se mide a mano (tarea 6.2, no hay forma de automatizar "qué se
 // comentaba solo en WhatsApp antes del puente").
 export default async function NotificacionesExternasPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   if (session.user.role !== "ADMIN") redirect("/");
 
   // eslint-disable-next-line react-hooks/purity

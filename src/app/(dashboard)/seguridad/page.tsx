@@ -1,11 +1,10 @@
-import { auth } from "@/lib/auth";
+import { exigirCuenta } from "@/lib/cuenta";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma/client";
 import Link from "next/link";
 
 export default async function SeguridadPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   if (session.user.role !== "ADMIN" && session.user.role !== "SEGURIDAD") {
     redirect("/");
   }

@@ -1,5 +1,4 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { exigirCuenta } from "@/lib/cuenta";
 import Link from "next/link";
 import IconoSeccion, { type IconoNombre } from "@/components/ui/IconoSeccion";
 import { SECCIONES, type Seccion } from "@/lib/secciones";
@@ -57,8 +56,7 @@ function FilaCuenta({
 }
 
 export default async function MasPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   const rol = session.user.role;
   const panel = PANEL_POR_ROL[rol];
 

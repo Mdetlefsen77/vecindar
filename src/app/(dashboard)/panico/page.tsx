@@ -1,5 +1,4 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { exigirCuenta } from "@/lib/cuenta";
 import { prisma } from "@/lib/prisma/client";
 import { nombreCompleto } from "@/lib/usuarios";
 import { getUserId } from "@/lib/api/guard";
@@ -40,8 +39,7 @@ const ESTADO_BADGE: Record<
 };
 
 export default async function PanicoPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
 
   const esAdmin = esGestor(session.user.role, GESTORES_PANICO);
   // Server Component: se renderiza una sola vez en el servidor, así que este

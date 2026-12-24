@@ -8,7 +8,14 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 vi.mock("@/lib/prisma/client", () => ({
-  prisma: { aviso: { findMany: vi.fn() } },
+  prisma: {
+    usuario: {
+      findUnique: vi
+        .fn()
+        .mockResolvedValue({ verificado: true, pruebaHasta: null }),
+    },
+    aviso: { findMany: vi.fn() },
+  },
 }));
 vi.mock("@/lib/api/guard", () => ({ getUserId: vi.fn(() => "u1") }));
 vi.mock("@/components/avisos/AccionesAviso", () => ({ default: () => null }));

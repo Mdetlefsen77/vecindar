@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { exigirCuenta } from "@/lib/cuenta";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma/client";
@@ -9,8 +9,7 @@ import OficioForm from "@/components/oficios/OficioForm";
 export const metadata = { title: "Publicar mi oficio o servicio" };
 
 export default async function NuevoOficioPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   const usuarioId = getUserId(session);
 
   const [usuario, activos, categorias] = await Promise.all([

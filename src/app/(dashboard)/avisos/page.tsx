@@ -1,5 +1,4 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { exigirCuenta } from "@/lib/cuenta";
 import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma/client";
@@ -15,8 +14,7 @@ import TituloSeccion from "@/components/ui/TituloSeccion";
 export const metadata = { title: "Avisos del barrio" };
 
 export default async function AvisosPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   const usuarioId = getUserId(session);
   const esModerador = esGestor(session.user.role, GESTORES_AVISOS);
 

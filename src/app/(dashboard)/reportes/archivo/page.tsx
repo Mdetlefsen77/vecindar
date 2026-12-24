@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { exigirCuenta } from "@/lib/cuenta";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { esGestor, GESTORES_REPORTES } from "@/lib/permisos";
@@ -14,8 +14,7 @@ const NIVEL_LABEL: Record<string, string> = {
 // HU-06 CA-06.2 — listado de reportes archivados, descargables (en pantalla,
 // desde ahí "Exportar a PDF" con los datos ya congelados).
 export default async function ArchivoReportesPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   if (!esGestor(session.user.role, GESTORES_REPORTES)) redirect("/");
 
   const reportes = await listarArchivados();

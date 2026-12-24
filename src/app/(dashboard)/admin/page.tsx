@@ -1,12 +1,11 @@
-import { auth } from "@/lib/auth";
+import { exigirCuenta } from "@/lib/cuenta";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma/client";
 import { nombreCompleto } from "@/lib/usuarios";
 import Link from "next/link";
 
 export default async function AdminPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   if (session.user.role !== "ADMIN") redirect("/");
 
   // "ahora" es determinista para la request (react-hooks/purity apunta a cliente).

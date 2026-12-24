@@ -28,7 +28,14 @@ vi.mock("@/components/clima/MapaReportes", () => ({
 }));
 
 vi.mock("@/lib/prisma/client", () => ({
-  prisma: { reporteClima: { findMany: vi.fn().mockResolvedValue([]) } },
+  prisma: {
+    usuario: {
+      findUnique: vi
+        .fn()
+        .mockResolvedValue({ verificado: true, pruebaHasta: null }),
+    },
+    reporteClima: { findMany: vi.fn().mockResolvedValue([]) },
+  },
 }));
 
 import { prisma } from "@/lib/prisma/client";

@@ -1,5 +1,5 @@
-import { auth } from "@/lib/auth";
-import { redirect, notFound } from "next/navigation";
+import { exigirCuenta } from "@/lib/cuenta";
+import { notFound } from "next/navigation";
 import { parseId } from "@/lib/api/guard";
 import { prisma } from "@/lib/prisma/client";
 import { nombreCompleto } from "@/lib/usuarios";
@@ -22,8 +22,7 @@ import { obtenerCompartido } from "@/lib/notificaciones-externas/compartir";
 type Params = { params: Promise<{ id: string }> };
 
 export default async function DetalleIncidentePage({ params }: Params) {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
 
   const { id } = await params;
   const numId = parseId(id);

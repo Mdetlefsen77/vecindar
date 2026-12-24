@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { exigirCuenta } from "@/lib/cuenta";
 import { Suspense } from "react";
 import { AlertaSmn } from "@/components/clima/AlertaSmn";
 import { AvisoClimaFuerte } from "@/components/clima/AvisoClimaFuerte";
@@ -28,8 +27,7 @@ import {
 } from "@/lib/clima";
 
 export default async function ClimaPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
 
   const [lat, lng] = BARRIO_CENTER;
   const base = process.env.OPEN_METEO_URL ?? "https://api.open-meteo.com";
