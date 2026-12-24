@@ -607,4 +607,84 @@ describe("POST /api/clima/reportes", () => {
     expect(executeRaw).toHaveBeenCalledTimes(2);
     expect(executeRaw.mock.calls[0].slice(1)).toEqual([38, 42]);
   });
+
+  it("I-487 · (regresión) al recibir el 201 el push todavía no salió: se llama recién al correr la tarea de after", async () => {
+    eco();
+
+    const res = await POST(pedido(base));
+
+    expect(res.status).toBe(201);
+    expect(enviarPushBroadcast).not.toHaveBeenCalled();
+    const tarea = vi.mocked(after).mock.calls[0][0] as () => Promise<void>;
+    await tarea();
+    expect(enviarPushBroadcast).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    {
+      caso: "sin sesión",
+      datos: base,
+      preparar: () =>
+        vi.mocked(requireSession).mockResolvedValueOnce({
+          response: NextResponse.json(
+            { error: "No autorizado" },
+            { status: 401 },
+          ),
+        } as never),
+      sale: 401,
+    },
+    {
+      caso: "con un tipo inválido",
+      datos: { ...base, tipo: "TORMENTA" },
+      preparar: () => {},
+      sale: 400,
+    },
+    {
+      caso: "con 5 reportes en 24 h",
+      datos: base,
+      preparar: () =>
+        vi.mocked(prisma.reporteClima.count).mockResolvedValueOnce(5 as never),
+      sale: 429,
+    },
+    {
+      caso: "con el create que falla",
+      datos: base,
+      preparar: () =>
+        vi
+          .mocked(prisma.reporteClima.create)
+          .mockRejectedValueOnce(new Error("falló el create")),
+      sale: "falló el create",
+    },
+    {
+      caso: "con el commit que falla",
+      datos: base,
+      preparar: () => {
+        eco();
+        vi.mocked(prisma.$transaction).mockImplementationOnce((async (
+          cb: (tx: unknown) => Promise<unknown>,
+        ) => {
+          await cb({
+            reporteClima: prisma.reporteClima,
+            $executeRaw: vi.fn(),
+          });
+          throw new Error("falló el commit");
+        }) as never);
+      },
+      sale: "falló el commit",
+    },
+  ])(
+    "I-488 · (seguridad) (regresión) $caso no programa ni manda push",
+    async ({ datos, preparar, sale }) => {
+      preparar();
+
+      const resultado = await POST(pedido(datos)).then(
+        (res) => res.status,
+        (err: Error) => err.message,
+      );
+
+      expect(resultado).toBe(sale);
+      expect(after).not.toHaveBeenCalled();
+      expect(enviarPushBroadcast).not.toHaveBeenCalled();
+    },
+  );
 });
