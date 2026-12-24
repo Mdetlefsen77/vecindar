@@ -47,3 +47,6 @@ next-env.d.ts
 /app/generated/prisma
 /.agents/
 /.claude/
+
+# lo genera `next dev` (16.5); las reglas para agentes van en CLAUDE.md
+/AGENTS.md
