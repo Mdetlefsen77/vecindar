@@ -339,8 +339,8 @@ Como **administrador del barrio** quiero **que la app mande las notificaciones s
 ## HU-51 · Cada persona tiene un tope de dispositivos con notificaciones
 Como **vecino** quiero **que nadie pueda registrar miles de dispositivos inventados** para **que un SOS me llegue sin demora**.
 - Cada cuenta guarda como mucho una cantidad fija de dispositivos con notificaciones. Volver a registrar uno propio no cuenta como nuevo.
-- Al llegar al tope, el dispositivo nuevo reemplaza al más viejo de esa cuenta: un celular nuevo nunca se queda sin SOS.
-- _A refinar:_ cuál es el tope (mirar cuántos dispositivos por cuenta hay en producción) y qué pasa con las cuentas que ya lo superan.
+- Al llegar al tope, el dispositivo nuevo reemplaza al que hace más tiempo no abre la app en esa cuenta: un celular nuevo nunca se queda sin SOS.
+- Refinada en `stories/HU-51.md`: tope de 5; las cuentas que ya lo superan se recortan al registrar un dispositivo.
 - _Pendiente de HU-50:_ (seguridad, needs_validation, anterior a HU-50) `POST /api/push/subscribe` no tiene tope ni límite de pedidos, y acepta cualquier subdominio de `push.apple.com` y `notify.windows.com`. Las filas que fallan sin `410` ni `404` no se borran, y todos los envíos salen en un solo lote (`src/lib/push/enviarPush.ts`). Medido en local, sin red: preparar 10.000 envíos lleva 7 s antes de que salga el primero. Falta saber cuánto es en Vercel. Usar el patrón de topes de `CLAUDE.md` (`$transaction` + `pg_advisory_xact_lock`). **Prioritaria: va a continuación de HU-50.**
 - _Pendiente de HU-50:_ (seguridad, hardening) la regla de `src/lib/validation/push.ts` no limita el largo del host. Con más de 255 caracteres `url.parse` lo deja vacío; hoy no se abre ninguna conexión porque `web-push` rechaza la audiencia VAPID vacía. Limitarlo a 253, con sus bordes, y sumar a U-129 los caracteres `\t`, `\n`, `\x7f` y `é` en la etiqueta.
 
