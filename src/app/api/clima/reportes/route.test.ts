@@ -99,6 +99,60 @@ describe("POST /api/clima/reportes", () => {
     });
   });
 
+  // filtra de verdad por el `where` que recibe
+  const conPrevios = (
+    previos: {
+      autorId: number;
+      tipo: string;
+      avisado: boolean;
+      createdAt: Date;
+    }[],
+  ) =>
+    vi.mocked(prisma.reporteClima.findFirst).mockImplementation((async ({
+      where,
+      orderBy,
+    }: {
+      where: Record<string, unknown>;
+      orderBy?: { createdAt: "desc" };
+    }) => {
+      const cumple = (valor: unknown, filtro: unknown) => {
+        if (typeof filtro !== "object") return valor === filtro;
+        const { gt, gte } = filtro as { gt?: Date; gte?: Date };
+        return gt ? (valor as Date) > gt : (valor as Date) >= gte!;
+      };
+      const filas = previos.filter((fila) =>
+        Object.entries(where).every(([campo, filtro]) =>
+          cumple(fila[campo as keyof typeof fila], filtro),
+        ),
+      );
+      if (orderBy) filas.sort((a, b) => +b.createdAt - +a.createdAt);
+      return filas[0] ?? null;
+    }) as never);
+
+  // mutex por clave: cada lock dura hasta que termina su transacción
+  const conMutexPorClave = () => {
+    const colas = new Map<string, Promise<void>>();
+    vi.mocked(prisma.$transaction).mockImplementation((async (
+      cb: (tx: unknown) => Promise<unknown>,
+    ) => {
+      const locks: (() => void)[] = [];
+      const tx = {
+        reporteClima: prisma.reporteClima,
+        $executeRaw: async (_: unknown, ...claves: unknown[]) => {
+          const clave = claves.join(",");
+          const previa = colas.get(clave) ?? Promise.resolve();
+          colas.set(clave, new Promise<void>((r) => locks.push(r)));
+          await previa;
+        },
+      };
+      try {
+        return await cb(tx);
+      } finally {
+        locks.forEach((liberar) => liberar());
+      }
+    }) as never);
+  };
+
   it("I-483 · (seguridad) un reporte responde 201 sin avisado, se guarda con avisado: true y after manda un solo push a todos menos al autor", async () => {
     vi.mocked(getUserId).mockReturnValue(42);
     const createdAt = new Date("2026-12-24T15:00:00.000Z");
@@ -167,29 +221,6 @@ describe("POST /api/clima/reportes", () => {
       createdAt: new Date(AHORA.getTime() - hace),
     });
 
-    // filtra de verdad por el `where` que recibe
-    const conPrevios = (previos: ReturnType<typeof previo>[]) =>
-      vi.mocked(prisma.reporteClima.findFirst).mockImplementation((async ({
-        where,
-        orderBy,
-      }: {
-        where: Record<string, unknown>;
-        orderBy?: { createdAt: "desc" };
-      }) => {
-        const cumple = (valor: unknown, filtro: unknown) => {
-          if (typeof filtro !== "object") return valor === filtro;
-          const { gt, gte } = filtro as { gt?: Date; gte?: Date };
-          return gt ? (valor as Date) > gt : (valor as Date) >= gte!;
-        };
-        const filas = previos.filter((fila) =>
-          Object.entries(where).every(([campo, filtro]) =>
-            cumple(fila[campo as keyof typeof fila], filtro),
-          ),
-        );
-        if (orderBy) filas.sort((a, b) => +b.createdAt - +a.createdAt);
-        return filas[0] ?? null;
-      }) as never);
-
     it.each([
       ...["GRANIZO", "LLUVIA_FUERTE", "VIENTO_FUERTE", "CALLE_ANEGADA"].map(
         (tipo) => ({
@@ -243,6 +274,46 @@ describe("POST /api/clima/reportes", () => {
         data: expect.objectContaining({ avisado: avisa }),
       });
       expect(enviarPushBroadcast).toHaveBeenCalledTimes(avisa ? 1 : 0);
+    });
+  });
+
+  describe("I-485 · (seguridad) dos reportes simultáneos", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-24T15:00:00.000Z"));
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("del mismo tipo y de autores distintos: los dos 201 y un solo push, el del que entra primero", async () => {
+      vi.mocked(getUserId).mockReturnValueOnce(7).mockReturnValueOnce(42);
+      const guardados: Parameters<typeof conPrevios>[0] = [];
+      conPrevios(guardados);
+      vi.mocked(prisma.reporteClima.create).mockImplementation((async ({
+        data,
+      }: {
+        data: { autorId: number; tipo: string; avisado: boolean };
+      }) => {
+        await Promise.resolve();
+        const fila = { ...data, createdAt: new Date() };
+        guardados.push(fila);
+        return { id: guardados.length, ...fila };
+      }) as never);
+      conMutexPorClave();
+      const datos = { tipo: "GRANIZO", latitud: -31.496, longitud: -64.2777 };
+
+      const res = await Promise.all([POST(pedido(datos)), POST(pedido(datos))]);
+      for (const [tarea] of vi.mocked(after).mock.calls) {
+        await (tarea as () => Promise<void>)();
+      }
+
+      expect(res.map((r) => r.status)).toEqual([201, 201]);
+      expect(enviarPushBroadcast).toHaveBeenCalledTimes(1);
+      expect(enviarPushBroadcast).toHaveBeenCalledWith(expect.anything(), 7);
+      expect(guardados.filter((fila) => fila.avisado)).toEqual([
+        expect.objectContaining({ autorId: 7 }),
+      ]);
     });
   });
 
@@ -491,32 +562,7 @@ describe("POST /api/clima/reportes", () => {
       guardados.push(data);
       return { id: guardados.length, createdAt: new Date(), ...data };
     }) as never);
-    // mutex por clave: el lock dura hasta que termina la transacción
-    const colas = new Map<string, Promise<void>>();
-    vi.mocked(prisma.$transaction).mockImplementation((async (
-      cb: (tx: unknown) => Promise<unknown>,
-    ) => {
-      let liberar = () => {};
-      const tx = {
-        reporteClima: prisma.reporteClima,
-        $executeRaw: async (_: unknown, ...claves: unknown[]) => {
-          const clave = claves.join(",");
-          const previa = colas.get(clave) ?? Promise.resolve();
-          colas.set(
-            clave,
-            new Promise<void>((r) => {
-              liberar = r;
-            }),
-          );
-          await previa;
-        },
-      };
-      try {
-        return await cb(tx);
-      } finally {
-        liberar();
-      }
-    }) as never);
+    conMutexPorClave();
 
     const res = await Promise.all(
       Array.from({ length: 5 }, () => POST(pedido(base))),
@@ -541,7 +587,7 @@ describe("POST /api/clima/reportes", () => {
 
     await POST(pedido(base));
 
-    expect(executeRaw).toHaveBeenCalledTimes(1);
+    expect(executeRaw).toHaveBeenCalledTimes(2);
     expect(executeRaw.mock.calls[0].slice(1)).toEqual([38, 42]);
   });
 });

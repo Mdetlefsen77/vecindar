@@ -7,6 +7,7 @@ import { TIPO_REPORTE_CLIMA } from "@/lib/clima";
 import { enviarPushBroadcast } from "@/lib/push/enviarPush";
 
 const ESPACIO_LOCK_CLIMA = 38;
+const ESPACIO_LOCK_PUSH_CLIMA = 40;
 
 // POST /api/clima/reportes — un vecino reporta el clima con un punto en el mapa.
 export async function POST(req: NextRequest) {
@@ -39,6 +40,10 @@ export async function POST(req: NextRequest) {
         { status: 429 },
       );
     }
+
+    // Lock común a todo el barrio (clave 0): sin él, dos vecinos a la vez no
+    // ven el push del otro y salen dos.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${ESPACIO_LOCK_PUSH_CLIMA}, 0)`;
 
     const pushReciente = await tx.reporteClima.findFirst({
       where: {
