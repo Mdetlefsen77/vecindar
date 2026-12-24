@@ -54,7 +54,7 @@ export default function PushNotificationToggle() {
         Activar notificaciones
       </button>
       {error && (
-        <p className="mt-1.5 text-xs text-red-600">
+        <p role="alert" className="mt-1.5 text-xs text-red-600">
           No se pudo activar: {error}
         </p>
       )}

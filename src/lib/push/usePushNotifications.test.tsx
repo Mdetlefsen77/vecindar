@@ -88,6 +88,21 @@ describe("activar notificaciones · el servidor rechaza el registro", () => {
   });
 
   it.each([
+    ["el botón", PushNotificationToggle, /Activar notificaciones$/],
+    ["el cartel de inicio", PushOptInBanner, "Activar"],
+  ])(
+    "I-500 · en %s el error se anuncia como alerta",
+    async (_caso, Componente, boton) => {
+      simularServidor(rechazo);
+      render(<Componente />);
+
+      fireEvent.click(screen.getByRole("button", { name: boton }));
+
+      expect((await screen.findByRole("alert")).textContent).toBe(mensaje);
+    },
+  );
+
+  it.each([
     [
       "un 500 sin JSON",
       () => new Response("Internal Server Error", { status: 500 }),
