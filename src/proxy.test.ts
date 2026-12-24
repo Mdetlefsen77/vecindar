@@ -408,14 +408,25 @@ describe("proxy", () => {
   });
 
   it.each([
-    { ruta: "/mapa.segments/a", callbackUrl: "%2Fmapa" },
+    { id: "I-478", ruta: "/mapa.segments/a", callbackUrl: "%2Fmapa" },
     {
+      id: "I-478",
       ruta: "/incidentes/5.segments/_full.segment",
       callbackUrl: "%2Fincidentes%2F5",
     },
-    { ruta: "/mapa.segments/a.segments/b", callbackUrl: "%2Fmapa" },
+    {
+      id: "I-478",
+      ruta: "/mapa.segments/a.segments/b",
+      callbackUrl: "%2Fmapa",
+    },
+    { id: "I-481", ruta: "/mapa.segments/", callbackUrl: "%2Fmapa" },
+    {
+      id: "I-481",
+      ruta: "/mapa.segments/!KGRhc2hib2FyZCk/mapa.segment",
+      callbackUrl: "%2Fmapa",
+    },
   ])(
-    "I-478 · sin sesión, $ruta se corta como la página",
+    "$id · sin sesión, $ruta se corta como la página",
     async ({ ruta, callbackUrl }) => {
       getToken.mockResolvedValue(null);
 
@@ -429,13 +440,14 @@ describe("proxy", () => {
   );
 
   it.each([
-    "/mapas.segments/a",
-    "/map.segments/a",
-    "/mapa.segment/a",
-    "/mapa.segmentsx/a",
-    "/mapa-segments/a",
-    "/x/mapa.segments/a",
-  ])("I-478 · sin sesión, %s no es una ruta protegida y pasa", async (ruta) => {
+    ["I-478", "/mapas.segments/a"],
+    ["I-478", "/map.segments/a"],
+    ["I-478", "/mapa.segment/a"],
+    ["I-478", "/mapa.segmentsx/a"],
+    ["I-478", "/mapa-segments/a"],
+    ["I-478", "/x/mapa.segments/a"],
+    ["I-481", "/mapa.SEGMENTS/a"],
+  ])("%s · sin sesión, %s no es una ruta protegida y pasa", async (_, ruta) => {
     getToken.mockResolvedValue(null);
 
     const res = await proxy(new NextRequest(`http://localhost:3000${ruta}`));

@@ -30,6 +30,7 @@ vi.mock("@/components/ui/PruebaBanner", () => ({ default: PruebaBanner }));
 vi.mock("@/components/ui/SosAlertListener", () => ({ default: () => null }));
 
 import { redirect } from "next/navigation";
+import { registrarActividad } from "@/lib/actividad";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma/client";
 import DashboardLayout from "@/app/(dashboard)/layout";
@@ -138,5 +139,50 @@ describe("layout del dashboard sin sesión y con la prueba por vencer", () => {
 
     expect(redirect).not.toHaveBeenCalled();
     expect(PruebaBanner.mock.calls[0][0]).toMatchObject({ horas: 5 });
+  });
+});
+
+describe("layout del dashboard y la cuenta del usuario de la sesión", () => {
+  // La cuenta existe solo para el id 23: con otro id no hay prueba ni bloqueo.
+  function cuentaDelUsuario23(cuenta: {
+    pruebaHasta: Date | null;
+    verificado: boolean;
+  }) {
+    vi.mocked(auth).mockResolvedValue({
+      user: { id: "23", name: "Ana", email: "ana@x.com", role: "VECINO" },
+    } as never);
+    vi.mocked(prisma.usuario.findUnique).mockImplementation((async ({
+      where,
+    }: {
+      where: { id: number };
+    }) => (where.id === 23 ? cuenta : null)) as never);
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("I-482 usa la prueba de esa cuenta y registra su actividad una vez", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-24T12:00:00Z"));
+    cuentaDelUsuario23({
+      pruebaHasta: new Date("2026-12-24T16:30:00Z"),
+      verificado: true,
+    });
+
+    renderToStaticMarkup(await DashboardLayout({ children: null }));
+
+    expect(PruebaBanner.mock.calls[0]?.[0]).toMatchObject({ horas: 5 });
+    expect(registrarActividad).toHaveBeenCalledTimes(1);
+    expect(registrarActividad).toHaveBeenCalledWith(23);
+  });
+
+  it("I-482 con la cuenta desaprobada no registra actividad", async () => {
+    cuentaDelUsuario23({ pruebaHasta: null, verificado: false });
+
+    await expect(DashboardLayout({ children: null })).rejects.toThrow(
+      "NEXT_REDIRECT",
+    );
+    expect(registrarActividad).not.toHaveBeenCalled();
   });
 });
