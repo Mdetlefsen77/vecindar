@@ -80,6 +80,18 @@ describe("layout del dashboard con una cuenta aprobada", () => {
     expect(res).toBeTruthy();
     expect(redirect).not.toHaveBeenCalled();
   });
+
+  it("I-470 con la prueba vencida redirige a /prueba-finalizada", async () => {
+    vi.mocked(prisma.usuario.findUnique).mockResolvedValue({
+      pruebaHasta: new Date("2020-01-01T00:00:00Z"),
+      verificado: true,
+    } as never);
+
+    await expect(DashboardLayout({ children: null })).rejects.toThrow(
+      "NEXT_REDIRECT",
+    );
+    expect(redirect).toHaveBeenCalledWith("/prueba-finalizada");
+  });
 });
 
 describe("layout del dashboard con el menú", () => {
