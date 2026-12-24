@@ -80,4 +80,26 @@ describe("activar notificaciones · el servidor rechaza el registro", () => {
     expect(await screen.findByText(mensaje)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Activar" })).toBeTruthy();
   });
+
+  it.each([
+    [
+      "un 500 sin JSON",
+      () => new Response("Internal Server Error", { status: 500 }),
+    ],
+    ["un 400 sin `error`", () => Response.json({}, { status: 400 })],
+  ])("I-493 · con %s pide probar de nuevo", async (_caso, respuesta) => {
+    simularServidor(respuesta);
+    render(<PushNotificationToggle />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Activar notificaciones$/ }),
+    );
+
+    expect(
+      await screen.findByText("No se pudo activar: Probá de nuevo en un rato."),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /Activar notificaciones$/ }),
+    ).toBeTruthy();
+  });
 });

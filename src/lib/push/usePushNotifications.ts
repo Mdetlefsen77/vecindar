@@ -153,8 +153,10 @@ export function usePushNotifications() {
         body: JSON.stringify(sub.toJSON()),
       });
       if (!res.ok) {
-        const { error } = (await res.json()) as { error: string };
-        throw new Error(error);
+        const { error } = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        throw new Error(error ?? "Probá de nuevo en un rato.");
       }
 
       setSubscription(sub);
