@@ -59,7 +59,7 @@ La matriz de qué rol gestiona qué módulo vive centralizada en `src/lib/permis
 - **NextAuth v5 beta**: API de `auth()` server-side (no `getServerSession`).
 - **Sin motor de pagos de terceros pesado**: la integración de MercadoPago (ver más abajo) usa **REST directo, sin el SDK oficial** de MercadoPago.
 - **Sin Firebase**: las push notifications son Web Push estándar (VAPID), no FCM.
-- **Next 16 renombró `middleware.ts` → `proxy.ts`**: la primera barrera de auth (verifica JWT con `getToken` antes de renderizar rutas protegidas) vive en `src/proxy.ts`.
+- **Next 16 renombró `middleware.ts` → `proxy.ts`**: la primera barrera de auth (verifica el JWT con `getToken` y que la cuenta siga aprobada y sin la prueba vencida, antes de renderizar rutas protegidas) vive en `src/proxy.ts`.
 
 ---
 
@@ -97,7 +97,7 @@ src/
     barrio/                          — datos de manzanas/lotes (geojson real del barrio)
     utils/sla.ts                     — cálculo de estado de SLA (en plazo / por vencer / vencido)
   generated/                         — cliente Prisma generado (no editar a mano)
-  proxy.ts                           — middleware de Next 16 (auth edge, primera barrera)
+  proxy.ts                           — middleware de Next 16 (auth, corre en Node, primera barrera)
   scripts/                           — seeds (admin, staff, vecino, lotes)
 prisma/
   schema.prisma                      — modelo de datos completo
@@ -112,7 +112,7 @@ docs/
 ### Patrones de arquitectura clave (documentados en `docs/dev-rules.md`)
 
 1. **Guard de rol siempre en servidor**, nunca confiar en el cliente para ocultar rutas: cada Server Component de admin y cada API route restringida valida sesión + rol al inicio, con los helpers de `src/lib/api/guard.ts`.
-2. **Defensa en profundidad de 2 capas**: `proxy.ts` (edge, verifica JWT) → guard en cada Server Component / route handler (verifica rol y datos finos).
+2. **Defensa en profundidad de 2 capas**: `proxy.ts` (verifica JWT y estado de la cuenta) → guard en cada Server Component / route handler (verifica rol y datos finos).
 3. **`dynamic(..., { ssr: false })` no se puede usar directo en Server Components** — para Leaflet (que toca `window`) se crea un wrapper cliente intermedio (`*Lazy.tsx`). Aplicado en `IncidentesMapaLazy.tsx`, `DetalleMapaMiniLazy.tsx`.
 4. Validación **Zod compartida**: los schemas en `src/lib/validation/*` se usan tanto en el formulario (react-hook-form) como en el route handler.
 

@@ -2,6 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { encode } from "next-auth/jwt";
 
+// El proxy lee la cuenta de la base; acá solo importa la cookie (ver HU-46).
+vi.mock("@/lib/prisma/client", () => ({
+  prisma: { usuario: { findUnique: vi.fn() } },
+}));
+
 // Sin mock de next-auth/jwt: usa el getToken real (ver HU-13).
 import { proxy } from "./proxy";
 
