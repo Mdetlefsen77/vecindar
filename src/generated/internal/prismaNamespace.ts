@@ -3378,6 +3378,7 @@ export const ReporteClimaScalarFieldEnum = {
   imagenes: 'imagenes',
   latitud: 'latitud',
   longitud: 'longitud',
+  avisado: 'avisado',
   createdAt: 'createdAt'
 } as const
 

@@ -938,6 +938,7 @@ model ReporteClima {
   imagenes  String[]         @default([])
   latitud   Float
   longitud  Float
+  avisado   Boolean          @default(false)
   createdAt DateTime         @default(now())
 
   @@index([createdAt])

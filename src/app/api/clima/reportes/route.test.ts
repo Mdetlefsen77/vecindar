@@ -10,10 +10,16 @@ vi.mock("@/lib/prisma/client", () => ({
     $transaction: vi.fn(),
   },
 }));
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: vi.fn(),
+}));
+vi.mock("@/lib/push/enviarPush", () => ({ enviarPushBroadcast: vi.fn() }));
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { requireSession, getUserId } from "@/lib/api/guard";
 import { prisma } from "@/lib/prisma/client";
+import { enviarPushBroadcast } from "@/lib/push/enviarPush";
 import { POST } from "@/app/api/clima/reportes/route";
 
 function pedido(body: unknown) {
@@ -87,8 +93,59 @@ describe("POST /api/clima/reportes", () => {
         imagenes: [],
         latitud: -31.496,
         longitud: -64.2777,
+        avisado: true,
       },
     });
+  });
+
+  it("I-483 · (seguridad) un reporte responde 201 sin avisado, se guarda con avisado: true y after manda un solo push a todos menos al autor", async () => {
+    vi.mocked(getUserId).mockReturnValue(42);
+    const createdAt = new Date("2026-12-24T15:00:00.000Z");
+    const datos = {
+      tipo: "VIENTO_FUERTE",
+      detalle: "Voló un techo",
+      latitud: -31.496,
+      longitud: -64.2777,
+    };
+    vi.mocked(prisma.reporteClima.create).mockResolvedValue({
+      id: 9,
+      autorId: 42,
+      avisado: true,
+      imagenes: [],
+      createdAt,
+      ...datos,
+    } as never);
+
+    const res = await POST(pedido(datos));
+
+    expect(res.status).toBe(201);
+    expect(await res.json()).toStrictEqual({
+      id: 9,
+      tipo: "VIENTO_FUERTE",
+      detalle: "Voló un techo",
+      imagenes: [],
+      latitud: -31.496,
+      longitud: -64.2777,
+      createdAt: createdAt.toISOString(),
+    });
+    expect(prisma.reporteClima.create).toHaveBeenCalledWith({
+      data: { ...datos, imagenes: [], autorId: 42, avisado: true },
+    });
+
+    expect(after).toHaveBeenCalledTimes(1);
+    const tarea = vi.mocked(after).mock.calls[0][0] as () => Promise<void>;
+    await tarea();
+
+    expect(enviarPushBroadcast).toHaveBeenCalledTimes(1);
+    expect(enviarPushBroadcast).toHaveBeenCalledWith(
+      {
+        title: "💨 Viento fuerte en el barrio",
+        body: "Voló un techo",
+        url: "/clima#reporte-9",
+        tag: "clima-VIENTO_FUERTE",
+      },
+      42,
+    );
   });
 
   it("I-373 · sin sesión responde 401 y no llama a create ni a count", async () => {
