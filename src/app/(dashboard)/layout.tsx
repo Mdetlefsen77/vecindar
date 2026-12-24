@@ -1,5 +1,4 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { exigirCuenta, leerCuenta } from "@/lib/cuenta";
 import { esGestor, GESTORES_PANICO } from "@/lib/permisos";
 import { registrarActividad } from "@/lib/actividad";
 import { prisma } from "@/lib/prisma/client";
@@ -24,11 +23,7 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
+  const session = await exigirCuenta();
 
   registrarActividad(Number(session.user?.id));
 
@@ -41,20 +36,12 @@ export default async function DashboardLayout({
       where: { usuarioId: Number(session.user?.id) },
       select: { vigenteHasta: true, montoMensual: true, exento: true },
     }),
-    prisma.usuario.findUnique({
-      where: { id: Number(session.user?.id) },
-      select: { pruebaHasta: true, verificado: true },
-    }),
+    // Ya la leyó `exigirCuenta`: en el mismo pedido no vuelve a consultar.
+    leerCuenta(Number(session.user?.id)),
   ]);
-  // Cuenta desaprobada = sin acceso en el momento; se lee de la base, no del JWT.
-  if (cuenta?.verificado === false) redirect("/cuenta-no-aprobada");
   const cobranzaVencida = estadoCobranza(suscripcion) === "vencida";
 
-  // Prueba vencida = bloqueo total hasta que pague o un admin lo apruebe
-  // definitivo (src/lib/prueba.ts). Se lee de la base y no del JWT para que
-  // el desbloqueo sea inmediato.
   const prueba = estadoPrueba(cuenta?.pruebaHasta);
-  if (prueba === "vencida") redirect("/prueba-finalizada");
 
   return (
     <div className="min-h-screen bg-gray-50">
