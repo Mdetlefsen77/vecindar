@@ -6,14 +6,20 @@ vi.mock("@/lib/api/guard", () => ({
 }));
 vi.mock("@/lib/prisma/client", () => ({
   prisma: {
-    reporteClima: { count: vi.fn(), create: vi.fn() },
+    reporteClima: { count: vi.fn(), create: vi.fn(), findFirst: vi.fn() },
     $transaction: vi.fn(),
   },
 }));
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: vi.fn(),
+}));
+vi.mock("@/lib/push/enviarPush", () => ({ enviarPushBroadcast: vi.fn() }));
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { requireSession, getUserId } from "@/lib/api/guard";
 import { prisma } from "@/lib/prisma/client";
+import { enviarPushBroadcast } from "@/lib/push/enviarPush";
 import { POST } from "@/app/api/clima/reportes/route";
 
 function pedido(body: unknown) {
@@ -28,6 +34,7 @@ beforeEach(() => {
   vi.mocked(requireSession).mockResolvedValue({ session: {} } as never);
   vi.mocked(getUserId).mockReturnValue(7);
   vi.mocked(prisma.reporteClima.count).mockResolvedValue(0 as never);
+  vi.mocked(prisma.reporteClima.findFirst).mockResolvedValue(null);
   vi.mocked(prisma.$transaction).mockImplementation((async (
     cb: (tx: unknown) => Promise<unknown>,
   ) =>
@@ -87,8 +94,250 @@ describe("POST /api/clima/reportes", () => {
         imagenes: [],
         latitud: -31.496,
         longitud: -64.2777,
+        avisado: true,
       },
     });
+  });
+
+  // filtra de verdad por el `where` que recibe
+  const conPrevios = (
+    previos: {
+      autorId: number;
+      tipo: string;
+      avisado: boolean;
+      createdAt: Date;
+    }[],
+  ) =>
+    vi.mocked(prisma.reporteClima.findFirst).mockImplementation((async ({
+      where,
+      orderBy,
+    }: {
+      where: Record<string, unknown>;
+      orderBy?: { createdAt: "desc" };
+    }) => {
+      const cumple = (valor: unknown, filtro: unknown) => {
+        if (typeof filtro !== "object") return valor === filtro;
+        const { gt, gte } = filtro as { gt?: Date; gte?: Date };
+        return gt ? (valor as Date) > gt : (valor as Date) >= gte!;
+      };
+      const filas = previos.filter((fila) =>
+        Object.entries(where).every(([campo, filtro]) =>
+          cumple(fila[campo as keyof typeof fila], filtro),
+        ),
+      );
+      if (orderBy) filas.sort((a, b) => +b.createdAt - +a.createdAt);
+      return filas[0] ?? null;
+    }) as never);
+
+  // mutex por clave: cada lock dura hasta que termina su transacción
+  const conMutexPorClave = () => {
+    const colas = new Map<string, Promise<void>>();
+    vi.mocked(prisma.$transaction).mockImplementation((async (
+      cb: (tx: unknown) => Promise<unknown>,
+    ) => {
+      const locks: (() => void)[] = [];
+      const tx = {
+        reporteClima: prisma.reporteClima,
+        $executeRaw: async (_: unknown, ...claves: unknown[]) => {
+          const clave = claves.join(",");
+          const previa = colas.get(clave) ?? Promise.resolve();
+          colas.set(clave, new Promise<void>((r) => locks.push(r)));
+          await previa;
+        },
+      };
+      try {
+        return await cb(tx);
+      } finally {
+        locks.forEach((liberar) => liberar());
+      }
+    }) as never);
+  };
+
+  it("I-483 · (seguridad) un reporte responde 201 sin avisado, se guarda con avisado: true y after manda un solo push a todos menos al autor", async () => {
+    vi.mocked(getUserId).mockReturnValue(42);
+    const createdAt = new Date("2026-12-24T15:00:00.000Z");
+    const datos = {
+      tipo: "VIENTO_FUERTE",
+      detalle: "Voló un techo",
+      latitud: -31.496,
+      longitud: -64.2777,
+    };
+    vi.mocked(prisma.reporteClima.create).mockResolvedValue({
+      id: 9,
+      autorId: 42,
+      avisado: true,
+      imagenes: [],
+      createdAt,
+      ...datos,
+    } as never);
+
+    const res = await POST(pedido(datos));
+
+    expect(res.status).toBe(201);
+    expect(await res.json()).toStrictEqual({
+      id: 9,
+      tipo: "VIENTO_FUERTE",
+      detalle: "Voló un techo",
+      imagenes: [],
+      latitud: -31.496,
+      longitud: -64.2777,
+      createdAt: createdAt.toISOString(),
+    });
+    expect(prisma.reporteClima.create).toHaveBeenCalledWith({
+      data: { ...datos, imagenes: [], autorId: 42, avisado: true },
+    });
+
+    expect(after).toHaveBeenCalledTimes(1);
+    const tarea = vi.mocked(after).mock.calls[0][0] as () => Promise<void>;
+    await tarea();
+
+    expect(enviarPushBroadcast).toHaveBeenCalledTimes(1);
+    expect(enviarPushBroadcast).toHaveBeenCalledWith(
+      {
+        title: "💨 Viento fuerte en el barrio",
+        body: "Voló un techo",
+        url: "/clima#reporte-9",
+        tag: "clima-VIENTO_FUERTE",
+      },
+      42,
+    );
+  });
+
+  describe("I-484 · (seguridad) como mucho un push cada 30 minutos por tipo", () => {
+    const AHORA = new Date("2026-12-24T15:00:00.000Z");
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(AHORA);
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const MINUTO = 60 * 1000;
+    const previo = (tipo: string, avisado: boolean, hace: number) => ({
+      autorId: 7,
+      tipo,
+      avisado,
+      createdAt: new Date(AHORA.getTime() - hace),
+    });
+
+    it.each([
+      ...["GRANIZO", "LLUVIA_FUERTE", "VIENTO_FUERTE", "CALLE_ANEGADA"].map(
+        (tipo) => ({
+          caso: `${tipo} avisado hace 30 min menos 1 ms`,
+          tipo,
+          previos: [previo(tipo, true, 30 * MINUTO - 1)],
+          avisa: false,
+        }),
+      ),
+      {
+        caso: "uno avisado hace 20 min y otro sin avisar hace 5 min",
+        tipo: "GRANIZO",
+        previos: [
+          previo("GRANIZO", true, 20 * MINUTO),
+          previo("GRANIZO", false, 5 * MINUTO),
+        ],
+        avisa: false,
+      },
+      {
+        caso: "I-489 · el mismo vecino avisó hace 5 min",
+        tipo: "GRANIZO",
+        previos: [{ ...previo("GRANIZO", true, 5 * MINUTO), autorId: 42 }],
+        avisa: false,
+      },
+      {
+        caso: "GRANIZO avisado hace 30 min justos",
+        tipo: "GRANIZO",
+        previos: [previo("GRANIZO", true, 30 * MINUTO)],
+        avisa: true,
+      },
+      {
+        caso: "GRANIZO sin avisar hace 5 min",
+        tipo: "GRANIZO",
+        previos: [previo("GRANIZO", false, 5 * MINUTO)],
+        avisa: true,
+      },
+      {
+        caso: "LLUVIA_FUERTE avisado hace 5 min",
+        tipo: "GRANIZO",
+        previos: [previo("LLUVIA_FUERTE", true, 5 * MINUTO)],
+        avisa: true,
+      },
+    ])("$caso → push: $avisa", async ({ tipo, previos, avisa }) => {
+      vi.mocked(getUserId).mockReturnValue(42);
+      conPrevios(previos);
+      eco();
+
+      const res = await POST(
+        pedido({ tipo, latitud: -31.496, longitud: -64.2777 }),
+      );
+      for (const [tarea] of vi.mocked(after).mock.calls) {
+        await (tarea as () => Promise<void>)();
+      }
+
+      expect(res.status).toBe(201);
+      expect(prisma.reporteClima.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ avisado: avisa }),
+      });
+      expect(enviarPushBroadcast).toHaveBeenCalledTimes(avisa ? 1 : 0);
+    });
+  });
+
+  describe("I-485 · (seguridad) dos reportes simultáneos", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-24T15:00:00.000Z"));
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("del mismo tipo y de autores distintos: los dos 201 y un solo push, el del que entra primero", async () => {
+      vi.mocked(getUserId).mockReturnValueOnce(7).mockReturnValueOnce(42);
+      const guardados: Parameters<typeof conPrevios>[0] = [];
+      conPrevios(guardados);
+      vi.mocked(prisma.reporteClima.create).mockImplementation((async ({
+        data,
+      }: {
+        data: { autorId: number; tipo: string; avisado: boolean };
+      }) => {
+        await Promise.resolve();
+        const fila = { ...data, createdAt: new Date() };
+        guardados.push(fila);
+        return { id: guardados.length, ...fila };
+      }) as never);
+      conMutexPorClave();
+      const datos = { tipo: "GRANIZO", latitud: -31.496, longitud: -64.2777 };
+
+      const res = await Promise.all([POST(pedido(datos)), POST(pedido(datos))]);
+      for (const [tarea] of vi.mocked(after).mock.calls) {
+        await (tarea as () => Promise<void>)();
+      }
+
+      expect(res.map((r) => r.status)).toEqual([201, 201]);
+      expect(enviarPushBroadcast).toHaveBeenCalledTimes(1);
+      expect(enviarPushBroadcast).toHaveBeenCalledWith(expect.anything(), 7);
+      expect(guardados.filter((fila) => fila.avisado)).toEqual([
+        expect.objectContaining({ autorId: 7 }),
+      ]);
+    });
+  });
+
+  it("I-486 · si el envío del push falla, responde 201, la tarea de after no rechaza y el error va a console.error", async () => {
+    const error = new Error("falló la búsqueda de suscripciones");
+    vi.mocked(enviarPushBroadcast).mockRejectedValueOnce(error);
+    const consola = vi.spyOn(console, "error").mockImplementation(() => {});
+    eco();
+
+    const res = await POST(
+      pedido({ tipo: "GRANIZO", latitud: -31.496, longitud: -64.2777 }),
+    );
+    const tarea = vi.mocked(after).mock.calls[0][0] as () => Promise<void>;
+
+    expect(res.status).toBe(201);
+    await expect(tarea()).resolves.toBeUndefined();
+    expect(consola).toHaveBeenCalledWith(expect.any(String), error);
+    consola.mockRestore();
   });
 
   it("I-373 · sin sesión responde 401 y no llama a create ni a count", async () => {
@@ -336,32 +585,7 @@ describe("POST /api/clima/reportes", () => {
       guardados.push(data);
       return { id: guardados.length, createdAt: new Date(), ...data };
     }) as never);
-    // mutex por clave: el lock dura hasta que termina la transacción
-    const colas = new Map<string, Promise<void>>();
-    vi.mocked(prisma.$transaction).mockImplementation((async (
-      cb: (tx: unknown) => Promise<unknown>,
-    ) => {
-      let liberar = () => {};
-      const tx = {
-        reporteClima: prisma.reporteClima,
-        $executeRaw: async (_: unknown, ...claves: unknown[]) => {
-          const clave = claves.join(",");
-          const previa = colas.get(clave) ?? Promise.resolve();
-          colas.set(
-            clave,
-            new Promise<void>((r) => {
-              liberar = r;
-            }),
-          );
-          await previa;
-        },
-      };
-      try {
-        return await cb(tx);
-      } finally {
-        liberar();
-      }
-    }) as never);
+    conMutexPorClave();
 
     const res = await Promise.all(
       Array.from({ length: 5 }, () => POST(pedido(base))),
@@ -386,7 +610,87 @@ describe("POST /api/clima/reportes", () => {
 
     await POST(pedido(base));
 
-    expect(executeRaw).toHaveBeenCalledTimes(1);
+    expect(executeRaw).toHaveBeenCalledTimes(2);
     expect(executeRaw.mock.calls[0].slice(1)).toEqual([38, 42]);
   });
+
+  it("I-487 · (regresión) al recibir el 201 el push todavía no salió: se llama recién al correr la tarea de after", async () => {
+    eco();
+
+    const res = await POST(pedido(base));
+
+    expect(res.status).toBe(201);
+    expect(enviarPushBroadcast).not.toHaveBeenCalled();
+    const tarea = vi.mocked(after).mock.calls[0][0] as () => Promise<void>;
+    await tarea();
+    expect(enviarPushBroadcast).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    {
+      caso: "sin sesión",
+      datos: base,
+      preparar: () =>
+        vi.mocked(requireSession).mockResolvedValueOnce({
+          response: NextResponse.json(
+            { error: "No autorizado" },
+            { status: 401 },
+          ),
+        } as never),
+      sale: 401,
+    },
+    {
+      caso: "con un tipo inválido",
+      datos: { ...base, tipo: "TORMENTA" },
+      preparar: () => {},
+      sale: 400,
+    },
+    {
+      caso: "con 5 reportes en 24 h",
+      datos: base,
+      preparar: () =>
+        vi.mocked(prisma.reporteClima.count).mockResolvedValueOnce(5 as never),
+      sale: 429,
+    },
+    {
+      caso: "con el create que falla",
+      datos: base,
+      preparar: () =>
+        vi
+          .mocked(prisma.reporteClima.create)
+          .mockRejectedValueOnce(new Error("falló el create")),
+      sale: "falló el create",
+    },
+    {
+      caso: "con el commit que falla",
+      datos: base,
+      preparar: () => {
+        eco();
+        vi.mocked(prisma.$transaction).mockImplementationOnce((async (
+          cb: (tx: unknown) => Promise<unknown>,
+        ) => {
+          await cb({
+            reporteClima: prisma.reporteClima,
+            $executeRaw: vi.fn(),
+          });
+          throw new Error("falló el commit");
+        }) as never);
+      },
+      sale: "falló el commit",
+    },
+  ])(
+    "I-488 · (seguridad) (regresión) $caso no programa ni manda push",
+    async ({ datos, preparar, sale }) => {
+      preparar();
+
+      const resultado = await POST(pedido(datos)).then(
+        (res) => res.status,
+        (err: Error) => err.message,
+      );
+
+      expect(resultado).toBe(sale);
+      expect(after).not.toHaveBeenCalled();
+      expect(enviarPushBroadcast).not.toHaveBeenCalled();
+    },
+  );
 });

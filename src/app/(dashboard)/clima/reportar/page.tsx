@@ -97,6 +97,10 @@ export default function ReportarClimaPage() {
               </button>
             ))}
           </div>
+          <p className="mt-2 text-base text-gray-700">
+            <span aria-hidden="true">🔔</span> A los vecinos les puede llegar
+            una notificación con lo que escribas.
+          </p>
         </fieldset>
 
         <label className="block text-sm font-semibold text-gray-700">

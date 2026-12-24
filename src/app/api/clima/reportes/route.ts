@@ -1,10 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma/client";
 import { requireSession, getUserId } from "@/lib/api/guard";
 import { respuestaValidacion } from "@/lib/api/validation";
 import { reporteClimaSchema } from "@/lib/validation/clima";
+import { pushDeReporte } from "@/lib/clima";
+import { enviarPushBroadcast } from "@/lib/push/enviarPush";
 
 const ESPACIO_LOCK_CLIMA = 38;
+const ESPACIO_LOCK_PUSH_CLIMA = 40;
 
 // POST /api/clima/reportes — un vecino reporta el clima con un punto en el mapa.
 export async function POST(req: NextRequest) {
@@ -38,12 +41,34 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Lock común a todo el barrio (clave 0): sin él, dos vecinos a la vez no
+    // ven el push del otro y salen dos.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${ESPACIO_LOCK_PUSH_CLIMA}, 0)`;
+
+    const pushReciente = await tx.reporteClima.findFirst({
+      where: {
+        tipo: parsed.data.tipo,
+        avisado: true,
+        createdAt: { gt: new Date(Date.now() - 30 * 60 * 1000) },
+      },
+    });
+
     return tx.reporteClima.create({
-      data: { ...parsed.data, autorId },
+      data: { ...parsed.data, autorId, avisado: !pushReciente },
     });
   });
   if (resultado instanceof NextResponse) return resultado;
   const reporte = resultado;
+
+  if (reporte.avisado) {
+    after(async () => {
+      try {
+        await enviarPushBroadcast(pushDeReporte(reporte), autorId);
+      } catch (err) {
+        console.error("Error enviando el push del clima:", err);
+      }
+    });
+  }
 
   return NextResponse.json(
     {

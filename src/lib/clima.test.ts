@@ -8,6 +8,7 @@ import {
   categoriaDelUv,
   lluviaCaida,
   esHoraDeOpenMeteo,
+  pushDeReporte,
 } from "@/lib/clima";
 
 describe("estadoDelCielo", () => {
@@ -428,5 +429,42 @@ describe("esHoraDeOpenMeteo, el resto de los bordes", () => {
 describe("esHoraDeOpenMeteo, un solo separador de fecha distinto", () => {
   it.each(["2026/11-04T06:04", "2026-11/04T06:04"])("%j -> false", (valor) => {
     expect(esHoraDeOpenMeteo(valor)).toBe(false);
+  });
+});
+
+describe("pushDeReporte", () => {
+  it.each([
+    ["GRANIZO", "🧊 Granizo en el barrio"],
+    ["LLUVIA_FUERTE", "🌧️ Lluvia fuerte en el barrio"],
+    ["VIENTO_FUERTE", "💨 Viento fuerte en el barrio"],
+    ["CALLE_ANEGADA", "🌊 Calle anegada en el barrio"],
+  ] as const)("U-120 %s sin detalle", (tipo, titulo) => {
+    expect(pushDeReporte({ id: 31, tipo, detalle: null })).toEqual({
+      title: titulo,
+      body: "Lo reportó un vecino. Tocá para ver dónde.",
+      url: "/clima#reporte-31",
+      tag: `clima-${tipo}`,
+    });
+  });
+
+  const FAMILIA = "👨\u200D👩\u200D👧";
+  const a = (n: number) => "a".repeat(n);
+
+  it.each([
+    ["saltos y espacios", "Piedras\n\n  grandes", "Piedras grandes"],
+    ["control entre letras", "a\u0000\u0007b", "a b"],
+    ["control en las puntas", "\u0001hola\u0001", "hola"],
+    ["solo control", "\u0001", "Lo reportó un vecino. Tocá para ver dónde."],
+    ["140 caracteres", a(140), a(140)],
+    ["141 caracteres", a(141), `${a(139)}…`],
+    ["emoji en el corte", `${a(138)}${FAMILIA}bb`, `${a(138)}${FAMILIA}…`],
+    ["emoji como carácter 140", `${a(139)}${FAMILIA}`, `${a(139)}${FAMILIA}`],
+    ["140 recién al limpiar", `${a(138)}   b`, `${a(138)} b`],
+    ["U-122 espacios de Unicode", "a\u00a0\u2028b", "a b"],
+    ["U-122 controles fuera de ASCII", "a\u007f\u0085b", "a b"],
+  ])("U-121 cuerpo: %s", (_caso, detalle, cuerpo) => {
+    expect(pushDeReporte({ id: 31, tipo: "GRANIZO", detalle }).body).toBe(
+      cuerpo,
+    );
   });
 });

@@ -257,4 +257,22 @@ describe("clima/reportar", () => {
       enlace.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
+
+  it("I-490 · sin elegir tipo, el grupo ¿Qué pasa? aclara después de los botones que puede llegar una notificación", () => {
+    render(<ReportarClimaPage />);
+    const grupo = screen.getByRole("group", { name: "¿Qué pasa?" });
+    const aclaracion = grupo.querySelector("p");
+    expect(aclaracion?.textContent).toBe(
+      "🔔 A los vecinos les puede llegar una notificación con lo que escribas.",
+    );
+    expect(aclaracion!.className).toBe("mt-2 text-base text-gray-700");
+    const emoji = aclaracion!.querySelector("span")!;
+    expect(emoji.textContent).toBe("🔔");
+    expect(emoji.getAttribute("aria-hidden")).toBe("true");
+    const ultimoTipo = screen.getByRole("button", { name: /Calle anegada/ });
+    expect(
+      ultimoTipo.compareDocumentPosition(aclaracion!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
 });

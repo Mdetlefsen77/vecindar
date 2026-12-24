@@ -90,6 +90,7 @@ describe("páginas de servidor del dashboard", () => {
     );
   });
 
+  // 20 s: el primer caso carga las páginas; si se corta, sigue de fondo y cambia los mocks del siguiente.
   it.each(PAGINAS)(
     "I-475 %s corta la cuenta bloqueada o que no se puede leer, sin consultar sus datos",
     async (_, archivo) => {
@@ -109,6 +110,7 @@ describe("páginas de servidor del dashboard", () => {
       expect(resultado.error).toBe(caida);
       expect(resultado.consultas).toEqual(["usuario.findUnique"]);
     },
+    20_000,
   );
 });
 

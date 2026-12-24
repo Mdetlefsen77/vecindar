@@ -47,6 +47,7 @@ export type ReporteClimaMinAggregateOutputType = {
   detalle: string | null
   latitud: number | null
   longitud: number | null
+  avisado: boolean | null
   createdAt: Date | null
 }
 
@@ -57,6 +58,7 @@ export type ReporteClimaMaxAggregateOutputType = {
   detalle: string | null
   latitud: number | null
   longitud: number | null
+  avisado: boolean | null
   createdAt: Date | null
 }
 
@@ -68,6 +70,7 @@ export type ReporteClimaCountAggregateOutputType = {
   imagenes: number
   latitud: number
   longitud: number
+  avisado: number
   createdAt: number
   _all: number
 }
@@ -94,6 +97,7 @@ export type ReporteClimaMinAggregateInputType = {
   detalle?: true
   latitud?: true
   longitud?: true
+  avisado?: true
   createdAt?: true
 }
 
@@ -104,6 +108,7 @@ export type ReporteClimaMaxAggregateInputType = {
   detalle?: true
   latitud?: true
   longitud?: true
+  avisado?: true
   createdAt?: true
 }
 
@@ -115,6 +120,7 @@ export type ReporteClimaCountAggregateInputType = {
   imagenes?: true
   latitud?: true
   longitud?: true
+  avisado?: true
   createdAt?: true
   _all?: true
 }
@@ -213,6 +219,7 @@ export type ReporteClimaGroupByOutputType = {
   imagenes: string[]
   latitud: number
   longitud: number
+  avisado: boolean
   createdAt: Date
   _count: ReporteClimaCountAggregateOutputType | null
   _avg: ReporteClimaAvgAggregateOutputType | null
@@ -247,6 +254,7 @@ export type ReporteClimaWhereInput = {
   imagenes?: Prisma.StringNullableListFilter<"ReporteClima">
   latitud?: Prisma.FloatFilter<"ReporteClima"> | number
   longitud?: Prisma.FloatFilter<"ReporteClima"> | number
+  avisado?: Prisma.BoolFilter<"ReporteClima"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ReporteClima"> | Date | string
   autor?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
 }
@@ -259,6 +267,7 @@ export type ReporteClimaOrderByWithRelationInput = {
   imagenes?: Prisma.SortOrder
   latitud?: Prisma.SortOrder
   longitud?: Prisma.SortOrder
+  avisado?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   autor?: Prisma.UsuarioOrderByWithRelationInput
 }
@@ -274,6 +283,7 @@ export type ReporteClimaWhereUniqueInput = Prisma.AtLeast<{
   imagenes?: Prisma.StringNullableListFilter<"ReporteClima">
   latitud?: Prisma.FloatFilter<"ReporteClima"> | number
   longitud?: Prisma.FloatFilter<"ReporteClima"> | number
+  avisado?: Prisma.BoolFilter<"ReporteClima"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ReporteClima"> | Date | string
   autor?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
 }, "id">
@@ -286,6 +296,7 @@ export type ReporteClimaOrderByWithAggregationInput = {
   imagenes?: Prisma.SortOrder
   latitud?: Prisma.SortOrder
   longitud?: Prisma.SortOrder
+  avisado?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ReporteClimaCountOrderByAggregateInput
   _avg?: Prisma.ReporteClimaAvgOrderByAggregateInput
@@ -305,6 +316,7 @@ export type ReporteClimaScalarWhereWithAggregatesInput = {
   imagenes?: Prisma.StringNullableListFilter<"ReporteClima">
   latitud?: Prisma.FloatWithAggregatesFilter<"ReporteClima"> | number
   longitud?: Prisma.FloatWithAggregatesFilter<"ReporteClima"> | number
+  avisado?: Prisma.BoolWithAggregatesFilter<"ReporteClima"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ReporteClima"> | Date | string
 }
 
@@ -314,6 +326,7 @@ export type ReporteClimaCreateInput = {
   imagenes?: Prisma.ReporteClimaCreateimagenesInput | string[]
   latitud: number
   longitud: number
+  avisado?: boolean
   createdAt?: Date | string
   autor: Prisma.UsuarioCreateNestedOneWithoutReportesClimaInput
 }
@@ -326,6 +339,7 @@ export type ReporteClimaUncheckedCreateInput = {
   imagenes?: Prisma.ReporteClimaCreateimagenesInput | string[]
   latitud: number
   longitud: number
+  avisado?: boolean
   createdAt?: Date | string
 }
 
@@ -335,6 +349,7 @@ export type ReporteClimaUpdateInput = {
   imagenes?: Prisma.ReporteClimaUpdateimagenesInput | string[]
   latitud?: Prisma.FloatFieldUpdateOperationsInput | number
   longitud?: Prisma.FloatFieldUpdateOperationsInput | number
+  avisado?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   autor?: Prisma.UsuarioUpdateOneRequiredWithoutReportesClimaNestedInput
 }
@@ -347,6 +362,7 @@ export type ReporteClimaUncheckedUpdateInput = {
   imagenes?: Prisma.ReporteClimaUpdateimagenesInput | string[]
   latitud?: Prisma.FloatFieldUpdateOperationsInput | number
   longitud?: Prisma.FloatFieldUpdateOperationsInput | number
+  avisado?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -358,6 +374,7 @@ export type ReporteClimaCreateManyInput = {
   imagenes?: Prisma.ReporteClimaCreateimagenesInput | string[]
   latitud: number
   longitud: number
+  avisado?: boolean
   createdAt?: Date | string
 }
 
@@ -367,6 +384,7 @@ export type ReporteClimaUpdateManyMutationInput = {
   imagenes?: Prisma.ReporteClimaUpdateimagenesInput | string[]
   latitud?: Prisma.FloatFieldUpdateOperationsInput | number
   longitud?: Prisma.FloatFieldUpdateOperationsInput | number
+  avisado?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -378,6 +396,7 @@ export type ReporteClimaUncheckedUpdateManyInput = {
   imagenes?: Prisma.ReporteClimaUpdateimagenesInput | string[]
   latitud?: Prisma.FloatFieldUpdateOperationsInput | number
   longitud?: Prisma.FloatFieldUpdateOperationsInput | number
+  avisado?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -399,6 +418,7 @@ export type ReporteClimaCountOrderByAggregateInput = {
   imagenes?: Prisma.SortOrder
   latitud?: Prisma.SortOrder
   longitud?: Prisma.SortOrder
+  avisado?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -416,6 +436,7 @@ export type ReporteClimaMaxOrderByAggregateInput = {
   detalle?: Prisma.SortOrder
   latitud?: Prisma.SortOrder
   longitud?: Prisma.SortOrder
+  avisado?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -426,6 +447,7 @@ export type ReporteClimaMinOrderByAggregateInput = {
   detalle?: Prisma.SortOrder
   latitud?: Prisma.SortOrder
   longitud?: Prisma.SortOrder
+  avisado?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -497,6 +519,7 @@ export type ReporteClimaCreateWithoutAutorInput = {
   imagenes?: Prisma.ReporteClimaCreateimagenesInput | string[]
   latitud: number
   longitud: number
+  avisado?: boolean
   createdAt?: Date | string
 }
 
@@ -507,6 +530,7 @@ export type ReporteClimaUncheckedCreateWithoutAutorInput = {
   imagenes?: Prisma.ReporteClimaCreateimagenesInput | string[]
   latitud: number
   longitud: number
+  avisado?: boolean
   createdAt?: Date | string
 }
 
@@ -547,6 +571,7 @@ export type ReporteClimaScalarWhereInput = {
   imagenes?: Prisma.StringNullableListFilter<"ReporteClima">
   latitud?: Prisma.FloatFilter<"ReporteClima"> | number
   longitud?: Prisma.FloatFilter<"ReporteClima"> | number
+  avisado?: Prisma.BoolFilter<"ReporteClima"> | boolean
   createdAt?: Prisma.DateTimeFilter<"ReporteClima"> | Date | string
 }
 
@@ -557,6 +582,7 @@ export type ReporteClimaCreateManyAutorInput = {
   imagenes?: Prisma.ReporteClimaCreateimagenesInput | string[]
   latitud: number
   longitud: number
+  avisado?: boolean
   createdAt?: Date | string
 }
 
@@ -566,6 +592,7 @@ export type ReporteClimaUpdateWithoutAutorInput = {
   imagenes?: Prisma.ReporteClimaUpdateimagenesInput | string[]
   latitud?: Prisma.FloatFieldUpdateOperationsInput | number
   longitud?: Prisma.FloatFieldUpdateOperationsInput | number
+  avisado?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -576,6 +603,7 @@ export type ReporteClimaUncheckedUpdateWithoutAutorInput = {
   imagenes?: Prisma.ReporteClimaUpdateimagenesInput | string[]
   latitud?: Prisma.FloatFieldUpdateOperationsInput | number
   longitud?: Prisma.FloatFieldUpdateOperationsInput | number
+  avisado?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -586,6 +614,7 @@ export type ReporteClimaUncheckedUpdateManyWithoutAutorInput = {
   imagenes?: Prisma.ReporteClimaUpdateimagenesInput | string[]
   latitud?: Prisma.FloatFieldUpdateOperationsInput | number
   longitud?: Prisma.FloatFieldUpdateOperationsInput | number
+  avisado?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -599,6 +628,7 @@ export type ReporteClimaSelect<ExtArgs extends runtime.Types.Extensions.Internal
   imagenes?: boolean
   latitud?: boolean
   longitud?: boolean
+  avisado?: boolean
   createdAt?: boolean
   autor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reporteClima"]>
@@ -611,6 +641,7 @@ export type ReporteClimaSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   imagenes?: boolean
   latitud?: boolean
   longitud?: boolean
+  avisado?: boolean
   createdAt?: boolean
   autor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reporteClima"]>
@@ -623,6 +654,7 @@ export type ReporteClimaSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   imagenes?: boolean
   latitud?: boolean
   longitud?: boolean
+  avisado?: boolean
   createdAt?: boolean
   autor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reporteClima"]>
@@ -635,10 +667,11 @@ export type ReporteClimaSelectScalar = {
   imagenes?: boolean
   latitud?: boolean
   longitud?: boolean
+  avisado?: boolean
   createdAt?: boolean
 }
 
-export type ReporteClimaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "autorId" | "tipo" | "detalle" | "imagenes" | "latitud" | "longitud" | "createdAt", ExtArgs["result"]["reporteClima"]>
+export type ReporteClimaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "autorId" | "tipo" | "detalle" | "imagenes" | "latitud" | "longitud" | "avisado" | "createdAt", ExtArgs["result"]["reporteClima"]>
 export type ReporteClimaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   autor?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
 }
@@ -662,6 +695,7 @@ export type $ReporteClimaPayload<ExtArgs extends runtime.Types.Extensions.Intern
     imagenes: string[]
     latitud: number
     longitud: number
+    avisado: boolean
     createdAt: Date
   }, ExtArgs["result"]["reporteClima"]>
   composites: {}
@@ -1094,6 +1128,7 @@ export interface ReporteClimaFieldRefs {
   readonly imagenes: Prisma.FieldRef<"ReporteClima", 'String[]'>
   readonly latitud: Prisma.FieldRef<"ReporteClima", 'Float'>
   readonly longitud: Prisma.FieldRef<"ReporteClima", 'Float'>
+  readonly avisado: Prisma.FieldRef<"ReporteClima", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"ReporteClima", 'DateTime'>
 }
     
