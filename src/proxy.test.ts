@@ -11,6 +11,21 @@ vi.mock("@/lib/prisma/client", () => ({
 
 import { config, proxy } from "./proxy";
 
+// Las carpetas de primer nivel del dashboard que tienen alguna page.tsx.
+function seccionesDelDashboard() {
+  const dashboard = new URL("./app/(dashboard)/", import.meta.url);
+  return readdirSync(dashboard, { withFileTypes: true })
+    .filter(
+      (entrada) =>
+        entrada.isDirectory() &&
+        readdirSync(new URL(`${entrada.name}/`, dashboard), {
+          recursive: true,
+          encoding: "utf8",
+        }).some((archivo) => archivo.endsWith("page.tsx")),
+    )
+    .map((entrada) => entrada.name);
+}
+
 describe("proxy", () => {
   beforeEach(() => {
     getToken.mockReset();
@@ -179,17 +194,7 @@ describe("proxy", () => {
   });
 
   it("I-464 · cada sección del dashboard, sin sesión, va a /login con su callbackUrl y está en el matcher", async () => {
-    const dashboard = new URL("./app/(dashboard)/", import.meta.url);
-    const secciones = readdirSync(dashboard, { withFileTypes: true })
-      .filter(
-        (entrada) =>
-          entrada.isDirectory() &&
-          readdirSync(new URL(`${entrada.name}/`, dashboard), {
-            recursive: true,
-            encoding: "utf8",
-          }).some((archivo) => archivo.endsWith("page.tsx")),
-      )
-      .map((entrada) => entrada.name);
+    const secciones = seccionesDelDashboard();
     expect(secciones).toEqual(
       expect.arrayContaining(["reportes", "mi-suscripcion"]),
     );
@@ -219,5 +224,120 @@ describe("proxy", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("location")).toBeNull();
     expect(registro).toHaveBeenCalledWith(expect.any(String), fallo);
+  });
+
+  it("I-463 · una cuenta desaprobada y con la prueba vencida va a /cuenta-no-aprobada", async () => {
+    getToken.mockResolvedValue({ id: "23" });
+    findUnique.mockResolvedValue({
+      verificado: false,
+      pruebaHasta: new Date("2000-01-01T00:00:00.000Z"),
+    });
+
+    const res = await proxy(new NextRequest("http://localhost:3000/mapa"));
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe(
+      "http://localhost:3000/cuenta-no-aprobada",
+    );
+  });
+
+  it("I-466 · cada sección del dashboard, en su raíz y en una subruta, corta a la cuenta desaprobada o vencida", async () => {
+    getToken.mockResolvedValue({ id: "23" });
+    const cuentas = [
+      {
+        cuenta: { verificado: false, pruebaHasta: null },
+        destino: "http://localhost:3000/cuenta-no-aprobada",
+      },
+      {
+        cuenta: {
+          verificado: true,
+          pruebaHasta: new Date("2000-01-01T00:00:00.000Z"),
+        },
+        destino: "http://localhost:3000/prueba-finalizada",
+      },
+    ];
+
+    for (const seccion of seccionesDelDashboard()) {
+      for (const ruta of [`/${seccion}`, `/${seccion}/algo`]) {
+        for (const { cuenta, destino } of cuentas) {
+          findUnique.mockResolvedValue(cuenta);
+
+          const res = await proxy(
+            new NextRequest(`http://localhost:3000${ruta}`),
+          );
+
+          expect(res.status, ruta).toBe(307);
+          expect(res.headers.get("location"), ruta).toBe(destino);
+        }
+      }
+    }
+  });
+
+  it("I-467 · una cuenta aprobada sin pruebaHasta y una que ya no existe pasan sin registrar errores", async () => {
+    getToken.mockResolvedValue({ id: "23" });
+    const registro = vi.spyOn(console, "error");
+    const casos = [
+      {
+        caso: "sin pruebaHasta",
+        cuenta: { verificado: true, pruebaHasta: null },
+      },
+      { caso: "ya no existe", cuenta: null },
+    ];
+
+    for (const { caso, cuenta } of casos) {
+      findUnique.mockResolvedValue(cuenta);
+
+      const res = await proxy(new NextRequest("http://localhost:3000/mapa"));
+
+      expect(res.status, caso).toBe(200);
+      expect(res.headers.get("location"), caso).toBeNull();
+      expect(registro, caso).not.toHaveBeenCalled();
+    }
+  });
+
+  it("I-468 · sin sesión, en /login y en una página pública responde como antes y no consulta la cuenta", async () => {
+    findUnique.mockResolvedValue({ verificado: false });
+    const casos = [
+      {
+        caso: "sin sesión en /mapa",
+        token: null,
+        ruta: "/mapa",
+        status: 307,
+        location: "http://localhost:3000/login?callbackUrl=%2Fmapa",
+      },
+      {
+        caso: "con sesión en /login",
+        token: { id: "23" },
+        ruta: "/login",
+        status: 307,
+        location: "http://localhost:3000/inicio",
+      },
+      {
+        caso: "con sesión en /wrapped/2026",
+        token: { id: "23" },
+        ruta: "/wrapped/2026",
+        status: 200,
+        location: null,
+      },
+    ];
+
+    for (const { caso, token, ruta, status, location } of casos) {
+      getToken.mockResolvedValue(token);
+
+      const res = await proxy(new NextRequest(`http://localhost:3000${ruta}`));
+
+      expect(res.status, caso).toBe(status);
+      expect(res.headers.get("location"), caso).toBe(location);
+      expect(findUnique, caso).not.toHaveBeenCalled();
+    }
+  });
+
+  it("I-469 · el matcher no incluye las páginas a las que se manda la cuenta cortada", () => {
+    for (const ruta of ["/cuenta-no-aprobada", "/prueba-finalizada"]) {
+      expect(
+        config.matcher.filter((entrada) => entrada.startsWith(ruta)),
+        ruta,
+      ).toEqual([]);
+    }
   });
 });
