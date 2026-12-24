@@ -5,17 +5,19 @@ const TOPE_PEDIDOS_A_LA_VEZ = 5;
 const enCurso = new Map<number, number>();
 
 /**
- * `429` si la cuenta de la cookie ya tiene el tope de pedidos en curso. Va antes
- * de `requireSession` y no toca la base: cuida las conexiones del pool.
+ * Atiende el pedido salvo que la cuenta de la cookie ya tenga el tope en curso:
+ * ahí responde `429`. Va antes de `requireSession` y no toca la base: cuida las
+ * conexiones del pool.
  */
-export async function cortarSiHayDemasiados(
+export async function conTopeDePedidos(
   req: NextRequest,
-): Promise<NextResponse | null> {
+  atender: () => Promise<NextResponse>,
+): Promise<NextResponse> {
   const token = await getToken({
     req,
     secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
   });
-  if (!token) return null;
+  if (!token) return atender();
 
   const usuarioId = Number(token.id);
   const pedidos = enCurso.get(usuarioId) ?? 0;
@@ -28,5 +30,9 @@ export async function cortarSiHayDemasiados(
     );
   }
   enCurso.set(usuarioId, pedidos + 1);
-  return null;
+  try {
+    return await atender();
+  } finally {
+    enCurso.set(usuarioId, enCurso.get(usuarioId)! - 1);
+  }
 }

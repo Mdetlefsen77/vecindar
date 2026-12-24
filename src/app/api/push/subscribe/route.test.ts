@@ -627,6 +627,63 @@ describe("POST /api/push/subscribe · pedidos a la vez", () => {
     const respuestas = await Promise.all(enCurso);
     expect(respuestas.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
   });
+
+  // Las próximas 5 transacciones no empiezan hasta que el test las suelta, y
+  // ahí se confirman o fallan
+  function retenerCinco({ fallan }: { fallan: boolean }) {
+    const transaccionSimulada = vi
+      .mocked(prisma.$transaction)
+      .getMockImplementation()!;
+    let soltar!: () => void;
+    const suelta = new Promise<void>((r) => (soltar = r));
+    for (let i = 0; i < 5; i++) {
+      vi.mocked(prisma.$transaction).mockImplementationOnce((async (
+        cb: never,
+      ) => {
+        await suelta;
+        if (fallan) throw new Error("falló la transacción");
+        return transaccionSimulada(cb);
+      }) as never);
+    }
+    return soltar;
+  }
+
+  it("I-517 · la cuenta 57, con 5 registros en curso que fallan y otros 3 cortados con 429, después tiene otra vez 5 lugares y no más", async () => {
+    vi.stubEnv("AUTH_SECRET", SECRET);
+    vi.mocked(getUserId).mockReturnValue(57);
+    const cookie = await cookieDe(57);
+
+    const soltarLosQueFallan = retenerCinco({ fallan: true });
+    const fallidos = Promise.allSettled(
+      [1, 2, 3, 4, 5].map((n) => registrarCon(cookie, `${n}`)),
+    );
+    await vi.waitFor(() =>
+      expect(prisma.$transaction).toHaveBeenCalledTimes(5),
+    );
+    const cortados = await Promise.all(
+      [6, 7, 8].map((n) => registrarCon(cookie, `${n}`)),
+    );
+    expect(cortados.map((r) => r.status)).toEqual([429, 429, 429]);
+    soltarLosQueFallan();
+    expect((await fallidos).map((r) => r.status)).toEqual(
+      Array(5).fill("rejected"),
+    );
+
+    const soltar = retenerCinco({ fallan: false });
+    const enCurso = [9, 10, 11, 12, 13].map((n) =>
+      registrarCon(cookie, `${n}`),
+    );
+    await vi.waitFor(() =>
+      expect(prisma.$transaction).toHaveBeenCalledTimes(10),
+    );
+
+    const sexto = await registrarCon(cookie, "14");
+
+    expect(sexto.status).toBe(429);
+    soltar();
+    const respuestas = await Promise.all(enCurso);
+    expect(respuestas.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
+  });
 });
 
 describe("DELETE /api/push/subscribe", () => {
