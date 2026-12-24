@@ -317,6 +317,23 @@ describe("POST /api/clima/reportes", () => {
     });
   });
 
+  it("I-486 · si el envío del push falla, responde 201, la tarea de after no rechaza y el error va a console.error", async () => {
+    const error = new Error("falló la búsqueda de suscripciones");
+    vi.mocked(enviarPushBroadcast).mockRejectedValueOnce(error);
+    const consola = vi.spyOn(console, "error").mockImplementation(() => {});
+    eco();
+
+    const res = await POST(
+      pedido({ tipo: "GRANIZO", latitud: -31.496, longitud: -64.2777 }),
+    );
+    const tarea = vi.mocked(after).mock.calls[0][0] as () => Promise<void>;
+
+    expect(res.status).toBe(201);
+    await expect(tarea()).resolves.toBeUndefined();
+    expect(consola).toHaveBeenCalledWith(expect.any(String), error);
+    consola.mockRestore();
+  });
+
   it("I-373 · sin sesión responde 401 y no llama a create ni a count", async () => {
     vi.mocked(requireSession).mockResolvedValue({
       response: NextResponse.json({ error: "No autorizado" }, { status: 401 }),

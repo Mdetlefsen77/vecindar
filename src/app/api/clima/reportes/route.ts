@@ -61,7 +61,13 @@ export async function POST(req: NextRequest) {
   const reporte = resultado;
 
   if (reporte.avisado) {
-    after(() => enviarPushBroadcast(pushDeReporte(reporte), autorId));
+    after(async () => {
+      try {
+        await enviarPushBroadcast(pushDeReporte(reporte), autorId);
+      } catch (err) {
+        console.error("Error enviando el push del clima:", err);
+      }
+    });
   }
 
   return NextResponse.json(
