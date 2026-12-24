@@ -1,14 +1,18 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { findMany } = vi.hoisted(() => ({ findMany: vi.fn() }));
+const { findMany, deleteMany } = vi.hoisted(() => ({
+  findMany: vi.fn(),
+  deleteMany: vi.fn(),
+}));
 
 vi.mock("@/lib/prisma/client", () => ({
-  prisma: { pushSubscription: { findMany, deleteMany: vi.fn() } },
+  prisma: { pushSubscription: { findMany, deleteMany } },
 }));
 vi.mock("web-push", () => ({
   default: { setVapidDetails: vi.fn(), sendNotification: vi.fn() },
 }));
 
+import webpush from "web-push";
 import {
   enviarPushAdmins,
   enviarPushBroadcast,
@@ -113,5 +117,28 @@ describe("enviarPush: solo cuentas aprobadas", () => {
       usuario: { verificado: true },
       usuarioId: { not: 7 },
     });
+  });
+});
+
+describe("enviarPush: solo servicios conocidos", () => {
+  it("U-125 las direcciones desconocidas no reciben el envío, no se borran y se avisan por id", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const claves = { p256dh: "p", auth: "a" };
+    findMany.mockResolvedValue([
+      { id: 71, endpoint: "https://evil.com/x", ...claves },
+      { id: 72, endpoint: "https://fcm.googleapis.com/x", ...claves },
+      { id: 73, endpoint: "https://evil.com;.push.apple.com/a", ...claves },
+    ]);
+
+    await enviarPushBroadcast(payload);
+
+    const envios = vi.mocked(webpush.sendNotification).mock.calls;
+    expect(envios.map(([sub]) => sub.endpoint)).toEqual([
+      "https://fcm.googleapis.com/x",
+    ]);
+    expect(deleteMany).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith(expect.any(String), [71, 73]);
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("evil");
+    warn.mockRestore();
   });
 });
