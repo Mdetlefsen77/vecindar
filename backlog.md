@@ -348,9 +348,15 @@ Como **vecino** quiero **que nadie pueda registrar miles de dispositivos inventa
 Como **vecino** quiero **que nadie pueda ocupar la app con miles de pedidos** para **que un SOS salga sin demora**.
 - Muchos pedidos a la vez de una cuenta no hacen esperar el SOS de otra: ni al registrar dispositivos ni al reportar el clima.
 - Los datos de un dispositivo (dirección y claves) tienen un largo máximo.
-- _A refinar:_ qué pasa con los pedidos que sobran (cortar la espera con `lock_timeout` o rechazar con `429`) y cuánto se espera; cómo reparte Vercel los pedidos entre procesos, si `DATABASE_URL` pasa por un pooler y con cuántas conexiones, y si hay un límite de pedidos delante de la app.
+- Refinada en `stories/HU-52.md`: 5 pedidos a la vez por cuenta, sumando las dos rutas; los que sobran reciben `429`.
 - _Pendiente de HU-51:_ (seguridad, needs_validation) `POST /api/push/subscribe` toma una conexión y espera `pg_advisory_xact_lock` con ella tomada; el pool es de 10 por proceso y no tiene plazo (`src/lib/prisma/client.ts`). `src/app/api/clima/reportes/route.ts` hace lo mismo, con un bloqueo común a todo el barrio. El plazo de 5 s de Prisma no libera la conexión: su `ROLLBACK` espera a que termine la consulta del bloqueo (leído en el código, sin ejecutar). Medido con PostgreSQL local, una consulta del SOS durante una ráfaga: con 100 registros, 174 ms (30 ms antes de HU-51); con 500, 1.008 ms (88 ms antes).
 - _Pendiente de HU-51:_ ningún test detecta que falte el `await` del `upsert` en `src/app/api/push/subscribe/route.ts:48`: la ruta respondería `201` sin guardar. La base simulada de `route.test.ts` tiene que ejecutar cada operación de `tx` recién al esperarla, como Prisma; los tests de CA-1 y CA-2 deberían caer entonces con esa mutación.
+
+## HU-53 · Ninguna ruta deja que una cuenta demore un SOS
+Como **vecino** quiero **que un SOS salga sin demora aunque alguien sature cualquier parte de la app** para **recibir ayuda a tiempo**.
+- Una ráfaga de pedidos de una cuenta a cualquier ruta de la API no hace esperar el SOS de otra.
+- _A refinar:_ si el límite de HU-52 se extiende a todas las rutas (qué número no molesta a una pantalla que hace varios pedidos juntos), si los que sobran esperan su turno sin ocupar una conexión en vez de recibir `429`, o si el SOS tiene conexiones reservadas. Qué hacer con varias cuentas a la vez. Confirmar en Vercel si `DATABASE_URL` pasa por un pooler y con cuántas conexiones, y si conviene su firewall.
+- _Pendiente de HU-52:_ (seguridad) cada pedido con sesión hace dos lecturas a la base antes de su propio trabajo (`src/lib/auth.ts:80` y `bloqueoPorPrueba` en `src/lib/api/guard.ts`). Medido en local, con 10 ms de ida y vuelta: 300 pedidos a una ruta con una lectura propia hacen tardar 1.339 ms a un SOS (47 ms sin ráfaga). El registro de usuarios (`src/app/api/usuarios/route.ts:143`) espera un bloqueo con la conexión tomada y solo limita por IP.
 
 ## HU-49 · Los reportes del barrio se ven aunque falle el pronóstico
 Como **vecino** quiero **ver en `/clima` los reportes del barrio aunque no se pueda traer el pronóstico** para **saber dónde cae granizo cuando toco la notificación**.
