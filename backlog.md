@@ -325,8 +325,8 @@ Como **vecino** quiero **ver en un mapa dónde están lloviendo piedras o cayend
 
 ## HU-40 · Al barrio le llega un push cuando reportan el clima
 Como **vecino** quiero **recibir un aviso cuando alguien reporta granizo o lluvia fuerte** para **guardar el auto o cerrar las ventanas a tiempo**.
-- Al guardar un reporte, a todos los vecinos aprobados les llega un push con el tipo y el detalle, que abre `/clima`.
-- Como mucho un push cada 30 minutos por tipo: un segundo reporte de granizo dentro de esos 30 minutos se guarda pero no manda push.
+- Al guardar un reporte, a todas las cuentas aprobadas, menos a quien reportó, les llega un push con el tipo y el detalle, que abre `/clima`.
+- Como mucho un push cada 30 minutos por tipo: un segundo reporte de granizo dentro de los 30 minutos del último push se guarda pero no manda push.
 - Si el push falla, el reporte se guarda igual (`201`).
 
 ## HU-41 · La sección El Niño con la mochila de emergencia
@@ -377,6 +377,8 @@ Como **administrador del barrio** quiero **que ninguna dirección entregue datos
 - _A refinar:_ una función común en lugar del `auth()` de cada página. La actualización de Next va antes, en HU-48. La sesión ya lee el rol de la base en cada `auth()` (`src/lib/auth.ts`), así que revisar ahí la cuenta no sumaría consultas; hoy I-101 fija que esa consulta trae solo el rol. Son 32 páginas; las otras 5 son formularios sin datos propios, y `/reportes` lee la sesión (no la base) también en `generateMetadata`. **Prioritaria.**
 
 ## Notas
+- 2026-12-24 · (HU-40) Las rutas que mandan push con `void enviarPush…(…)` no esperan el envío: en Vercel la función puede cortarse al responder y perderlo. HU-40 usa `after()` de `next/server`; falta pasar las demás (incluido el SOS, `src/app/api/panico/route.ts:129,141`). Va junto con la nota de HU-31 sobre el `.catch` que falta.
+- 2026-12-24 · (HU-40) `enviarPushBroadcast` y las otras funciones de `src/lib/push/enviarPush.ts` filtran las cuentas aprobadas (`verificado: true`), pero no miran `pruebaHasta`: a una cuenta con la prueba vencida le siguen llegando los push, aunque la app no la deje entrar.
 - 2026-12-24 · (HU-47) Ningún test de `src/app/(dashboard)/layout.test.tsx` comprueba que la suscripción consultada sea la del usuario de la sesión: con `usuarioId: 1` fijo en `layout.tsx` pasan todos, y un vecino vería el aviso de deuda de otro. El código está bien; falta el test. Es anterior a HU-47.
 - 2026-12-24 · (HU-47, seguridad, hardening) I-475 e I-476 recorren solo los `page.tsx` del dashboard (`src/app/(dashboard)/paginas.test.ts`): un `layout.tsx` anidado, `template.tsx`, `default.tsx` o `route.ts` nuevo que consulte la base no haría fallar la suite. Hoy no existe ninguno.
 - 2026-12-24 · (HU-47, seguridad, hardening) Una sesión cuyo usuario no está en la base pasa el control (`src/lib/cuenta.ts`, y también el proxy). La app no permite borrar cuentas; si algún día se permite, hay que cortar ese caso.
