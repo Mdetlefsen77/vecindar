@@ -69,7 +69,8 @@ export async function POST(req: NextRequest) {
       select: { id: true },
     });
     await tx.pushSubscription.deleteMany({
-      where: { id: { in: sobran.map((s) => s.id) } },
+      // Con la cuenta otra vez: el elegido pudo pasar a otra mientras tanto
+      where: { id: { in: sobran.map((s) => s.id) }, usuarioId },
     });
   });
 

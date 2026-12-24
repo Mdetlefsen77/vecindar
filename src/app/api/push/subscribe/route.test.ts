@@ -43,6 +43,8 @@ let filas: Fila[];
 // Lo que hizo cada transacción, en orden
 let transacciones: string[][];
 let fallaElBorrado: boolean;
+// Lo que otro pedido confirma entre que se elige qué sale y el borrado
+let antesDelBorrado: () => void;
 
 // `$executeRaw` es un mutex por clave: cada bloqueo dura hasta que termina su
 // transacción
@@ -110,13 +112,19 @@ function transaccion(
           })
           .slice(skip);
       },
-      deleteMany: async ({ where }: { where: { id: { in: number[] } } }) => {
+      deleteMany: async ({
+        where,
+      }: {
+        where: { id: { in: number[] }; usuarioId?: number };
+      }) => {
         pasos.push("deleteMany");
+        antesDelBorrado();
         if (fallaElBorrado) throw new Error("falló el borrado");
-        for (const id of where.id.in) {
-          const i = filas.findIndex((f) => f.id === id);
-          if (i >= 0) filas.splice(i, 1);
-        }
+        filas = filas.filter(
+          (f) =>
+            !where.id.in.includes(f.id) ||
+            (where.usuarioId !== undefined && f.usuarioId !== where.usuarioId),
+        );
       },
     },
   };
@@ -131,6 +139,7 @@ beforeEach(() => {
   vi.mocked(requireSession).mockResolvedValue({ session: {} } as never);
   filas = [];
   fallaElBorrado = false;
+  antesDelBorrado = () => {};
   vi.mocked(prisma.pushSubscription.upsert).mockImplementation(
     fueraDeLaTransaccion,
   );
@@ -494,6 +503,26 @@ describe("POST /api/push/subscribe", () => {
     await expect(registrar("nuevo")).rejects.toThrow("falló el borrado");
 
     expect(quedan()).toEqual([1, 2, 3, 4, 5].map((id) => [`${id}`, 42]));
+  });
+
+  it("I-512 · el que iba a salir pasa a la cuenta 57 antes del borrado: la 57 lo conserva y la 42 queda con 5", async () => {
+    vi.mocked(getUserId).mockReturnValue(42);
+    filas = [1, 2, 3, 4, 5].map((id) => guardada(id, 42, `2025-06-0${id}`));
+    antesDelBorrado = () => {
+      filas[0].usuarioId = 57;
+    };
+
+    const res = await registrar("nuevo");
+
+    expect(res.status).toBe(201);
+    expect(quedan()).toEqual([
+      ["1", 57],
+      ["2", 42],
+      ["3", 42],
+      ["4", 42],
+      ["5", 42],
+      ["nuevo", 42],
+    ]);
   });
 
   it.each([
