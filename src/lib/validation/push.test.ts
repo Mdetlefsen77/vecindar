@@ -138,6 +138,19 @@ describe("esServicioPushConocido · alfabeto de la etiqueta", () => {
   });
 });
 
+describe("esServicioPushConocido · fuera del ASCII imprimible", () => {
+  it.each([
+    { caso: "un tabulador", caracter: "\t" },
+    { caso: "un salto de línea", caracter: "\n" },
+    { caso: "un DEL", caracter: "\x7f" },
+    { caso: "una é", caracter: "é" },
+  ])("U-132 · rechaza $caso en la etiqueta", ({ caracter }) => {
+    expect(
+      esServicioPushConocido(`https://evil.com${caracter}.push.apple.com/x`),
+    ).toBe(false);
+  });
+});
+
 describe("esServicioPushConocido · largo del host", () => {
   const apple = (largo: number) =>
     `${"a".repeat(largo - ".push.apple.com".length)}.push.apple.com`;
