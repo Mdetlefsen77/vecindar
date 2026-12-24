@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma/client";
 import { requireSession, getUserId } from "@/lib/api/guard";
+import { cortarSiHayDemasiados } from "@/lib/api/pedidosALaVez";
 import {
   suscripcionPushSchema,
   eliminarSuscripcionPushSchema,
@@ -12,6 +13,9 @@ const ESPACIO_LOCK_DISPOSITIVOS = 51;
 
 // POST /api/push/subscribe — registra o actualiza la suscripción del dispositivo
 export async function POST(req: NextRequest) {
+  const demasiados = await cortarSiHayDemasiados(req);
+  if (demasiados) return demasiados;
+
   const guard = await requireSession();
   if (guard.response) return guard.response;
   const { session } = guard;
