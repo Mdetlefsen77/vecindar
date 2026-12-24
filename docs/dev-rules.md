@@ -71,11 +71,13 @@ Los conjuntos de roles que pueden gestionar cada módulo viven en un solo lugar
 `GESTORES_PANICO`, `GESTORES_USUARIOS`). Chequear con `esGestor(rol, CONJUNTO)`.
 No repetir `role === "ADMIN" || role === "SEGURIDAD"` inline.
 
-### Proxy (edge) — `src/proxy.ts`
+### Proxy (Node) — `src/proxy.ts`
 
 Primera barrera de auth antes de renderizar: verifica la firma del JWT de sesión
-con `getToken` y redirige a `/login` las rutas protegidas sin token. Es defensa
-en profundidad — la verificación de rol y datos finos sigue en cada Server
+con `getToken` y redirige a `/login` las rutas protegidas sin token. Con token, lee
+la cuenta de la base: desaprobada va a `/cuenta-no-aprobada` y con la prueba vencida
+a `/prueba-finalizada`; si la consulta falla, deja pasar. No es una garantía por sí
+solo (HU-47): es defensa en profundidad — la verificación de rol y datos finos sigue en cada Server
 Component / route handler. Convención de Next 16: el archivo se llama `proxy.ts`
 (antes `middleware.ts`) y exporta `proxy` + `config.matcher`.
 
