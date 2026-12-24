@@ -446,4 +446,23 @@ describe("pushDeReporte", () => {
       tag: `clima-${tipo}`,
     });
   });
+
+  const FAMILIA = "👨\u200D👩\u200D👧";
+  const a = (n: number) => "a".repeat(n);
+
+  it.each([
+    ["saltos y espacios", "Piedras\n\n  grandes", "Piedras grandes"],
+    ["control entre letras", "a\u0000\u0007b", "a b"],
+    ["control en las puntas", "\u0001hola\u0001", "hola"],
+    ["solo control", "\u0001", "Lo reportó un vecino. Tocá para ver dónde."],
+    ["140 caracteres", a(140), a(140)],
+    ["141 caracteres", a(141), `${a(139)}…`],
+    ["emoji en el corte", `${a(138)}${FAMILIA}bb`, `${a(138)}${FAMILIA}…`],
+    ["emoji como carácter 140", `${a(139)}${FAMILIA}`, `${a(139)}${FAMILIA}`],
+    ["140 recién al limpiar", `${a(138)}   b`, `${a(138)} b`],
+  ])("U-121 cuerpo: %s", (_caso, detalle, cuerpo) => {
+    expect(pushDeReporte({ id: 31, tipo: "GRANIZO", detalle }).body).toBe(
+      cuerpo,
+    );
+  });
 });
