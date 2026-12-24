@@ -1,3 +1,5 @@
+import type { PinClima } from "@/components/clima/MapaReportes";
+
 export function estadoDelCielo(
   codigo: number,
 ): { texto: string; icono: string } | null {
@@ -163,3 +165,21 @@ export const TIPO_REPORTE_CLIMA: Record<
   VIENTO_FUERTE: { label: "Viento fuerte", emoji: "💨" },
   CALLE_ANEGADA: { label: "Calle anegada", emoji: "🌊" },
 };
+
+// Un reporte se ve por 24 horas (24 h justas ya no).
+export function filtroReportesVigentes(ahora: number) {
+  return { createdAt: { gt: new Date(ahora - 24 * 3_600_000) } };
+}
+
+// Lo que reciben los mapas: campo por campo, para que no viaje el autor.
+export function pinDeReporte(r: PinClima): PinClima {
+  return {
+    id: r.id,
+    tipo: r.tipo,
+    detalle: r.detalle,
+    imagenes: r.imagenes,
+    latitud: r.latitud,
+    longitud: r.longitud,
+    createdAt: r.createdAt,
+  };
+}

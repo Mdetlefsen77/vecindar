@@ -7,6 +7,7 @@ import type { IncidentePin } from "@/components/map/IncidentesLayer";
 import type { AlertaPin } from "@/components/map/AlertasLayer";
 import type { OficioPin } from "@/components/map/OficiosLayer";
 import type { Foco } from "@/components/map/MapView";
+import type { PinClima } from "@/components/clima/MapaReportes";
 import TituloSeccion from "@/components/ui/TituloSeccion";
 import { tiempoRelativo } from "@/lib/fechas";
 
@@ -27,12 +28,13 @@ const MapView = dynamic(() => import("@/components/map/MapView"), {
 // recién cuando hacen falta, igual que el mapa.
 const cargarLotes = () => import("@/lib/barrio/lotes");
 
-type LayerKey = "manzanas" | "incidentes" | "oficios" | "alertas";
+type LayerKey = "manzanas" | "incidentes" | "oficios" | "clima" | "alertas";
 
 const LAYER_LABELS: Record<LayerKey, string> = {
   manzanas: "Manzanas",
   incidentes: "Incidentes",
   oficios: "Servicios",
+  clima: "Clima",
   alertas: "Alertas SOS",
 };
 
@@ -41,6 +43,7 @@ const CAPA_ACTIVA: Record<LayerKey, string> = {
   manzanas: "bg-blue-50 border-blue-500 text-blue-800",
   incidentes: "bg-orange-50 border-orange-500 text-orange-800",
   oficios: "bg-indigo-50 border-indigo-500 text-indigo-800",
+  clima: "bg-sky-50 border-sky-500 text-sky-800",
   alertas: "bg-red-50 border-red-500 text-red-700",
 };
 
@@ -58,6 +61,7 @@ const REFRESCO_VECINO_MS = 60_000;
 export default function MapaCliente({
   miLote,
   oficios,
+  reportes,
   soloOficios,
   oficiosDe,
   rubro,
@@ -68,6 +72,8 @@ export default function MapaCliente({
   miLote: string | null;
   /** Oficios publicados, ubicados por la manzana de su dueño. */
   oficios: OficioPin[];
+  /** Reportes de clima de las últimas 24 horas. */
+  reportes: PinClima[];
   /** Se llegó desde Oficios: arranca mostrando solo manzanas y oficios. */
   soloOficios: boolean;
   /** Manzana de un oficio: el mapa va ahí y abre su lista. */
@@ -83,6 +89,7 @@ export default function MapaCliente({
     manzanas: true,
     incidentes: !soloOficios,
     oficios: true,
+    clima: !soloOficios,
     alertas: verSos && !soloOficios,
   });
   const [dias, setDias] = useState<number>(30);
@@ -421,9 +428,11 @@ export default function MapaCliente({
           showIncidentes={layers.incidentes}
           showAlertas={verSos && layers.alertas}
           showOficios={layers.oficios}
+          showClima={layers.clima}
           incidentes={incidentes}
           alertas={alertas}
           oficios={oficios}
+          reportes={reportes}
           oficiosDe={oficiosDe}
           detalleLotes={detalleLotes}
           miLote={miLote}
@@ -493,6 +502,12 @@ export default function MapaCliente({
                 Oficios y servicios: {oficios.length}
                 <span className="text-gray-500"> · el número es cuántos hay en esa manzana</span>
               </span>
+            </li>
+          )}
+          {layers.clima && (
+            <li className="flex items-center gap-3">
+              <span className="w-5 h-5 rounded-full bg-sky-100 border-2 border-sky-600 flex-shrink-0" />
+              Reportes de clima: {reportes.length} · últimas 24 horas
             </li>
           )}
           {verSos && layers.alertas && (

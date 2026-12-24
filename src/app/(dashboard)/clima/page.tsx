@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { Suspense } from "react";
 import { AlertaSmn } from "@/components/clima/AlertaSmn";
 import { AvisoClimaFuerte } from "@/components/clima/AvisoClimaFuerte";
+import MapaReportes from "@/components/clima/MapaReportes";
 import CompartirEnGrupo from "@/components/notificaciones-externas/CompartirEnGrupo";
 import { prisma } from "@/lib/prisma/client";
 import { getUserId } from "@/lib/api/guard";
@@ -20,7 +21,9 @@ import {
   fondoDelCielo,
   lluviaCaida,
   esHoraDeOpenMeteo,
+  filtroReportesVigentes,
   nombreDelDia,
+  pinDeReporte,
   TIPO_REPORTE_CLIMA,
 } from "@/lib/clima";
 
@@ -75,7 +78,7 @@ export default async function ClimaPage() {
   // eslint-disable-next-line react-hooks/purity
   const ahora = Date.now();
   const reportes = await prisma.reporteClima.findMany({
-    where: { createdAt: { gt: new Date(ahora - 24 * 3_600_000) } },
+    where: filtroReportesVigentes(ahora),
     orderBy: { createdAt: "desc" },
     select: {
       id: true,
@@ -83,6 +86,8 @@ export default async function ClimaPage() {
       tipo: true,
       detalle: true,
       imagenes: true,
+      latitud: true,
+      longitud: true,
       createdAt: true,
       autor: { select: { nombre: true, apellido: true } },
     },
@@ -198,6 +203,9 @@ export default async function ClimaPage() {
             Reportar el clima
           </Link>
         </div>
+        {reportes.length > 0 && (
+          <MapaReportes reportes={reportes.map(pinDeReporte)} />
+        )}
         {reportes.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-gray-300 bg-white px-4 py-3 text-base text-gray-600">
             Nadie reportó el clima en las últimas 24 horas.

@@ -9,6 +9,8 @@ import LotesLayer, { type EstadoLote } from "./LotesLayer";
 import IncidentesLayer, { type IncidentePin } from "./IncidentesLayer";
 import AlertasLayer, { type AlertaPin } from "./AlertasLayer";
 import OficiosLayer, { type OficioPin } from "./OficiosLayer";
+import ReportesClimaLayer from "./ReportesClimaLayer";
+import type { PinClima } from "@/components/clima/MapaReportes";
 import {
   BARRIO_CENTER,
   BARRIO_ZOOM,
@@ -47,9 +49,11 @@ interface MapViewProps {
   showIncidentes?: boolean;
   showAlertas?: boolean;
   showOficios?: boolean;
+  showClima?: boolean;
   incidentes?: IncidentePin[];
   alertas?: AlertaPin[];
   oficios?: OficioPin[];
+  reportes?: PinClima[];
   /** Manzana a la que vuela el mapa para abrir su lista de oficios. */
   oficiosDe?: string | null;
   /** Guardia y admin: estado de cada lote y quién vive ahí. */
@@ -64,9 +68,11 @@ export default function MapView({
   showIncidentes = true,
   showAlertas = true,
   showOficios = true,
+  showClima,
   incidentes = [],
   alertas = [],
   oficios = [],
+  reportes = [],
   oficiosDe = null,
   detalleLotes = false,
   miLote = null,
@@ -216,6 +222,7 @@ export default function MapView({
       {showOficios && (
         <OficiosLayer map={map} oficios={oficios} abrir={oficiosDe} />
       )}
+      {showClima && map && <ReportesClimaLayer map={map} reportes={reportes} />}
       {showAlertas && <AlertasLayer map={map} alertas={alertas} />}
     </>
   );

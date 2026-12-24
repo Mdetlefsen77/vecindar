@@ -6,6 +6,7 @@ import { getUserId, parseId } from "@/lib/api/guard";
 import { esGestor, GESTORES_PANICO, VEN_DETALLE_LOTES } from "@/lib/permisos";
 import { OSM_TILE_ORIGIN, mosaicoCentralUrl } from "@/lib/barrio/constantes";
 import { GRUPO_OFICIO } from "@/lib/oficios";
+import { filtroReportesVigentes, pinDeReporte } from "@/lib/clima";
 import MapaCliente from "./MapaCliente";
 
 // Desde Oficios se llega con ?capa=oficios, y opcionalmente la manzana de un
@@ -28,7 +29,7 @@ export default async function MapaPage({
   const { capa, manzana, rubro } = await searchParams;
   const rubroId = parseId(rubro);
 
-  const [usuario, oficios, categoria] = await Promise.all([
+  const [usuario, oficios, categoria, reportes] = await Promise.all([
     prisma.usuario.findUnique({
       where: { id: getUserId(session) },
       select: { lote: { select: { numero: true } } },
@@ -53,6 +54,21 @@ export default async function MapaPage({
           select: { nombre: true },
         })
       : null,
+    prisma.reporteClima.findMany({
+      // eslint-disable-next-line react-hooks/purity
+      where: filtroReportesVigentes(Date.now()),
+      orderBy: { createdAt: "desc" },
+      // Solo lo del pin: `autorId` no se lee.
+      select: {
+        id: true,
+        tipo: true,
+        detalle: true,
+        imagenes: true,
+        latitud: true,
+        longitud: true,
+        createdAt: true,
+      },
+    }),
   ]);
 
   return (
@@ -66,6 +82,7 @@ export default async function MapaPage({
         manzana: o.usuario.lote.manzana.numero,
         recomendaciones: o._count.recomendaciones,
       }))}
+      reportes={reportes.map(pinDeReporte)}
       soloOficios={capa === "oficios"}
       oficiosDe={manzana?.trim() || null}
       rubro={categoria?.nombre ?? null}
