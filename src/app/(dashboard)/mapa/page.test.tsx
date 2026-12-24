@@ -51,11 +51,35 @@ describe("MapaPage", () => {
     expect(prisma.reporteClima.findMany).not.toHaveBeenCalled();
   });
 
+  it("I-474: con la cuenta desaprobada redirige a /cuenta-no-aprobada sin consultar los datos del mapa", async () => {
+    vi.mocked(auth).mockResolvedValue({
+      user: { id: "23", role: "VECINO" },
+    } as never);
+    vi.mocked(prisma.usuario.findUnique).mockResolvedValueOnce({
+      verificado: false,
+    } as never);
+
+    await expect(abrir()).rejects.toThrow("NEXT_REDIRECT");
+
+    expect(redirect).toHaveBeenCalledWith("/cuenta-no-aprobada");
+    // Una sola búsqueda de usuario: la de la cuenta, no la del lote.
+    expect(prisma.usuario.findUnique).toHaveBeenCalledTimes(1);
+    expect(prisma.usuario.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 23 } }),
+    );
+    expect(prisma.oficio.findMany).not.toHaveBeenCalled();
+    expect(prisma.reporteClima.findMany).not.toHaveBeenCalled();
+  });
+
   it("I-444: busca el lote del usuario de la sesión y lo pasa con los oficios", async () => {
     conSesion("VECINO");
-    vi.mocked(prisma.usuario.findUnique).mockResolvedValueOnce({
-      lote: { numero: "12" },
-    } as never);
+    // Primero la cuenta (aprobada) y después el lote, que es solo del 42.
+    vi.mocked(prisma.usuario.findUnique)
+      .mockResolvedValueOnce({ verificado: true } as never)
+      .mockImplementationOnce((({ where }: { where: { id: number } }) =>
+        Promise.resolve(
+          where.id === 42 ? { lote: { numero: "12" } } : null,
+        )) as never);
     vi.mocked(prisma.oficio.findMany).mockResolvedValueOnce([
       {
         id: 7,

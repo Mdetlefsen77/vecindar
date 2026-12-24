@@ -368,4 +368,91 @@ describe("proxy", () => {
       expect(coincide(url), url).toBe(false);
     }
   });
+
+  it("I-477 · las variantes .segments de una ruta protegida se cortan como la ruta", async () => {
+    const segmento = "http://localhost:3000/mapa.segments/_full.segment";
+    getToken.mockResolvedValue(null);
+
+    for (const url of [segmento, `${segmento}.rsc`]) {
+      const res = await proxy(new NextRequest(url));
+
+      expect(res.status, url).toBe(307);
+      expect(res.headers.get("location"), url).toBe(
+        "http://localhost:3000/login?callbackUrl=%2Fmapa",
+      );
+    }
+
+    getToken.mockResolvedValue({ id: "23" });
+    const cuentas = [
+      {
+        cuenta: { verificado: false, pruebaHasta: null },
+        destino: "http://localhost:3000/cuenta-no-aprobada",
+      },
+      {
+        cuenta: {
+          verificado: true,
+          pruebaHasta: new Date("2000-01-01T00:00:00.000Z"),
+        },
+        destino: "http://localhost:3000/prueba-finalizada",
+      },
+    ];
+
+    for (const { cuenta, destino } of cuentas) {
+      findUnique.mockResolvedValue(cuenta);
+
+      const res = await proxy(new NextRequest(segmento));
+
+      expect(res.status, destino).toBe(307);
+      expect(res.headers.get("location"), destino).toBe(destino);
+    }
+  });
+
+  it.each([
+    { id: "I-478", ruta: "/mapa.segments/a", callbackUrl: "%2Fmapa" },
+    {
+      id: "I-478",
+      ruta: "/incidentes/5.segments/_full.segment",
+      callbackUrl: "%2Fincidentes%2F5",
+    },
+    {
+      id: "I-478",
+      ruta: "/mapa.segments/a.segments/b",
+      callbackUrl: "%2Fmapa",
+    },
+    { id: "I-481", ruta: "/mapa.segments/", callbackUrl: "%2Fmapa" },
+    {
+      id: "I-481",
+      ruta: "/mapa.segments/!KGRhc2hib2FyZCk/mapa.segment",
+      callbackUrl: "%2Fmapa",
+    },
+  ])(
+    "$id · sin sesión, $ruta se corta como la página",
+    async ({ ruta, callbackUrl }) => {
+      getToken.mockResolvedValue(null);
+
+      const res = await proxy(new NextRequest(`http://localhost:3000${ruta}`));
+
+      expect(res.status, `[${ruta}]`).toBe(307);
+      expect(res.headers.get("location"), `[${ruta}]`).toBe(
+        `http://localhost:3000/login?callbackUrl=${callbackUrl}`,
+      );
+    },
+  );
+
+  it.each([
+    ["I-478", "/mapas.segments/a"],
+    ["I-478", "/map.segments/a"],
+    ["I-478", "/mapa.segment/a"],
+    ["I-478", "/mapa.segmentsx/a"],
+    ["I-478", "/mapa-segments/a"],
+    ["I-478", "/x/mapa.segments/a"],
+    ["I-481", "/mapa.SEGMENTS/a"],
+  ])("%s · sin sesión, %s no es una ruta protegida y pasa", async (_, ruta) => {
+    getToken.mockResolvedValue(null);
+
+    const res = await proxy(new NextRequest(`http://localhost:3000${ruta}`));
+
+    expect(res.status, `[${ruta}]`).toBe(200);
+    expect(res.headers.get("location"), `[${ruta}]`).toBeNull();
+  });
 });

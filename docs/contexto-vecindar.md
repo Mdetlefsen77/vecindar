@@ -112,7 +112,7 @@ docs/
 ### Patrones de arquitectura clave (documentados en `docs/dev-rules.md`)
 
 1. **Guard de rol siempre en servidor**, nunca confiar en el cliente para ocultar rutas: cada Server Component de admin y cada API route restringida valida sesión + rol al inicio, con los helpers de `src/lib/api/guard.ts`.
-2. **Defensa en profundidad de 2 capas**: `proxy.ts` (verifica JWT y estado de la cuenta) → guard en cada Server Component / route handler (verifica rol y datos finos).
+2. **Defensa en profundidad de 2 capas**: `proxy.ts` (verifica JWT y estado de la cuenta) → guard en cada Server Component (`exigirCuenta()` de `src/lib/cuenta.ts`: sesión y cuenta) y en cada route handler (`src/lib/api/guard.ts`), que además verifican rol y datos finos.
 3. **`dynamic(..., { ssr: false })` no se puede usar directo en Server Components** — para Leaflet (que toca `window`) se crea un wrapper cliente intermedio (`*Lazy.tsx`). Aplicado en `IncidentesMapaLazy.tsx`, `DetalleMapaMiniLazy.tsx`.
 4. Validación **Zod compartida**: los schemas en `src/lib/validation/*` se usan tanto en el formulario (react-hook-form) como en el route handler.
 

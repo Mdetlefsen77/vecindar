@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation";
 import { preconnect, preload } from "react-dom";
-import { auth } from "@/lib/auth";
+import { exigirCuenta } from "@/lib/cuenta";
 import { prisma } from "@/lib/prisma/client";
 import { getUserId, parseId } from "@/lib/api/guard";
 import { esGestor, GESTORES_PANICO, VEN_DETALLE_LOTES } from "@/lib/permisos";
@@ -23,8 +22,7 @@ export default async function MapaPage({
   preconnect(OSM_TILE_ORIGIN);
   preload(mosaicoCentralUrl(), { as: "image", fetchPriority: "high" });
 
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
 
   const { capa, manzana, rubro } = await searchParams;
   const rubroId = parseId(rubro);

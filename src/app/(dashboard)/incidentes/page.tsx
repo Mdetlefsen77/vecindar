@@ -1,5 +1,4 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { exigirCuenta } from "@/lib/cuenta";
 import { after } from "next/server";
 import { prisma } from "@/lib/prisma/client";
 import { nombreCompleto } from "@/lib/usuarios";
@@ -100,8 +99,7 @@ export default async function IncidentesPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
 
   // Resetear el badge de "nuevo" es una escritura no crítica: no debe bloquear
   // el render de la página.

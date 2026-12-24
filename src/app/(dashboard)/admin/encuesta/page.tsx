@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { exigirCuenta } from "@/lib/cuenta";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma/client";
@@ -21,8 +21,7 @@ const conSigno = (nps: string) =>
   nps.startsWith("-") ? `\u2212${nps.slice(1)}` : nps === "0" ? nps : `+${nps}`;
 
 export default async function AdminEncuestaPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   if (!esGestor(session.user.role, GESTORES_ENCUESTA)) redirect("/");
 
   const respuestas = await prisma.respuestaEncuesta.findMany({

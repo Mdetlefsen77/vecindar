@@ -1,5 +1,5 @@
-import { auth } from "@/lib/auth";
-import { notFound, redirect } from "next/navigation";
+import { exigirCuenta } from "@/lib/cuenta";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma/client";
 import { getUserId, parseId } from "@/lib/api/guard";
@@ -12,8 +12,7 @@ export default async function EditarOficioPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
 
   const id = parseId((await params).id);
   if (id === null) notFound();

@@ -1,5 +1,4 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { exigirCuenta } from "@/lib/cuenta";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma/client";
 import { getUserId } from "@/lib/api/guard";
@@ -58,8 +57,7 @@ function fmtFecha(fecha: Date): string {
 }
 
 export default async function MiSuscripcionPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
 
   const usuarioId = getUserId(session);
   const [usuario, invitaciones] = await Promise.all([

@@ -1,5 +1,5 @@
-import { auth } from "@/lib/auth";
-import { notFound, redirect } from "next/navigation";
+import { exigirCuenta } from "@/lib/cuenta";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma/client";
@@ -45,8 +45,7 @@ function fecha(d: Date): string {
 }
 
 export default async function OficioPage({ params, searchParams }: Props) {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   const usuarioId = getUserId(session);
   const esAdmin = esGestor(session.user.role, GESTORES_OFICIOS);
 

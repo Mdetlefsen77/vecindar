@@ -9,7 +9,14 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/server", () => ({ after: vi.fn() }));
 vi.mock("@/lib/prisma/client", () => ({
-  prisma: { mascotaPerdida: { findMany: vi.fn() } },
+  prisma: {
+    usuario: {
+      findUnique: vi
+        .fn()
+        .mockResolvedValue({ verificado: true, pruebaHasta: null }),
+    },
+    mascotaPerdida: { findMany: vi.fn() },
+  },
 }));
 vi.mock("@/lib/api/guard", () => ({ getUserId: vi.fn(() => "u1") }));
 vi.mock("@/lib/vistas", () => ({ marcarSeccionVista: vi.fn() }));

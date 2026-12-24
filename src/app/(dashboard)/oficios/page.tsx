@@ -1,5 +1,4 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { exigirCuenta } from "@/lib/cuenta";
 import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma/client";
@@ -29,8 +28,7 @@ export default async function OficiosPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   const usuarioId = getUserId(session);
 
   const { q, categoria, orden } = await searchParams;

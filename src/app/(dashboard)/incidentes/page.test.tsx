@@ -30,6 +30,11 @@ const incidente = vi.hoisted(() => (id: string) => ({
 
 vi.mock("@/lib/prisma/client", () => ({
   prisma: {
+    usuario: {
+      findUnique: vi
+        .fn()
+        .mockResolvedValue({ verificado: true, pruebaHasta: null }),
+    },
     configSLA: { findMany: vi.fn().mockResolvedValue([]) },
     incidente: {
       findMany: vi.fn().mockResolvedValue([incidente("a"), incidente("b")]),

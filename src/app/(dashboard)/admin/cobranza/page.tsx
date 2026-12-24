@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { exigirCuenta } from "@/lib/cuenta";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma/client";
 import { esGestor, GESTORES_COBRANZA } from "@/lib/permisos";
@@ -33,8 +33,7 @@ export default async function AdminCobranzaPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   if (!esGestor(session.user.role, GESTORES_COBRANZA)) redirect("/");
 
   const { estado, q } = await searchParams;

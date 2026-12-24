@@ -1,5 +1,4 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { exigirCuenta } from "@/lib/cuenta";
 import { prisma } from "@/lib/prisma/client";
 import { getUserId } from "@/lib/api/guard";
 import { Suspense } from "react";
@@ -65,8 +64,7 @@ const TONO_ESTADO: Record<Tono, string> = {
 // ─── Page Component ───────────────────────────────────────────────────────────
 
 export default async function InicioPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
 
   const isVecino = session.user.role === "VECINO";
   const nombre = session.user.name?.split(" ")[0] ?? "Vecino";

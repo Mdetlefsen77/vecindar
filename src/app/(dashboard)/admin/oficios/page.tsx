@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { exigirCuenta } from "@/lib/cuenta";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -19,8 +19,7 @@ function fecha(d: Date): string {
 }
 
 export default async function AdminOficiosPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   if (!esGestor(session.user.role, GESTORES_OFICIOS)) redirect("/");
 
   const [pendientes, reportes, categorias, publicados] = await Promise.all([

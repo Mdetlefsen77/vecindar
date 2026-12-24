@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
+import { exigirCuenta } from "@/lib/cuenta";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -233,8 +234,7 @@ export default async function ReportesPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   if (!esGestor(session.user.role, GESTORES_REPORTES)) redirect("/");
 
   const sp = await searchParams;

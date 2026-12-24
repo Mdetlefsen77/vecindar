@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { exigirCuenta } from "@/lib/cuenta";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma/client";
 import { parseId } from "@/lib/api/guard";
@@ -35,8 +35,7 @@ const CATEGORIA_ICON: Record<string, string> = {
 type Params = { params: Promise<{ id: string }> };
 
 export default async function DetalleUsuarioPage({ params }: Params) {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   if (session.user.role !== "ADMIN") redirect("/");
 
   const { id } = await params;

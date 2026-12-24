@@ -14,7 +14,14 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 vi.mock("@/lib/prisma/client", () => ({
-  prisma: { respuestaEncuesta: { findMany } },
+  prisma: {
+    usuario: {
+      findUnique: vi
+        .fn()
+        .mockResolvedValue({ verificado: true, pruebaHasta: null }),
+    },
+    respuestaEncuesta: { findMany },
+  },
 }));
 
 import { redirect } from "next/navigation";

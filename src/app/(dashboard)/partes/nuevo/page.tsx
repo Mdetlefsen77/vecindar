@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { exigirCuenta } from "@/lib/cuenta";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma/client";
@@ -81,8 +81,7 @@ async function sugerenciasDeNovedades(): Promise<SugerenciaNovedad[]> {
 }
 
 export default async function NuevoPartePage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   if (!esGestor(session.user.role, GESTORES_PARTES)) redirect("/partes");
 
   const { fecha, turno } = turnoSugerido();

@@ -1,5 +1,4 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { exigirCuenta } from "@/lib/cuenta";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma/client";
 import { esGestor, GESTORES_PARTES } from "@/lib/permisos";
@@ -9,8 +8,7 @@ import TituloSeccion from "@/components/ui/TituloSeccion";
 export const metadata = { title: "Partes de la guardia" };
 
 export default async function PartesPage() {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
   const puedeCargar = esGestor(session.user.role, GESTORES_PARTES);
 
   const partes = await prisma.parteTurno.findMany({

@@ -1,5 +1,5 @@
-import { auth } from "@/lib/auth";
-import { notFound, redirect } from "next/navigation";
+import { exigirCuenta } from "@/lib/cuenta";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma/client";
@@ -22,8 +22,7 @@ type Props = {
 };
 
 export default async function PartePage({ params, searchParams }: Props) {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
 
   const id = parseId((await params).id);
   if (id === null) notFound();

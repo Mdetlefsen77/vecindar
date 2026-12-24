@@ -15,6 +15,11 @@ vi.mock("@/lib/vistas", () => ({ marcarSeccionVista: vi.fn() }));
 vi.mock("./RequerimientosFiltros", () => ({ default: () => null }));
 vi.mock("@/lib/prisma/client", () => ({
   prisma: {
+    usuario: {
+      findUnique: vi
+        .fn()
+        .mockResolvedValue({ verificado: true, pruebaHasta: null }),
+    },
     configSLA: { findMany: vi.fn().mockResolvedValue([]) },
     requerimiento: { findMany: vi.fn().mockResolvedValue([]) },
   },

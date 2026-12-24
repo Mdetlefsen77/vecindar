@@ -43,15 +43,21 @@ export default async function Page() {
 
 ### Guard de rol en Server Components y API Routes
 
-Cada página de admin y cada API route restringida debe verificar sesión y rol **al inicio**, antes de cualquier consulta a la base de datos. Redireccionar desde el servidor evita exponer datos en el cliente.
+Cada página del dashboard debe verificar sesión y cuenta, y cada página de admin y cada API route restringida también el rol, **al inicio**, antes de cualquier consulta a la base de datos. Redireccionar desde el servidor evita exponer datos en el cliente.
 
 **Patrón en páginas (Server Component):**
 
 ```tsx
-const session = await auth();
-if (!session?.user) redirect("/login");
+const session = await exigirCuenta(); // src/lib/cuenta.ts
 if (session.user.role !== "ADMIN") redirect("/");
 ```
+
+`exigirCuenta()` redirige sin sesión (`/login`), con la cuenta desaprobada
+(`/cuenta-no-aprobada`) o con la prueba vencida (`/prueba-finalizada`), y si la base
+falla lanza el error: no deja pasar. El layout usa la misma función, y dentro de un
+pedido comparten la lectura. No alcanza con el layout, porque Next no lo vuelve a
+ejecutar al navegar. `src/app/(dashboard)/paginas.test.ts` recorre todas las páginas
+y falla si una no corta antes de consultar (HU-47).
 
 **Patrón en API Routes:** usar los helpers de `@/lib/api/guard`
 (`requireSession`, `requireRole`, `requireRoleSession`, `getUserId`):
@@ -76,9 +82,11 @@ No repetir `role === "ADMIN" || role === "SEGURIDAD"` inline.
 Primera barrera de auth antes de renderizar: verifica la firma del JWT de sesión
 con `getToken` y redirige a `/login` las rutas protegidas sin token. Con token, lee
 la cuenta de la base: desaprobada va a `/cuenta-no-aprobada` y con la prueba vencida
-a `/prueba-finalizada`; si la consulta falla, deja pasar. No es una garantía por sí
-solo (HU-47): es defensa en profundidad — la verificación de rol y datos finos sigue en cada Server
-Component / route handler. Convención de Next 16: el archivo se llama `proxy.ts`
+a `/prueba-finalizada`; si la consulta falla, deja pasar. Las variantes
+`.segments/…` de una página se cortan como la página. No es una garantía por sí solo:
+es defensa en profundidad — cada página vuelve a revisar la cuenta con
+`exigirCuenta()` (HU-47), y el rol y los datos finos siguen en cada Server Component /
+route handler. Convención de Next 16: el archivo se llama `proxy.ts`
 (antes `middleware.ts`) y exporta `proxy` + `config.matcher`.
 
 ---

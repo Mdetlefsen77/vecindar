@@ -1,5 +1,5 @@
-import { auth } from "@/lib/auth";
-import { notFound, redirect } from "next/navigation";
+import { exigirCuenta } from "@/lib/cuenta";
+import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma/client";
@@ -45,8 +45,7 @@ export default async function ComprobantePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const session = await auth();
-  if (!session?.user) redirect("/login");
+  const session = await exigirCuenta();
 
   const { id } = await params;
   const pagoId = parseId(id);
