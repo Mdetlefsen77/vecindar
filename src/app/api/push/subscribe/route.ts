@@ -42,7 +42,12 @@ export async function POST(req: NextRequest) {
     // Upsert por endpoint — si ya existe, actualiza; si no, crea
     await tx.pushSubscription.upsert({
       where: { endpoint },
-      update: { p256dh: keys.p256dh, auth: keys.auth, usuarioId },
+      update: {
+        p256dh: keys.p256dh,
+        auth: keys.auth,
+        usuarioId,
+        ultimoUso: new Date(),
+      },
       create: {
         usuarioId,
         endpoint,

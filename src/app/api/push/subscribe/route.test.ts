@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/api/guard", () => ({
   requireSession: vi.fn(),
@@ -127,6 +127,10 @@ beforeEach(() => {
   }) as never);
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("POST /api/push/subscribe", () => {
   it("I-491, I-501 · una dirección de un servicio desconocido responde 400 y no guarda nada", async () => {
     const res = await POST(
@@ -221,6 +225,43 @@ describe("POST /api/push/subscribe", () => {
       "https://fcm.googleapis.com/nuevo",
     ]);
   });
+
+  it.each([
+    { caso: "uno guardado", numero: 3, guardados: [1, 2, 3, 4, 5] },
+    { caso: "uno nuevo", numero: 6, guardados: [] },
+  ])(
+    "I-503 · $caso: queda con la hora del pedido como último uso, sin filas de más",
+    async ({ numero, guardados }) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-03-15T10:30:00Z"));
+      vi.mocked(getUserId).mockReturnValue(42);
+      const antes = new Date("2025-06-01T00:00:00Z");
+      filas = guardados.map((id) => ({
+        id,
+        usuarioId: 42,
+        endpoint: `https://fcm.googleapis.com/${id}`,
+        p256dh: "a",
+        auth: "b",
+        ultimoUso: antes,
+        createdAt: antes,
+      }));
+
+      const res = await POST(
+        pedido({
+          endpoint: `https://fcm.googleapis.com/${numero}`,
+          keys: { p256dh: "a", auth: "b" },
+        }),
+      );
+
+      expect(res.status).toBe(201);
+      expect(filas.map((f) => [f.endpoint, f.ultimoUso])).toEqual(
+        (guardados.length ? guardados : [numero]).map((id) => [
+          `https://fcm.googleapis.com/${id}`,
+          id === numero ? new Date("2026-03-15T10:30:00Z") : antes,
+        ]),
+      );
+    },
+  );
 
   it.each([
     {
