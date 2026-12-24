@@ -329,6 +329,12 @@ Como **vecino** quiero **recibir un aviso cuando alguien reporta granizo o lluvi
 - Como mucho un push cada 30 minutos por tipo: un segundo reporte de granizo dentro de los 30 minutos del último push se guarda pero no manda push.
 - Si el push falla, el reporte se guarda igual (`201`).
 
+## HU-49 · Los reportes del barrio se ven aunque falle el pronóstico
+Como **vecino** quiero **ver en `/clima` los reportes del barrio aunque no se pueda traer el pronóstico** para **saber dónde cae granizo cuando toco la notificación**.
+- **Dado** que Open-Meteo falla, tarda más de 3 s o responde incompleto **Cuando** abro `/clima` **Entonces** veo "Reportes del barrio" con su lista, su mapa y el enlace "Reportar el clima", y el mensaje de que no se pudo traer el pronóstico.
+- Con el pronóstico disponible, la pantalla no cambia.
+- _Pendiente de HU-40:_ (ux, UX-2) el push de un reporte abre `/clima#reporte-<id>`, pero la página devuelve el error antes de leer los reportes (`src/app/(dashboard)/clima/page.tsx:66,69,72,78`). HU-38 lo dejó así a propósito; desde HU-40 es el destino de un aviso urgente. **Prioritaria: va a continuación de HU-40.**
+
 ## HU-41 · La sección El Niño con la mochila de emergencia
 Como **vecino** quiero **una sección El Niño con qué llevar en la mochila de emergencia y qué hacer ante una inundación** para **estar preparado**.
 - Hay una sección nueva "El Niño" con su color e ícono en `src/lib/secciones.ts`, en la barra lateral, `/mas` y el inicio si corresponde; `/el-nino` sin sesión redirige al login.
@@ -377,6 +383,10 @@ Como **administrador del barrio** quiero **que ninguna dirección entregue datos
 - _A refinar:_ una función común en lugar del `auth()` de cada página. La actualización de Next va antes, en HU-48. La sesión ya lee el rol de la base en cada `auth()` (`src/lib/auth.ts`), así que revisar ahí la cuenta no sumaría consultas; hoy I-101 fija que esa consulta trae solo el rol. Son 32 páginas; las otras 5 son formularios sin datos propios, y `/reportes` lee la sesión (no la base) también en `generateMetadata`. **Prioritaria.**
 
 ## Notas
+- 2026-12-24 · (HU-40, seguridad, hardening) Push de reportes de clima: (1) un detalle con solo caracteres de formato (`\p{Cf}`, como U+200B) manda el texto en blanco, aunque el título sale bien (`src/lib/clima.ts`, `cuerpoDelPush`); al cerrarlo, cuidar el U+200D, que une emojis. (2) El límite de 140 cuenta grafemas: con marcas combinantes el texto puede pasar las 140 unidades, hasta las 300 del formulario. (3) Todos los reportes esperan el mismo lock: en una ráfaga alguno puede dar `500` por el tiempo de espera de Prisma, sin guardarse ni avisar.
+- 2026-12-24 · (HU-40, seguridad) Un reporte falso ocupa los 30 minutos de su tipo: con 5 por día, una cuenta puede tapar un tipo unas 2 horas y media. Sale de decisiones ya tomadas (tope de HU-38 y límite de HU-40).
+- 2026-12-24 · (HU-40, ux, idea) Anteponer "Un vecino: " al detalle del push, para que no se confunda con el del pronóstico (`src/app/api/cron/alerta-clima/route.ts`).
+- 2026-12-24 · (HU-40, ux) En `/avisos/nuevo` la aclaración de la notificación está en `text-xs` (`src/app/(dashboard)/avisos/nuevo/page.tsx:99`), chica para el público mayor.
 - 2026-12-24 · (HU-40) I-475 (`src/app/(dashboard)/paginas.test.ts`, HU-47) falla con la máquina cargada (dos veces seguidas con la suite, `tsc` y el lint a la vez): el caso de `/reportes` pasó los 5 s de límite de vitest, siguió corriendo de fondo y cambió los mocks de `/admin/cobranza`. Con la suite sola pasan los 1230 tests. Propuesta: un límite más alto para ese `it.each` (por ejemplo, 20 s). Hecho en HU-40.
 - 2026-12-24 · (HU-40) Las rutas que mandan push con `void enviarPush…(…)` no esperan el envío: en Vercel la función puede cortarse al responder y perderlo. HU-40 usa `after()` de `next/server`; falta pasar las demás (incluido el SOS, `src/app/api/panico/route.ts:129,141`). Va junto con la nota de HU-31 sobre el `.catch` que falta.
 - 2026-12-24 · (HU-40) `enviarPushBroadcast` y las otras funciones de `src/lib/push/enviarPush.ts` filtran las cuentas aprobadas (`verificado: true`), pero no miran `pruebaHasta`: a una cuenta con la prueba vencida le siguen llegando los push, aunque la app no la deje entrar.
