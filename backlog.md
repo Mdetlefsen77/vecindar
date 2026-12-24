@@ -323,17 +323,24 @@ Como **vecino** quiero **ver en un mapa dónde están lloviendo piedras o cayend
 - Un reporte de hace más de 24 horas no aparece en el mapa.
 - ~~_Pendiente de HU-38:_ la foto del reporte en un marco de proporción fija (UX-14)~~ · resuelto en `feat/clima-compartir-fotos` (2026-12-18): hasta 3 fotos por reporte, una sola en `aspect-[16/9]` y 2 o 3 en grilla cuadrada, con `object-cover` y enlace a la foto completa. El detalle del punto en el mapa usa el mismo criterio.
 
-## HU-40 · Al barrio le llega un push cuando reportan el clima
+## ✅ HU-40 · Al barrio le llega un push cuando reportan el clima
 Como **vecino** quiero **recibir un aviso cuando alguien reporta granizo o lluvia fuerte** para **guardar el auto o cerrar las ventanas a tiempo**.
 - Al guardar un reporte, a todas las cuentas aprobadas, menos a quien reportó, les llega un push con el tipo y el detalle, que abre `/clima`.
 - Como mucho un push cada 30 minutos por tipo: un segundo reporte de granizo dentro de los 30 minutos del último push se guarda pero no manda push.
 - Si el push falla, el reporte se guarda igual (`201`).
 
+## HU-50 · Las notificaciones se mandan solo a servicios conocidos
+Como **administrador del barrio** quiero **que la app mande las notificaciones solo a los servicios de Google, Apple, Mozilla y Microsoft** para **que nadie use el servidor para conectarse a otro lado**.
+- `POST /api/push/subscribe` rechaza con `400` una dirección que no sea `https://` de un servicio de notificaciones conocido. La lista exacta de hosts se decide en `/story`.
+- Las suscripciones ya guardadas con otra dirección no reciben envíos.
+- Cada envío tiene un tiempo límite: una dirección que no responde no alarga la tarea.
+- _Pendiente de HU-40:_ (seguridad, fuera del barrido, anterior a HU-40) `suscripcionPushSchema` acepta cualquier texto como `endpoint` (`src/lib/validation/push.ts:4`), `src/app/api/push/subscribe/route.ts` lo guarda y `web-push` le hace un `POST` por HTTPS en cada envío, sin `timeout` (`src/lib/push/enviarPush.ts:51-61`). Una cuenta con sesión elige host y puerto. No se sabe qué alcanza la red de Vercel. **Prioritaria: va a continuación de HU-40.**
+
 ## HU-49 · Los reportes del barrio se ven aunque falle el pronóstico
 Como **vecino** quiero **ver en `/clima` los reportes del barrio aunque no se pueda traer el pronóstico** para **saber dónde cae granizo cuando toco la notificación**.
 - **Dado** que Open-Meteo falla, tarda más de 3 s o responde incompleto **Cuando** abro `/clima` **Entonces** veo "Reportes del barrio" con su lista, su mapa y el enlace "Reportar el clima", y el mensaje de que no se pudo traer el pronóstico.
 - Con el pronóstico disponible, la pantalla no cambia.
-- _Pendiente de HU-40:_ (ux, UX-2) el push de un reporte abre `/clima#reporte-<id>`, pero la página devuelve el error antes de leer los reportes (`src/app/(dashboard)/clima/page.tsx:66,69,72,78`). HU-38 lo dejó así a propósito; desde HU-40 es el destino de un aviso urgente. **Prioritaria: va a continuación de HU-40.**
+- _Pendiente de HU-40:_ (ux, UX-2) el push de un reporte abre `/clima#reporte-<id>`, pero la página devuelve el error antes de leer los reportes (`src/app/(dashboard)/clima/page.tsx:66,69,72,78`). HU-38 lo dejó así a propósito; desde HU-40 es el destino de un aviso urgente. **Prioritaria: va después de HU-50.**
 
 ## HU-41 · La sección El Niño con la mochila de emergencia
 Como **vecino** quiero **una sección El Niño con qué llevar en la mochila de emergencia y qué hacer ante una inundación** para **estar preparado**.
@@ -383,6 +390,9 @@ Como **administrador del barrio** quiero **que ninguna dirección entregue datos
 - _A refinar:_ una función común en lugar del `auth()` de cada página. La actualización de Next va antes, en HU-48. La sesión ya lee el rol de la base en cada `auth()` (`src/lib/auth.ts`), así que revisar ahí la cuenta no sumaría consultas; hoy I-101 fija que esa consulta trae solo el rol. Son 32 páginas; las otras 5 son formularios sin datos propios, y `/reportes` lee la sesión (no la base) también en `generateMetadata`. **Prioritaria.**
 
 ## Notas
+- 2026-12-24 · (HU-40) Para mirar en producción después del merge: que llegue un push real de un reporte y que al tocarlo abra `/clima` en ese reporte; en un celular, cuánto del texto se ve con la notificación plegada, los emojis del título y la aclaración de `/clima/reportar` con la letra agrandada.
+- 2026-12-24 · (HU-40) I-490 mira la aclaración de `/clima/reportar` sin tipo elegido; falta un caso por cada uno de los 4 tipos, que siga visible al elegirlo (mutación: `{tipo === null && …}`). Sumarlo cuando se toque ese formulario.
+- 2026-12-24 · (HU-40, ux) En `/clima/reportar` los rótulos están en `text-sm`, más chicos que sus ayudas en `text-base` (`src/app/(dashboard)/clima/reportar/page.tsx`). En `/avisos/nuevo`, el 🔔 de la aclaración no lleva `aria-hidden` (línea 100).
 - 2026-12-24 · (HU-40, seguridad, hardening) Push de reportes de clima: (1) un detalle con solo caracteres de formato (`\p{Cf}`, como U+200B) manda el texto en blanco, aunque el título sale bien (`src/lib/clima.ts`, `cuerpoDelPush`); al cerrarlo, cuidar el U+200D, que une emojis. (2) El límite de 140 cuenta grafemas: con marcas combinantes el texto puede pasar las 140 unidades, hasta las 300 del formulario. (3) Todos los reportes esperan el mismo lock: en una ráfaga alguno puede dar `500` por el tiempo de espera de Prisma, sin guardarse ni avisar.
 - 2026-12-24 · (HU-40, seguridad) Un reporte falso ocupa los 30 minutos de su tipo: con 5 por día, una cuenta puede tapar un tipo unas 2 horas y media. Sale de decisiones ya tomadas (tope de HU-38 y límite de HU-40).
 - 2026-12-24 · (HU-40, ux, idea) Anteponer "Un vecino: " al detalle del push, para que no se confunda con el del pronóstico (`src/app/api/cron/alerta-clima/route.ts`).
