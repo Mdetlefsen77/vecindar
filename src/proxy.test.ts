@@ -406,4 +406,41 @@ describe("proxy", () => {
       expect(res.headers.get("location"), destino).toBe(destino);
     }
   });
+
+  it.each([
+    { ruta: "/mapa.segments/a", callbackUrl: "%2Fmapa" },
+    {
+      ruta: "/incidentes/5.segments/_full.segment",
+      callbackUrl: "%2Fincidentes%2F5",
+    },
+    { ruta: "/mapa.segments/a.segments/b", callbackUrl: "%2Fmapa" },
+  ])(
+    "I-478 · sin sesión, $ruta se corta como la página",
+    async ({ ruta, callbackUrl }) => {
+      getToken.mockResolvedValue(null);
+
+      const res = await proxy(new NextRequest(`http://localhost:3000${ruta}`));
+
+      expect(res.status, `[${ruta}]`).toBe(307);
+      expect(res.headers.get("location"), `[${ruta}]`).toBe(
+        `http://localhost:3000/login?callbackUrl=${callbackUrl}`,
+      );
+    },
+  );
+
+  it.each([
+    "/mapas.segments/a",
+    "/map.segments/a",
+    "/mapa.segment/a",
+    "/mapa.segmentsx/a",
+    "/mapa-segments/a",
+    "/x/mapa.segments/a",
+  ])("I-478 · sin sesión, %s no es una ruta protegida y pasa", async (ruta) => {
+    getToken.mockResolvedValue(null);
+
+    const res = await proxy(new NextRequest(`http://localhost:3000${ruta}`));
+
+    expect(res.status, `[${ruta}]`).toBe(200);
+    expect(res.headers.get("location"), `[${ruta}]`).toBeNull();
+  });
 });
