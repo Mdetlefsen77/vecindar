@@ -141,6 +141,20 @@ describe("enviarPush: solo servicios conocidos", () => {
     expect(JSON.stringify(warn.mock.calls)).not.toContain("evil");
     warn.mockRestore();
   });
+
+  it("U-130 con una sola desconocida también se avisa su id", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const claves = { p256dh: "p", auth: "a" };
+    findMany.mockResolvedValue([
+      { id: 71, endpoint: "https://evil.com/x", ...claves },
+      { id: 72, endpoint: "https://fcm.googleapis.com/x", ...claves },
+    ]);
+
+    await enviarPushBroadcast(payload);
+
+    expect(warn).toHaveBeenCalledWith(expect.any(String), [71]);
+    warn.mockRestore();
+  });
 });
 
 describe("enviarPush: todas de servicios conocidos", () => {
