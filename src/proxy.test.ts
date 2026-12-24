@@ -368,4 +368,42 @@ describe("proxy", () => {
       expect(coincide(url), url).toBe(false);
     }
   });
+
+  it("I-477 · las variantes .segments de una ruta protegida se cortan como la ruta", async () => {
+    const segmento = "http://localhost:3000/mapa.segments/_full.segment";
+    getToken.mockResolvedValue(null);
+
+    for (const url of [segmento, `${segmento}.rsc`]) {
+      const res = await proxy(new NextRequest(url));
+
+      expect(res.status, url).toBe(307);
+      expect(res.headers.get("location"), url).toBe(
+        "http://localhost:3000/login?callbackUrl=%2Fmapa",
+      );
+    }
+
+    getToken.mockResolvedValue({ id: "23" });
+    const cuentas = [
+      {
+        cuenta: { verificado: false, pruebaHasta: null },
+        destino: "http://localhost:3000/cuenta-no-aprobada",
+      },
+      {
+        cuenta: {
+          verificado: true,
+          pruebaHasta: new Date("2000-01-01T00:00:00.000Z"),
+        },
+        destino: "http://localhost:3000/prueba-finalizada",
+      },
+    ];
+
+    for (const { cuenta, destino } of cuentas) {
+      findUnique.mockResolvedValue(cuenta);
+
+      const res = await proxy(new NextRequest(segmento));
+
+      expect(res.status, destino).toBe(307);
+      expect(res.headers.get("location"), destino).toBe(destino);
+    }
+  });
 });

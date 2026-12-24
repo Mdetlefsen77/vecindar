@@ -41,7 +41,8 @@ export async function proxy(request: NextRequest) {
     secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
   });
 
-  const { pathname } = request.nextUrl;
+  // Las variantes `.segments/…` de una página se cortan como la página.
+  const pathname = request.nextUrl.pathname.replace(/\.segments\/.*/, "");
 
   const esRutaProtegida = RUTAS_PROTEGIDAS.some(
     (route) => pathname === route || pathname.startsWith(route + "/"),
