@@ -336,7 +336,7 @@ Como **administrador del barrio** quiero **que la app mande las notificaciones s
 - Cada envío tiene un tiempo límite: una dirección que no responde no alarga la tarea.
 - _Pendiente de HU-40:_ (seguridad, fuera del barrido, anterior a HU-40) `suscripcionPushSchema` acepta cualquier texto como `endpoint` (`src/lib/validation/push.ts:4`), `src/app/api/push/subscribe/route.ts` lo guarda y `web-push` le hace un `POST` por HTTPS en cada envío, sin `timeout` (`src/lib/push/enviarPush.ts:51-61`). Una cuenta con sesión elige host y puerto. No se sabe qué alcanza la red de Vercel. **Prioritaria: va a continuación de HU-40.**
 
-## HU-51 · Cada persona tiene un tope de dispositivos con notificaciones
+## ✅ HU-51 · Cada persona tiene un tope de dispositivos con notificaciones
 Como **vecino** quiero **que nadie pueda registrar miles de dispositivos inventados** para **que un SOS me llegue sin demora**.
 - Cada cuenta guarda como mucho una cantidad fija de dispositivos con notificaciones. Volver a registrar uno propio no cuenta como nuevo.
 - Al llegar al tope, el dispositivo nuevo reemplaza al que hace más tiempo no abre la app en esa cuenta: un celular nuevo nunca se queda sin SOS.
@@ -350,6 +350,7 @@ Como **vecino** quiero **que nadie pueda ocupar la app con miles de pedidos** pa
 - Los datos de un dispositivo (dirección y claves) tienen un largo máximo.
 - _A refinar:_ qué pasa con los pedidos que sobran (cortar la espera con `lock_timeout` o rechazar con `429`) y cuánto se espera; cómo reparte Vercel los pedidos entre procesos, si `DATABASE_URL` pasa por un pooler y con cuántas conexiones, y si hay un límite de pedidos delante de la app.
 - _Pendiente de HU-51:_ (seguridad, needs_validation) `POST /api/push/subscribe` toma una conexión y espera `pg_advisory_xact_lock` con ella tomada; el pool es de 10 por proceso y no tiene plazo (`src/lib/prisma/client.ts`). `src/app/api/clima/reportes/route.ts` hace lo mismo, con un bloqueo común a todo el barrio. El plazo de 5 s de Prisma no libera la conexión: su `ROLLBACK` espera a que termine la consulta del bloqueo (leído en el código, sin ejecutar). Medido con PostgreSQL local, una consulta del SOS durante una ráfaga: con 100 registros, 174 ms (30 ms antes de HU-51); con 500, 1.008 ms (88 ms antes).
+- _Pendiente de HU-51:_ ningún test detecta que falte el `await` del `upsert` en `src/app/api/push/subscribe/route.ts:48`: la ruta respondería `201` sin guardar. La base simulada de `route.test.ts` tiene que ejecutar cada operación de `tx` recién al esperarla, como Prisma; los tests de CA-1 y CA-2 deberían caer entonces con esa mutación.
 
 ## HU-49 · Los reportes del barrio se ven aunque falle el pronóstico
 Como **vecino** quiero **ver en `/clima` los reportes del barrio aunque no se pueda traer el pronóstico** para **saber dónde cae granizo cuando toco la notificación**.
