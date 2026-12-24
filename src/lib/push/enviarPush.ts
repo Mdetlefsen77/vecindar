@@ -1,6 +1,7 @@
 import webpush from "web-push";
 import { prisma } from "@/lib/prisma/client";
 import { GESTORES_PANICO, GESTORES_USUARIOS } from "@/lib/permisos";
+import { esServicioPushConocido } from "@/lib/validation/push";
 import type { Prisma } from "@/generated/client";
 
 interface PushPayload {
@@ -14,7 +15,12 @@ interface PushPayload {
   tipo?: "SOS";
 }
 
-type Suscripcion = { endpoint: string; p256dh: string; auth: string };
+type Suscripcion = {
+  id: number;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+};
 
 // Configurar web-push una sola vez por proceso. Se hace de forma perezosa (no a
 // nivel de módulo) para no romper el build si las VAPID keys no están presentes
@@ -48,14 +54,30 @@ async function enviarASuscripciones(
   try {
     configurarVapid();
 
+    // Las de servicios desconocidos no se mandan ni se borran. El aviso lleva
+    // solo los id: la dirección sirve para notificar a ese dispositivo.
+    const conocidas = suscripciones.filter((sub) =>
+      esServicioPushConocido(sub.endpoint),
+    );
+    const desconocidas = suscripciones
+      .filter((sub) => !esServicioPushConocido(sub.endpoint))
+      .map((sub) => sub.id);
+    if (desconocidas.length > 0) {
+      console.warn(
+        "Push: suscripciones de servicio desconocido:",
+        desconocidas,
+      );
+    }
+
     const resultados = await Promise.allSettled(
-      suscripciones.map((sub) =>
+      conocidas.map((sub) =>
         webpush.sendNotification(
           {
             endpoint: sub.endpoint,
             keys: { p256dh: sub.p256dh, auth: sub.auth },
           },
           JSON.stringify(payload),
+          { timeout: 10_000 },
         ),
       ),
     );
@@ -66,7 +88,7 @@ async function enviarASuscripciones(
       if (result.status === "rejected") {
         const err = result.reason as { statusCode?: number };
         if (err?.statusCode === 410 || err?.statusCode === 404) {
-          expiradas.push(suscripciones[i].endpoint);
+          expiradas.push(conocidas[i].endpoint);
         }
       }
     });

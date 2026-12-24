@@ -114,7 +114,12 @@ export function usePushNotifications() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(sub.toJSON()),
-      }).catch(() => {});
+      })
+        .then((res) => {
+          // Dirección rechazada: a este dispositivo no le llega nada.
+          if (res.status === 400) setState("idle");
+        })
+        .catch(() => {});
     }
 
     void registrarYSincronizar().catch(() => setState("idle"));
@@ -147,11 +152,17 @@ export function usePushNotifications() {
         applicationServerKey: urlBase64ToUint8Array(publicKey),
       });
 
-      await fetch("/api/push/subscribe", {
+      const res = await fetch("/api/push/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(sub.toJSON()),
       });
+      if (!res.ok) {
+        const { error } = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        throw new Error(error ?? "Probá de nuevo en un rato.");
+      }
 
       setSubscription(sub);
       setState("subscribed");

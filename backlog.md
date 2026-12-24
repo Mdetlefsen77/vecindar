@@ -329,18 +329,26 @@ Como **vecino** quiero **recibir un aviso cuando alguien reporta granizo o lluvi
 - Como mucho un push cada 30 minutos por tipo: un segundo reporte de granizo dentro de los 30 minutos del último push se guarda pero no manda push.
 - Si el push falla, el reporte se guarda igual (`201`).
 
-## HU-50 · Las notificaciones se mandan solo a servicios conocidos
+## ✅ HU-50 · Las notificaciones se mandan solo a servicios conocidos
 Como **administrador del barrio** quiero **que la app mande las notificaciones solo a los servicios de Google, Apple, Mozilla y Microsoft** para **que nadie use el servidor para conectarse a otro lado**.
-- `POST /api/push/subscribe` rechaza con `400` una dirección que no sea `https://` de un servicio de notificaciones conocido. La lista exacta de hosts se decide en `/story`.
-- Las suscripciones ya guardadas con otra dirección no reciben envíos.
+- `POST /api/push/subscribe` rechaza con `400` una dirección que no sea `https://` de un servicio de notificaciones conocido (la lista está en `stories/HU-50.md`), y la persona ve un error claro en vez de "Notificaciones activas".
+- Las suscripciones ya guardadas con otra dirección no reciben envíos, pero no se borran.
 - Cada envío tiene un tiempo límite: una dirección que no responde no alarga la tarea.
 - _Pendiente de HU-40:_ (seguridad, fuera del barrido, anterior a HU-40) `suscripcionPushSchema` acepta cualquier texto como `endpoint` (`src/lib/validation/push.ts:4`), `src/app/api/push/subscribe/route.ts` lo guarda y `web-push` le hace un `POST` por HTTPS en cada envío, sin `timeout` (`src/lib/push/enviarPush.ts:51-61`). Una cuenta con sesión elige host y puerto. No se sabe qué alcanza la red de Vercel. **Prioritaria: va a continuación de HU-40.**
+
+## HU-51 · Cada persona tiene un tope de dispositivos con notificaciones
+Como **vecino** quiero **que nadie pueda registrar miles de dispositivos inventados** para **que un SOS me llegue sin demora**.
+- Cada cuenta guarda como mucho una cantidad fija de dispositivos con notificaciones. Volver a registrar uno propio no cuenta como nuevo.
+- Al llegar al tope, el dispositivo nuevo reemplaza al más viejo de esa cuenta: un celular nuevo nunca se queda sin SOS.
+- _A refinar:_ cuál es el tope (mirar cuántos dispositivos por cuenta hay en producción) y qué pasa con las cuentas que ya lo superan.
+- _Pendiente de HU-50:_ (seguridad, needs_validation, anterior a HU-50) `POST /api/push/subscribe` no tiene tope ni límite de pedidos, y acepta cualquier subdominio de `push.apple.com` y `notify.windows.com`. Las filas que fallan sin `410` ni `404` no se borran, y todos los envíos salen en un solo lote (`src/lib/push/enviarPush.ts`). Medido en local, sin red: preparar 10.000 envíos lleva 7 s antes de que salga el primero. Falta saber cuánto es en Vercel. Usar el patrón de topes de `CLAUDE.md` (`$transaction` + `pg_advisory_xact_lock`). **Prioritaria: va a continuación de HU-50.**
+- _Pendiente de HU-50:_ (seguridad, hardening) la regla de `src/lib/validation/push.ts` no limita el largo del host. Con más de 255 caracteres `url.parse` lo deja vacío; hoy no se abre ninguna conexión porque `web-push` rechaza la audiencia VAPID vacía. Limitarlo a 253, con sus bordes, y sumar a U-129 los caracteres `\t`, `\n`, `\x7f` y `é` en la etiqueta.
 
 ## HU-49 · Los reportes del barrio se ven aunque falle el pronóstico
 Como **vecino** quiero **ver en `/clima` los reportes del barrio aunque no se pueda traer el pronóstico** para **saber dónde cae granizo cuando toco la notificación**.
 - **Dado** que Open-Meteo falla, tarda más de 3 s o responde incompleto **Cuando** abro `/clima` **Entonces** veo "Reportes del barrio" con su lista, su mapa y el enlace "Reportar el clima", y el mensaje de que no se pudo traer el pronóstico.
 - Con el pronóstico disponible, la pantalla no cambia.
-- _Pendiente de HU-40:_ (ux, UX-2) el push de un reporte abre `/clima#reporte-<id>`, pero la página devuelve el error antes de leer los reportes (`src/app/(dashboard)/clima/page.tsx:66,69,72,78`). HU-38 lo dejó así a propósito; desde HU-40 es el destino de un aviso urgente. **Prioritaria: va después de HU-50.**
+- _Pendiente de HU-40:_ (ux, UX-2) el push de un reporte abre `/clima#reporte-<id>`, pero la página devuelve el error antes de leer los reportes (`src/app/(dashboard)/clima/page.tsx:66,69,72,78`). HU-38 lo dejó así a propósito; desde HU-40 es el destino de un aviso urgente. **Prioritaria: va después de HU-51.**
 
 ## HU-41 · La sección El Niño con la mochila de emergencia
 Como **vecino** quiero **una sección El Niño con qué llevar en la mochila de emergencia y qué hacer ante una inundación** para **estar preparado**.
@@ -390,6 +398,13 @@ Como **administrador del barrio** quiero **que ninguna dirección entregue datos
 - _A refinar:_ una función común en lugar del `auth()` de cada página. La actualización de Next va antes, en HU-48. La sesión ya lee el rol de la base en cada `auth()` (`src/lib/auth.ts`), así que revisar ahí la cuenta no sumaría consultas; hoy I-101 fija que esa consulta trae solo el rol. Son 32 páginas; las otras 5 son formularios sin datos propios, y `/reportes` lee la sesión (no la base) también en `generateMetadata`. **Prioritaria.**
 
 ## Notas
+- 2026-12-24 · (HU-50) Para mirar en producción después del merge: que llegue una notificación con `POST /api/push/test`, y el cartel de inicio con el error a 320 px y con la letra agrandada.
+- 2026-12-24 · (HU-50, ux) `src/components/ui/PushNotificationToggle.tsx`: al tocar "Activar notificaciones" el botón se reemplaza por un `div` mientras carga, y quien usa teclado puede perder el foco; los emojis 🔔 y 🔕 no llevan `aria-hidden`.
+- 2026-12-24 · (HU-50) `src/components/ui/PushOptInBanner.tsx` no pasa `npx prettier --check` desde antes de la historia (un corte de línea).
+- 2026-12-24 · (HU-50, ux) Notificaciones: el error (`text-xs`) y los botones de `PushNotificationToggle` y `PushOptInBanner` son chicos para el público mayor; el resto de la app usa `text-sm text-red-700`. Si se corta internet al activar, se lee el error del navegador en inglés (`src/lib/push/usePushNotifications.ts`). Activar desde el cartel no actualiza el botón del menú hasta recargar, porque cada uno usa su propia instancia del hook.
+- 2026-12-24 · (HU-50, seguridad, hardening) `suscripcionPushSchema` no limita el largo de `endpoint`, `p256dh` ni `auth`, ni valida el formato de las claves (`src/lib/validation/push.ts`): una clave mal formada se guarda, falla en cada envío y no se borra.
+- 2026-12-24 · (HU-50) `npm run lint` avisa que la directiva `eslint-disable` de `src/lib/push/usePushNotifications.ts:58` no se usa. Es anterior a la historia: se puede quitar.
+- 2026-12-24 · (HU-50) `POST /api/push/test` cuenta todas las suscripciones de la cuenta, también las que no reciben envíos por tener una dirección desconocida: puede responder `ok` sin mandar nada. Lo mismo `conPush` en cobranza (`src/lib/cobranzaServer.ts`): muestra como "con notificaciones" a quien solo tiene una dirección desconocida.
 - 2026-12-24 · (HU-40) Para mirar en producción después del merge: que llegue un push real de un reporte y que al tocarlo abra `/clima` en ese reporte; en un celular, cuánto del texto se ve con la notificación plegada, los emojis del título y la aclaración de `/clima/reportar` con la letra agrandada.
 - 2026-12-24 · (HU-40) I-490 mira la aclaración de `/clima/reportar` sin tipo elegido; falta un caso por cada uno de los 4 tipos, que siga visible al elegirlo (mutación: `{tipo === null && …}`). Sumarlo cuando se toque ese formulario.
 - 2026-12-24 · (HU-40, ux) En `/clima/reportar` los rótulos están en `text-sm`, más chicos que sus ayudas en `text-base` (`src/app/(dashboard)/clima/reportar/page.tsx`). En `/avisos/nuevo`, el 🔔 de la aclaración no lleva `aria-hidden` (línea 100).

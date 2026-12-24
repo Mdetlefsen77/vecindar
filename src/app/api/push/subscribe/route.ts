@@ -4,6 +4,7 @@ import { requireSession, getUserId } from "@/lib/api/guard";
 import {
   suscripcionPushSchema,
   eliminarSuscripcionPushSchema,
+  esServicioPushConocido,
 } from "@/lib/validation/push";
 
 // POST /api/push/subscribe — registra o actualiza la suscripción del dispositivo
@@ -23,6 +24,16 @@ export async function POST(req: NextRequest) {
   }
 
   const { endpoint, keys } = parsed.data;
+  if (!esServicioPushConocido(endpoint)) {
+    return NextResponse.json(
+      {
+        error:
+          "Este navegador no es compatible con las notificaciones de la app. Probá con otro, como Chrome, o avisale al administrador.",
+      },
+      { status: 400 },
+    );
+  }
+
   const usuarioId = getUserId(session);
 
   // Upsert por endpoint — si ya existe, actualiza; si no, crea
