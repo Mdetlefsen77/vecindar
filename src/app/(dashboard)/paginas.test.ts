@@ -40,15 +40,15 @@ import { auth } from "@/lib/auth";
 
 const DASHBOARD = dirname(fileURLToPath(import.meta.url));
 
-const PAGINAS = readdirSync(DASHBOARD, { recursive: true, encoding: "utf8" })
+const ARCHIVOS = readdirSync(DASHBOARD, { recursive: true, encoding: "utf8" })
   .filter((archivo) => basename(archivo) === "page.tsx")
-  .filter(
-    (archivo) =>
-      !readFileSync(join(DASHBOARD, archivo), "utf8").startsWith(
-        '"use client"',
-      ),
-  )
   .map((archivo) => [`/${dirname(archivo)}`, join(DASHBOARD, archivo)]);
+
+const esCliente = ([, archivo]: string[]) =>
+  readFileSync(archivo, "utf8").startsWith('"use client"');
+
+const PAGINAS = ARCHIVOS.filter((pagina) => !esCliente(pagina));
+const PAGINAS_CLIENTE = ARCHIVOS.filter(esCliente);
 
 const BLOQUEADAS = [
   {
@@ -108,6 +108,17 @@ describe("páginas de servidor del dashboard", () => {
       const resultado = await abrir(archivo, "ADMIN");
       expect(resultado.error).toBe(caida);
       expect(resultado.consultas).toEqual(["usuario.findUnique"]);
+    },
+  );
+});
+
+describe("páginas cliente del dashboard", () => {
+  it.each(PAGINAS_CLIENTE)(
+    "I-476 %s no importa prisma ni la sesión del servidor",
+    (_, archivo) => {
+      expect(readFileSync(archivo, "utf8")).not.toMatch(
+        /@\/lib\/(prisma|auth)/,
+      );
     },
   );
 });
