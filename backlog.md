@@ -329,7 +329,7 @@ Como **vecino** quiero **recibir un aviso cuando alguien reporta granizo o lluvi
 - Como mucho un push cada 30 minutos por tipo: un segundo reporte de granizo dentro de los 30 minutos del último push se guarda pero no manda push.
 - Si el push falla, el reporte se guarda igual (`201`).
 
-## HU-50 · Las notificaciones se mandan solo a servicios conocidos
+## ✅ HU-50 · Las notificaciones se mandan solo a servicios conocidos
 Como **administrador del barrio** quiero **que la app mande las notificaciones solo a los servicios de Google, Apple, Mozilla y Microsoft** para **que nadie use el servidor para conectarse a otro lado**.
 - `POST /api/push/subscribe` rechaza con `400` una dirección que no sea `https://` de un servicio de notificaciones conocido (la lista está en `stories/HU-50.md`), y la persona ve un error claro en vez de "Notificaciones activas".
 - Las suscripciones ya guardadas con otra dirección no reciben envíos, pero no se borran.
@@ -342,6 +342,7 @@ Como **vecino** quiero **que nadie pueda registrar miles de dispositivos inventa
 - Al llegar al tope, el dispositivo nuevo reemplaza al más viejo de esa cuenta: un celular nuevo nunca se queda sin SOS.
 - _A refinar:_ cuál es el tope (mirar cuántos dispositivos por cuenta hay en producción) y qué pasa con las cuentas que ya lo superan.
 - _Pendiente de HU-50:_ (seguridad, needs_validation, anterior a HU-50) `POST /api/push/subscribe` no tiene tope ni límite de pedidos, y acepta cualquier subdominio de `push.apple.com` y `notify.windows.com`. Las filas que fallan sin `410` ni `404` no se borran, y todos los envíos salen en un solo lote (`src/lib/push/enviarPush.ts`). Medido en local, sin red: preparar 10.000 envíos lleva 7 s antes de que salga el primero. Falta saber cuánto es en Vercel. Usar el patrón de topes de `CLAUDE.md` (`$transaction` + `pg_advisory_xact_lock`). **Prioritaria: va a continuación de HU-50.**
+- _Pendiente de HU-50:_ (seguridad, hardening) la regla de `src/lib/validation/push.ts` no limita el largo del host. Con más de 255 caracteres `url.parse` lo deja vacío; hoy no se abre ninguna conexión porque `web-push` rechaza la audiencia VAPID vacía. Limitarlo a 253, con sus bordes, y sumar a U-129 los caracteres `\t`, `\n`, `\x7f` y `é` en la etiqueta.
 
 ## HU-49 · Los reportes del barrio se ven aunque falle el pronóstico
 Como **vecino** quiero **ver en `/clima` los reportes del barrio aunque no se pueda traer el pronóstico** para **saber dónde cae granizo cuando toco la notificación**.
@@ -397,6 +398,8 @@ Como **administrador del barrio** quiero **que ninguna dirección entregue datos
 - _A refinar:_ una función común en lugar del `auth()` de cada página. La actualización de Next va antes, en HU-48. La sesión ya lee el rol de la base en cada `auth()` (`src/lib/auth.ts`), así que revisar ahí la cuenta no sumaría consultas; hoy I-101 fija que esa consulta trae solo el rol. Son 32 páginas; las otras 5 son formularios sin datos propios, y `/reportes` lee la sesión (no la base) también en `generateMetadata`. **Prioritaria.**
 
 ## Notas
+- 2026-12-24 · (HU-50) Para mirar en producción después del merge: que llegue una notificación con `POST /api/push/test`, y el cartel de inicio con el error a 320 px y con la letra agrandada.
+- 2026-12-24 · (HU-50, ux) `src/components/ui/PushNotificationToggle.tsx`: al tocar "Activar notificaciones" el botón se reemplaza por un `div` mientras carga, y quien usa teclado puede perder el foco; los emojis 🔔 y 🔕 no llevan `aria-hidden`.
 - 2026-12-24 · (HU-50) `src/components/ui/PushOptInBanner.tsx` no pasa `npx prettier --check` desde antes de la historia (un corte de línea).
 - 2026-12-24 · (HU-50, ux) Notificaciones: el error (`text-xs`) y los botones de `PushNotificationToggle` y `PushOptInBanner` son chicos para el público mayor; el resto de la app usa `text-sm text-red-700`. Si se corta internet al activar, se lee el error del navegador en inglés (`src/lib/push/usePushNotifications.ts`). Activar desde el cartel no actualiza el botón del menú hasta recargar, porque cada uno usa su propia instancia del hook.
 - 2026-12-24 · (HU-50, seguridad, hardening) `suscripcionPushSchema` no limita el largo de `endpoint`, `p256dh` ni `auth`, ni valida el formato de las claves (`src/lib/validation/push.ts`): una clave mal formada se guarda, falla en cada envío y no se borra.
