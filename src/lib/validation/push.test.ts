@@ -95,3 +95,45 @@ describe("esServicioPushConocido · rechazadas", () => {
     expect(esServicioPushConocido(endpoint)).toBe(false);
   });
 });
+
+describe("esServicioPushConocido · alfabeto de la etiqueta", () => {
+  it.each([
+    " ",
+    "!",
+    '"',
+    "#",
+    "$",
+    "%",
+    "&",
+    "'",
+    "(",
+    ")",
+    "*",
+    "+",
+    ",",
+    "/",
+    ":",
+    ";",
+    "<",
+    "=",
+    ">",
+    "?",
+    "@",
+    "[",
+    "\\",
+    "]",
+    "^",
+    "_",
+    "`",
+    "{",
+    "|",
+    "}",
+    "~",
+    "A",
+    "Z",
+  ])("U-129 · rechaza el carácter %j en la etiqueta", (caracter) => {
+    expect(
+      esServicioPushConocido(`https://evil.com${caracter}.push.apple.com/x`),
+    ).toBe(false);
+  });
+});
