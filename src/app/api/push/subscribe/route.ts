@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "Este navegador usa un servicio de notificaciones que la app no reconoce.",
+          "Este navegador no es compatible con las notificaciones de la app. Probá con otro, como Chrome, o avisale al administrador.",
       },
       { status: 400 },
     );

@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 
 describe("POST /api/push/subscribe", () => {
-  it("I-491 · una dirección de un servicio desconocido responde 400 y no guarda nada", async () => {
+  it("I-491, I-501 · una dirección de un servicio desconocido responde 400 y no guarda nada", async () => {
     const res = await POST(
       pedido({
         endpoint: "https://evil.com/x",
@@ -37,7 +37,7 @@ describe("POST /api/push/subscribe", () => {
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({
       error:
-        "Este navegador usa un servicio de notificaciones que la app no reconoce.",
+        "Este navegador no es compatible con las notificaciones de la app. Probá con otro, como Chrome, o avisale al administrador.",
     });
     expect(prisma.pushSubscription.upsert).not.toHaveBeenCalled();
   });

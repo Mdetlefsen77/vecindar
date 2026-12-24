@@ -397,6 +397,7 @@ Como **administrador del barrio** quiero **que ninguna dirección entregue datos
 - _A refinar:_ una función común en lugar del `auth()` de cada página. La actualización de Next va antes, en HU-48. La sesión ya lee el rol de la base en cada `auth()` (`src/lib/auth.ts`), así que revisar ahí la cuenta no sumaría consultas; hoy I-101 fija que esa consulta trae solo el rol. Son 32 páginas; las otras 5 son formularios sin datos propios, y `/reportes` lee la sesión (no la base) también en `generateMetadata`. **Prioritaria.**
 
 ## Notas
+- 2026-12-24 · (HU-50) `src/components/ui/PushOptInBanner.tsx` no pasa `npx prettier --check` desde antes de la historia (un corte de línea).
 - 2026-12-24 · (HU-50, ux) Notificaciones: el error (`text-xs`) y los botones de `PushNotificationToggle` y `PushOptInBanner` son chicos para el público mayor; el resto de la app usa `text-sm text-red-700`. Si se corta internet al activar, se lee el error del navegador en inglés (`src/lib/push/usePushNotifications.ts`). Activar desde el cartel no actualiza el botón del menú hasta recargar, porque cada uno usa su propia instancia del hook.
 - 2026-12-24 · (HU-50, seguridad, hardening) `suscripcionPushSchema` no limita el largo de `endpoint`, `p256dh` ni `auth`, ni valida el formato de las claves (`src/lib/validation/push.ts`): una clave mal formada se guarda, falla en cada envío y no se borra.
 - 2026-12-24 · (HU-50) `npm run lint` avisa que la directiva `eslint-disable` de `src/lib/push/usePushNotifications.ts:58` no se usa. Es anterior a la historia: se puede quitar.
