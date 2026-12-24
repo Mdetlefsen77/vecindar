@@ -55,10 +55,16 @@ export async function proxy(request: NextRequest) {
 
   // Cuenta desaprobada o vencida = sin acceso en el momento; se lee de la base, no del JWT.
   if (esRutaProtegida && token) {
-    const cuenta = await prisma.usuario.findUnique({
-      where: { id: Number(token.id) },
-      select: { verificado: true, pruebaHasta: true },
-    });
+    let cuenta;
+    try {
+      cuenta = await prisma.usuario.findUnique({
+        where: { id: Number(token.id) },
+        select: { verificado: true, pruebaHasta: true },
+      });
+    } catch (error) {
+      // Si la base falla, deja pasar: el proxy no suma un punto de falla nuevo.
+      console.error("Proxy: no se pudo revisar la cuenta:", error);
+    }
     if (cuenta?.verificado === false) {
       return NextResponse.redirect(new URL("/cuenta-no-aprobada", request.url));
     }

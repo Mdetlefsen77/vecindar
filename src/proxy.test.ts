@@ -19,6 +19,7 @@ describe("proxy", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it("U-15 · /clima sin token redirige a /login con callbackUrl", async () => {
@@ -205,5 +206,18 @@ describe("proxy", () => {
       );
       expect(config.matcher, seccion).toContain(`/${seccion}/:path*`);
     }
+  });
+
+  it("I-465 · si falla la consulta de la cuenta, pasa sin redirigir y lo registra", async () => {
+    getToken.mockResolvedValue({ id: "23" });
+    const fallo = new Error("base caída");
+    findUnique.mockRejectedValue(fallo);
+    const registro = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const res = await proxy(new NextRequest("http://localhost:3000/mapa"));
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get("location")).toBeNull();
+    expect(registro).toHaveBeenCalledWith(expect.any(String), fallo);
   });
 });
