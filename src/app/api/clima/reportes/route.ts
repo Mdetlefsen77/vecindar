@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma/client";
 import { requireSession, getUserId } from "@/lib/api/guard";
 import { respuestaValidacion } from "@/lib/api/validation";
 import { reporteClimaSchema } from "@/lib/validation/clima";
-import { TIPO_REPORTE_CLIMA } from "@/lib/clima";
+import { pushDeReporte } from "@/lib/clima";
 import { enviarPushBroadcast } from "@/lib/push/enviarPush";
 
 const ESPACIO_LOCK_CLIMA = 38;
@@ -60,19 +60,8 @@ export async function POST(req: NextRequest) {
   if (resultado instanceof NextResponse) return resultado;
   const reporte = resultado;
 
-  const { emoji, label } = TIPO_REPORTE_CLIMA[reporte.tipo];
   if (reporte.avisado) {
-    after(() =>
-      enviarPushBroadcast(
-        {
-          title: `${emoji} ${label} en el barrio`,
-          body: reporte.detalle!,
-          url: `/clima#reporte-${reporte.id}`,
-          tag: `clima-${reporte.tipo}`,
-        },
-        autorId,
-      ),
-    );
+    after(() => enviarPushBroadcast(pushDeReporte(reporte), autorId));
   }
 
   return NextResponse.json(

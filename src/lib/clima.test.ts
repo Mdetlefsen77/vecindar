@@ -8,6 +8,7 @@ import {
   categoriaDelUv,
   lluviaCaida,
   esHoraDeOpenMeteo,
+  pushDeReporte,
 } from "@/lib/clima";
 
 describe("estadoDelCielo", () => {
@@ -428,5 +429,21 @@ describe("esHoraDeOpenMeteo, el resto de los bordes", () => {
 describe("esHoraDeOpenMeteo, un solo separador de fecha distinto", () => {
   it.each(["2026/11-04T06:04", "2026-11/04T06:04"])("%j -> false", (valor) => {
     expect(esHoraDeOpenMeteo(valor)).toBe(false);
+  });
+});
+
+describe("pushDeReporte", () => {
+  it.each([
+    ["GRANIZO", "🧊 Granizo en el barrio"],
+    ["LLUVIA_FUERTE", "🌧️ Lluvia fuerte en el barrio"],
+    ["VIENTO_FUERTE", "💨 Viento fuerte en el barrio"],
+    ["CALLE_ANEGADA", "🌊 Calle anegada en el barrio"],
+  ] as const)("U-120 %s sin detalle", (tipo, titulo) => {
+    expect(pushDeReporte({ id: 31, tipo, detalle: null })).toEqual({
+      title: titulo,
+      body: "Lo reportó un vecino. Tocá para ver dónde.",
+      url: "/clima#reporte-31",
+      tag: `clima-${tipo}`,
+    });
   });
 });

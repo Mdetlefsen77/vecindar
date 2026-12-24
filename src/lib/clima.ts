@@ -166,6 +166,21 @@ export const TIPO_REPORTE_CLIMA: Record<
   CALLE_ANEGADA: { label: "Calle anegada", emoji: "🌊" },
 };
 
+// La notificación que le llega al barrio cuando reportan el clima.
+export function pushDeReporte(r: {
+  id: number;
+  tipo: keyof typeof TIPO_REPORTE_CLIMA;
+  detalle: string | null;
+}) {
+  const { emoji, label } = TIPO_REPORTE_CLIMA[r.tipo];
+  return {
+    title: `${emoji} ${label} en el barrio`,
+    body: r.detalle ?? "Lo reportó un vecino. Tocá para ver dónde.",
+    url: `/clima#reporte-${r.id}`,
+    tag: `clima-${r.tipo}`,
+  };
+}
+
 // Un reporte se ve por 24 horas (24 h justas ya no).
 export function filtroReportesVigentes(ahora: number) {
   return { createdAt: { gt: new Date(ahora - 24 * 3_600_000) } };
