@@ -55,11 +55,12 @@ function transaccion(
 ) {
   return {
     $executeRaw: async (sql: TemplateStringsArray, ...claves: number[]) => {
-      pasos.push(`${sql.join("?")} ${claves.join(",")}`);
       const clave = claves.join(",");
       const previa = colas.get(clave);
       colas.set(clave, new Promise<void>((r) => liberar.push(r)));
       await previa;
+      // Anotado con el turno ya obtenido: sin `await`, la ruta se adelanta
+      pasos.push(`${sql.join("?")} ${claves.join(",")}`);
     },
     pushSubscription: {
       upsert: async ({
@@ -329,7 +330,7 @@ describe("POST /api/push/subscribe", () => {
   );
 
   it.each([42, 57])(
-    "I-504 · cuenta %i: dos dispositivos nuevos a la vez dejan 5, con los dos, y cada pedido bloquea la cuenta antes de leer o escribir",
+    "I-504, I-513 · cuenta %i: dos dispositivos nuevos a la vez dejan 5, con los dos, y cada pedido bloquea la cuenta antes de leer o escribir",
     async (usuarioId) => {
       vi.mocked(getUserId).mockReturnValue(usuarioId);
       filas = [1, 2, 3, 4, 5].map((id) => ({
