@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
@@ -173,6 +174,36 @@ describe("proxy", () => {
 
       expect(res.status, caso).toBe(status);
       expect(res.headers.get("location"), caso).toBe(location);
+    }
+  });
+
+  it("I-464 · cada sección del dashboard, sin sesión, va a /login con su callbackUrl y está en el matcher", async () => {
+    const dashboard = new URL("./app/(dashboard)/", import.meta.url);
+    const secciones = readdirSync(dashboard, { withFileTypes: true })
+      .filter(
+        (entrada) =>
+          entrada.isDirectory() &&
+          readdirSync(new URL(`${entrada.name}/`, dashboard), {
+            recursive: true,
+            encoding: "utf8",
+          }).some((archivo) => archivo.endsWith("page.tsx")),
+      )
+      .map((entrada) => entrada.name);
+    expect(secciones).toEqual(
+      expect.arrayContaining(["reportes", "mi-suscripcion"]),
+    );
+    getToken.mockResolvedValue(null);
+
+    for (const seccion of secciones) {
+      const res = await proxy(
+        new NextRequest(`http://localhost:3000/${seccion}`),
+      );
+
+      expect(res.status, seccion).toBe(307);
+      expect(res.headers.get("location"), seccion).toBe(
+        `http://localhost:3000/login?callbackUrl=%2F${seccion}`,
+      );
+      expect(config.matcher, seccion).toContain(`/${seccion}/:path*`);
     }
   });
 });

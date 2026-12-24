@@ -22,6 +22,8 @@ const RUTAS_PROTEGIDAS = [
   "/mas",
   "/admin",
   "/clima",
+  "/reportes",
+  "/mi-suscripcion",
 ];
 
 export async function proxy(request: NextRequest) {
@@ -88,6 +90,8 @@ export const config = {
     "/mas/:path*",
     "/admin/:path*",
     "/clima/:path*",
+    "/reportes/:path*",
+    "/mi-suscripcion/:path*",
     "/login",
   ],
 };
