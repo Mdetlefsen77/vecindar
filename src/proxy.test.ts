@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 const getToken = vi.hoisted(() => vi.fn());
@@ -14,6 +14,10 @@ describe("proxy", () => {
   beforeEach(() => {
     getToken.mockReset();
     findUnique.mockReset();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("U-15 · /clima sin token redirige a /login con callbackUrl", async () => {
@@ -140,5 +144,35 @@ describe("proxy", () => {
     expect(findUnique).toHaveBeenCalledWith(
       expect.objectContaining({ where: { id: 23 } }),
     );
+  });
+
+  it("I-462 · con la prueba que vence justo ahora va a /prueba-finalizada; 1 ms después todavía pasa", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-23T12:00:00.000Z") });
+    getToken.mockResolvedValue({ id: "23" });
+    const casos = [
+      {
+        caso: "justo ahora",
+        pruebaHasta: new Date("2026-12-23T12:00:00.000Z"),
+        status: 307,
+        location: "http://localhost:3000/prueba-finalizada",
+      },
+      {
+        caso: "1 ms después",
+        pruebaHasta: new Date("2026-12-23T12:00:00.001Z"),
+        status: 200,
+        location: null,
+      },
+    ];
+
+    for (const { caso, pruebaHasta, status, location } of casos) {
+      findUnique.mockResolvedValue({ verificado: true, pruebaHasta });
+
+      const res = await proxy(
+        new NextRequest("http://localhost:3000/mapa?x=1"),
+      );
+
+      expect(res.status, caso).toBe(status);
+      expect(res.headers.get("location"), caso).toBe(location);
+    }
   });
 });
