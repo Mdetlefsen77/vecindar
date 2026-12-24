@@ -77,6 +77,7 @@ async function enviarASuscripciones(
             keys: { p256dh: sub.p256dh, auth: sub.auth },
           },
           JSON.stringify(payload),
+          { timeout: 10_000 },
         ),
       ),
     );

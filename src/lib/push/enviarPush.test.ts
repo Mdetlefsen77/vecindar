@@ -142,3 +142,21 @@ describe("enviarPush: solo servicios conocidos", () => {
     warn.mockRestore();
   });
 });
+
+describe("enviarPush: tiempo límite", () => {
+  it("U-127 cada envío lleva un tiempo límite de 10 segundos", async () => {
+    vi.mocked(webpush.sendNotification).mockClear();
+    const claves = { p256dh: "p", auth: "a" };
+    findMany.mockResolvedValue([
+      { id: 1, endpoint: "https://fcm.googleapis.com/x", ...claves },
+      { id: 2, endpoint: "https://web.push.apple.com/y", ...claves },
+    ]);
+
+    await enviarPushBroadcast(payload);
+
+    const envios = vi.mocked(webpush.sendNotification).mock.calls;
+    expect(envios.map(([, , opciones]) => opciones?.timeout)).toEqual([
+      10_000, 10_000,
+    ]);
+  });
+});
