@@ -114,7 +114,12 @@ export function usePushNotifications() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(sub.toJSON()),
-      }).catch(() => {});
+      })
+        .then((res) => {
+          // Dirección rechazada: a este dispositivo no le llega nada.
+          if (res.status === 400) setState("idle");
+        })
+        .catch(() => {});
     }
 
     void registrarYSincronizar().catch(() => setState("idle"));

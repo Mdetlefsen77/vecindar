@@ -5,10 +5,10 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import PushNotificationToggle from "@/components/ui/PushNotificationToggle";
 import PushOptInBanner from "@/components/ui/PushOptInBanner";
 
-/** Navegador que soporta push y todavía no está suscripto. */
-function simularNavegador() {
+/** Navegador que soporta push, por defecto todavía sin suscripción. */
+function simularNavegador(previa: { toJSON: () => object } | null = null) {
   const pushManager = {
-    getSubscription: vi.fn(async () => null),
+    getSubscription: vi.fn(async () => previa),
     subscribe: vi.fn(async () => ({ toJSON: () => ({}) })),
   };
   const registration = { pushManager };
@@ -26,7 +26,7 @@ function simularNavegador() {
 }
 
 /** El servidor entrega la clave y responde `respuesta` al registrar. */
-function simularServidor(respuesta: () => Response) {
+function simularServidor(respuesta: () => Response | Promise<Response>) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) =>
@@ -100,6 +100,25 @@ describe("activar notificaciones · el servidor rechaza el registro", () => {
     ).toBeTruthy();
     expect(
       screen.getByRole("button", { name: /Activar notificaciones$/ }),
+    ).toBeTruthy();
+  });
+});
+
+describe("al abrir con el dispositivo ya suscripto en el navegador", () => {
+  it("I-494 · si el servidor responde 400, el botón muestra 'Activar notificaciones'", async () => {
+    simularNavegador({ toJSON: () => ({}) });
+    let responder!: (res: Response) => void;
+    const retenida = new Promise<Response>((resolve) => {
+      responder = resolve;
+    });
+    simularServidor(() => retenida);
+    render(<PushNotificationToggle />);
+    await screen.findByRole("button", { name: "Notificaciones activas" });
+
+    responder(rechazo());
+
+    expect(
+      await screen.findByRole("button", { name: /Activar notificaciones$/ }),
     ).toBeTruthy();
   });
 });
