@@ -316,7 +316,7 @@ Como **vecino** quiero **avisar que en mi zona cae granizo o llueve fuerte, con 
 - `POST /api/clima/reportes` sin sesión → `401`; sin tipo o con un punto fuera del barrio → `400`; válido → `201` con el reporte.
 - `/clima` lista los reportes de las últimas 24 horas, del más nuevo al más viejo, con tipo, detalle, foto, quién y hace cuánto. Uno de hace más de 24 horas no aparece.
 
-## HU-39 · Los reportes de clima se ven en el mapa
+## ✅ HU-39 · Los reportes de clima se ven en el mapa
 Como **vecino** quiero **ver en un mapa dónde están lloviendo piedras o cayendo agua** para **evitar esa zona o guardar el auto**.
 - Los reportes de las últimas 24 horas aparecen en el mapa (dónde: en `/clima`, en `/mapa` o en los dos, se decide en `/story`), cada uno con el ícono de su tipo.
 - Tocar un punto muestra el tipo, el detalle, la foto y hace cuánto.

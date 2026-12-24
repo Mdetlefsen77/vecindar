@@ -140,7 +140,7 @@ Entidades principales (Prisma, PostgreSQL):
 ### 5.1 Seguridad
 - **Botón de pánico (SOS)**: mantener presionado 2–3s + vibración (evita falsos positivos), envía ubicación GPS + usuario + timestamp. Push nativo inmediato a ADMIN/SEGURIDAD (funciona con la app cerrada). Panel de recepción con listado + mapa. El vecino puede **responder/conversar** dentro de la alerta activa (`ComentarioAlerta`), y el panel de admin/seguridad se auto-refresca con las respuestas (sin polling manual).
 - **Mapa de incidentes** con pines + clustering (heatmap real queda para cuando haya más volumen de datos), filtros por tipo y rango de fechas (7/30/90 días), control de visibilidad (solo admin vs. visible a vecinos).
-- **Mapa general** (`/mapa`): capas togleables (Manzanas, Lotes, Incidentes, Alertas SOS), leyenda dinámica con conteo en tiempo real, badge de alertas activas.
+- **Mapa general** (`/mapa`): capas togleables (Manzanas, Lotes, Incidentes, Servicios, Clima con los reportes de las últimas 24 horas, Alertas SOS), leyenda dinámica con conteo en tiempo real, badge de alertas activas.
 - **SLA por prioridad**: cada incidente/requerimiento tiene prioridad y un tiempo límite configurable (`ConfigSLA`), con estado calculado (en plazo / por vencer / vencido).
 
 ### 5.2 Mantenimiento del barrio
