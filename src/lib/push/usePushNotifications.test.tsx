@@ -1,0 +1,83 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+
+import PushNotificationToggle from "@/components/ui/PushNotificationToggle";
+import PushOptInBanner from "@/components/ui/PushOptInBanner";
+
+/** Navegador que soporta push y todavía no está suscripto. */
+function simularNavegador() {
+  const pushManager = {
+    getSubscription: vi.fn(async () => null),
+    subscribe: vi.fn(async () => ({ toJSON: () => ({}) })),
+  };
+  const registration = { pushManager };
+  Object.defineProperty(navigator, "serviceWorker", {
+    configurable: true,
+    value: {
+      register: vi.fn(async () => registration),
+      ready: Promise.resolve(registration),
+    },
+  });
+  vi.stubGlobal("PushManager", class {});
+  vi.stubGlobal("Notification", { permission: "default" });
+  // El cartel de inicio solo sale con la app instalada.
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+}
+
+/** El servidor entrega la clave y responde `respuesta` al registrar. */
+function simularServidor(respuesta: () => Response) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) =>
+      url === "/api/push/vapid-public-key"
+        ? Response.json({ publicKey: "AAAA" })
+        : respuesta(),
+    ),
+  );
+}
+
+beforeEach(() => {
+  simularNavegador();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  Reflect.deleteProperty(navigator, "serviceWorker");
+});
+
+const rechazo = () =>
+  Response.json(
+    { error: "Se rechazó el dispositivo de prueba." },
+    { status: 400 },
+  );
+const mensaje = "No se pudo activar: Se rechazó el dispositivo de prueba.";
+
+describe("activar notificaciones · el servidor rechaza el registro", () => {
+  it("I-492 · el botón muestra el error del servidor y sigue en 'Activar notificaciones'", async () => {
+    simularServidor(rechazo);
+    render(<PushNotificationToggle />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Activar notificaciones$/ }),
+    );
+
+    expect(await screen.findByText(mensaje)).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /Activar notificaciones$/ }),
+    ).toBeTruthy();
+  });
+
+  it("I-492 · el cartel de inicio muestra el error del servidor y sigue en 'Activar'", async () => {
+    simularServidor(rechazo);
+    render(<PushOptInBanner />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Activar" }));
+
+    expect(await screen.findByText(mensaje)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Activar" })).toBeTruthy();
+  });
+});

@@ -147,11 +147,15 @@ export function usePushNotifications() {
         applicationServerKey: urlBase64ToUint8Array(publicKey),
       });
 
-      await fetch("/api/push/subscribe", {
+      const res = await fetch("/api/push/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(sub.toJSON()),
       });
+      if (!res.ok) {
+        const { error } = (await res.json()) as { error: string };
+        throw new Error(error);
+      }
 
       setSubscription(sub);
       setState("subscribed");
