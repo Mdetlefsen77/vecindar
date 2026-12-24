@@ -12,8 +12,11 @@ export const eliminarSuscripcionPushSchema = z.object({
   endpoint: z.string().min(1),
 });
 
+const SERVICIO_PUSH_CONOCIDO =
+  /^https:\/\/((fcm|android)\.googleapis\.com|jmt17\.google\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+(push\.apple|notify\.windows)\.com)\/[!-~]+$/;
+
 export function esServicioPushConocido(endpoint: string): boolean {
-  return endpoint.startsWith("https://fcm.googleapis.com/");
+  return SERVICIO_PUSH_CONOCIDO.test(endpoint);
 }
 
 export type SuscripcionPushInput = z.infer<typeof suscripcionPushSchema>;
