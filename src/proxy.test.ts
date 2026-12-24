@@ -3,12 +3,17 @@ import { NextRequest } from "next/server";
 
 const getToken = vi.hoisted(() => vi.fn());
 vi.mock("next-auth/jwt", () => ({ getToken }));
+const findUnique = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/prisma/client", () => ({
+  prisma: { usuario: { findUnique } },
+}));
 
 import { config, proxy } from "./proxy";
 
 describe("proxy", () => {
   beforeEach(() => {
     getToken.mockReset();
+    findUnique.mockReset();
   });
 
   it("U-15 · /clima sin token redirige a /login con callbackUrl", async () => {
@@ -120,5 +125,20 @@ describe("proxy", () => {
 
   it("U-22 · el matcher incluye /login", () => {
     expect(config.matcher).toContain("/login");
+  });
+
+  it("I-461 · una cuenta desaprobada en /mapa va a /cuenta-no-aprobada, consultando la cuenta del token", async () => {
+    getToken.mockResolvedValue({ id: "23" });
+    findUnique.mockResolvedValue({ verificado: false });
+
+    const res = await proxy(new NextRequest("http://localhost:3000/mapa?x=1"));
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe(
+      "http://localhost:3000/cuenta-no-aprobada",
+    );
+    expect(findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 23 } }),
+    );
   });
 });

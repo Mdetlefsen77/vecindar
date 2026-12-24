@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { prisma } from "@/lib/prisma/client";
 
-// Proxy (antes "middleware"): primera barrera de auth, corre en el edge antes de
-// renderizar. Verifica la firma del JWT de sesión — la verificación de rol y los
-// datos finos siguen en cada layout / route handler del servidor.
+// Proxy (antes "middleware"): primera barrera de auth, corre antes de
+// renderizar. Verifica la firma del JWT de sesión y que la cuenta siga aprobada —
+// la verificación de rol y los datos finos siguen en cada layout / route handler
+// del servidor.
 const RUTAS_PROTEGIDAS = [
   "/inicio",
   "/mapa",
@@ -46,6 +48,17 @@ export async function proxy(request: NextRequest) {
     const url = new URL("/login", request.url);
     url.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(url);
+  }
+
+  // Cuenta desaprobada = sin acceso en el momento; se lee de la base, no del JWT.
+  if (esRutaProtegida && token) {
+    const cuenta = await prisma.usuario.findUnique({
+      where: { id: Number(token.id) },
+      select: { verificado: true },
+    });
+    if (cuenta?.verificado === false) {
+      return NextResponse.redirect(new URL("/cuenta-no-aprobada", request.url));
+    }
   }
 
   // Ya logueado: no tiene sentido mostrar el login.
