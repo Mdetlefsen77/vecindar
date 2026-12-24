@@ -40,25 +40,35 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const pushReciente = await tx.reporteClima.findFirst({
+      where: {
+        tipo: parsed.data.tipo,
+        avisado: true,
+        createdAt: { gt: new Date(Date.now() - 30 * 60 * 1000) },
+      },
+    });
+
     return tx.reporteClima.create({
-      data: { ...parsed.data, autorId, avisado: true },
+      data: { ...parsed.data, autorId, avisado: !pushReciente },
     });
   });
   if (resultado instanceof NextResponse) return resultado;
   const reporte = resultado;
 
   const { emoji, label } = TIPO_REPORTE_CLIMA[reporte.tipo];
-  after(() =>
-    enviarPushBroadcast(
-      {
-        title: `${emoji} ${label} en el barrio`,
-        body: reporte.detalle!,
-        url: `/clima#reporte-${reporte.id}`,
-        tag: `clima-${reporte.tipo}`,
-      },
-      autorId,
-    ),
-  );
+  if (reporte.avisado) {
+    after(() =>
+      enviarPushBroadcast(
+        {
+          title: `${emoji} ${label} en el barrio`,
+          body: reporte.detalle!,
+          url: `/clima#reporte-${reporte.id}`,
+          tag: `clima-${reporte.tipo}`,
+        },
+        autorId,
+      ),
+    );
+  }
 
   return NextResponse.json(
     {

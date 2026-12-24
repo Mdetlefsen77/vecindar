@@ -6,7 +6,7 @@ vi.mock("@/lib/api/guard", () => ({
 }));
 vi.mock("@/lib/prisma/client", () => ({
   prisma: {
-    reporteClima: { count: vi.fn(), create: vi.fn() },
+    reporteClima: { count: vi.fn(), create: vi.fn(), findFirst: vi.fn() },
     $transaction: vi.fn(),
   },
 }));
@@ -34,6 +34,7 @@ beforeEach(() => {
   vi.mocked(requireSession).mockResolvedValue({ session: {} } as never);
   vi.mocked(getUserId).mockReturnValue(7);
   vi.mocked(prisma.reporteClima.count).mockResolvedValue(0 as never);
+  vi.mocked(prisma.reporteClima.findFirst).mockResolvedValue(null);
   vi.mocked(prisma.$transaction).mockImplementation((async (
     cb: (tx: unknown) => Promise<unknown>,
   ) =>
@@ -146,6 +147,103 @@ describe("POST /api/clima/reportes", () => {
       },
       42,
     );
+  });
+
+  describe("I-484 · (seguridad) como mucho un push cada 30 minutos por tipo", () => {
+    const AHORA = new Date("2026-12-24T15:00:00.000Z");
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(AHORA);
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const MINUTO = 60 * 1000;
+    const previo = (tipo: string, avisado: boolean, hace: number) => ({
+      autorId: 7,
+      tipo,
+      avisado,
+      createdAt: new Date(AHORA.getTime() - hace),
+    });
+
+    // filtra de verdad por el `where` que recibe
+    const conPrevios = (previos: ReturnType<typeof previo>[]) =>
+      vi.mocked(prisma.reporteClima.findFirst).mockImplementation((async ({
+        where,
+        orderBy,
+      }: {
+        where: Record<string, unknown>;
+        orderBy?: { createdAt: "desc" };
+      }) => {
+        const cumple = (valor: unknown, filtro: unknown) => {
+          if (typeof filtro !== "object") return valor === filtro;
+          const { gt, gte } = filtro as { gt?: Date; gte?: Date };
+          return gt ? (valor as Date) > gt : (valor as Date) >= gte!;
+        };
+        const filas = previos.filter((fila) =>
+          Object.entries(where).every(([campo, filtro]) =>
+            cumple(fila[campo as keyof typeof fila], filtro),
+          ),
+        );
+        if (orderBy) filas.sort((a, b) => +b.createdAt - +a.createdAt);
+        return filas[0] ?? null;
+      }) as never);
+
+    it.each([
+      ...["GRANIZO", "LLUVIA_FUERTE", "VIENTO_FUERTE", "CALLE_ANEGADA"].map(
+        (tipo) => ({
+          caso: `${tipo} avisado hace 30 min menos 1 ms`,
+          tipo,
+          previos: [previo(tipo, true, 30 * MINUTO - 1)],
+          avisa: false,
+        }),
+      ),
+      {
+        caso: "uno avisado hace 20 min y otro sin avisar hace 5 min",
+        tipo: "GRANIZO",
+        previos: [
+          previo("GRANIZO", true, 20 * MINUTO),
+          previo("GRANIZO", false, 5 * MINUTO),
+        ],
+        avisa: false,
+      },
+      {
+        caso: "GRANIZO avisado hace 30 min justos",
+        tipo: "GRANIZO",
+        previos: [previo("GRANIZO", true, 30 * MINUTO)],
+        avisa: true,
+      },
+      {
+        caso: "GRANIZO sin avisar hace 5 min",
+        tipo: "GRANIZO",
+        previos: [previo("GRANIZO", false, 5 * MINUTO)],
+        avisa: true,
+      },
+      {
+        caso: "LLUVIA_FUERTE avisado hace 5 min",
+        tipo: "GRANIZO",
+        previos: [previo("LLUVIA_FUERTE", true, 5 * MINUTO)],
+        avisa: true,
+      },
+    ])("$caso → push: $avisa", async ({ tipo, previos, avisa }) => {
+      vi.mocked(getUserId).mockReturnValue(42);
+      conPrevios(previos);
+      eco();
+
+      const res = await POST(
+        pedido({ tipo, latitud: -31.496, longitud: -64.2777 }),
+      );
+      for (const [tarea] of vi.mocked(after).mock.calls) {
+        await (tarea as () => Promise<void>)();
+      }
+
+      expect(res.status).toBe(201);
+      expect(prisma.reporteClima.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ avisado: avisa }),
+      });
+      expect(enviarPushBroadcast).toHaveBeenCalledTimes(avisa ? 1 : 0);
+    });
   });
 
   it("I-373 · sin sesión responde 401 y no llama a create ni a count", async () => {
