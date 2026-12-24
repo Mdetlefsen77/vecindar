@@ -37,12 +37,27 @@ type Fila = {
   createdAt: Date;
 };
 
-// Base simulada: `filas` es lo confirmado. Se escribe solo por `tx`, que trabaja
-// sobre una copia y la confirma si la transacción termina bien.
+// Base simulada: se escribe solo por `tx`, sobre `filas`, así que un pedido ve lo
+// que otro todavía no confirmó. Si la transacción falla, `filas` vuelve atrás.
 let filas: Fila[];
+// Lo que hizo cada transacción, en orden
+let transacciones: string[][];
 
-function transaccion(copia: Fila[]) {
+// `$executeRaw` es un mutex por clave: cada bloqueo dura hasta que termina su
+// transacción
+function transaccion(
+  pasos: string[],
+  colas: Map<string, Promise<void>>,
+  liberar: (() => void)[],
+) {
   return {
+    $executeRaw: async (sql: TemplateStringsArray, ...claves: number[]) => {
+      pasos.push(`${sql.join("?")} ${claves.join(",")}`);
+      const clave = claves.join(",");
+      const previa = colas.get(clave);
+      colas.set(clave, new Promise<void>((r) => liberar.push(r)));
+      await previa;
+    },
     pushSubscription: {
       upsert: async ({
         where,
@@ -53,15 +68,16 @@ function transaccion(copia: Fila[]) {
         update: Partial<Fila>;
         create: Pick<Fila, "usuarioId" | "endpoint" | "p256dh" | "auth">;
       }) => {
-        const fila = copia.find((f) => f.endpoint === where.endpoint);
+        pasos.push("upsert");
+        const fila = filas.find((f) => f.endpoint === where.endpoint);
         if (fila) return Object.assign(fila, update);
         const nueva = {
-          id: Math.max(0, ...copia.map((f) => f.id)) + 1,
+          id: Math.max(0, ...filas.map((f) => f.id)) + 1,
           ultimoUso: new Date(),
           createdAt: new Date(),
           ...create,
         };
-        copia.push(nueva);
+        filas.push(nueva);
         return nueva;
       },
       findMany: async ({
@@ -72,8 +88,9 @@ function transaccion(copia: Fila[]) {
         where: { usuarioId?: number; endpoint?: { not: string } };
         orderBy: Partial<Record<"id" | "ultimoUso", "asc" | "desc">>[];
         skip: number;
-      }) =>
-        copia
+      }) => {
+        pasos.push("findMany");
+        return filas
           .filter(
             (f) =>
               (where.usuarioId === undefined ||
@@ -90,13 +107,13 @@ function transaccion(copia: Fila[]) {
             }
             return 0;
           })
-          .slice(skip),
+          .slice(skip);
+      },
       deleteMany: async ({ where }: { where: { id: { in: number[] } } }) => {
+        pasos.push("deleteMany");
         for (const id of where.id.in) {
-          copia.splice(
-            copia.findIndex((f) => f.id === id),
-            1,
-          );
+          const i = filas.findIndex((f) => f.id === id);
+          if (i >= 0) filas.splice(i, 1);
         }
       },
     },
@@ -117,13 +134,23 @@ beforeEach(() => {
   vi.mocked(prisma.pushSubscription.deleteMany).mockImplementation(
     fueraDeLaTransaccion,
   );
+  transacciones = [];
+  const colas = new Map<string, Promise<void>>();
   vi.mocked(prisma.$transaction).mockImplementation((async (
     cb: (tx: unknown) => Promise<unknown>,
   ) => {
-    const copia = filas.map((f) => ({ ...f }));
-    const resultado = await cb(transaccion(copia));
-    filas = copia;
-    return resultado;
+    const previas = filas.map((f) => ({ ...f }));
+    const pasos: string[] = [];
+    transacciones.push(pasos);
+    const liberar: (() => void)[] = [];
+    try {
+      return await cb(transaccion(pasos, colas, liberar));
+    } catch (error) {
+      filas = previas;
+      throw error;
+    } finally {
+      liberar.forEach((soltar) => soltar());
+    }
   }) as never);
 });
 
@@ -260,6 +287,47 @@ describe("POST /api/push/subscribe", () => {
           id === numero ? new Date("2026-03-15T10:30:00Z") : antes,
         ]),
       );
+    },
+  );
+
+  it.each([42, 57])(
+    "I-504 · cuenta %i: dos dispositivos nuevos a la vez dejan 5, con los dos, y cada pedido bloquea la cuenta antes de leer o escribir",
+    async (usuarioId) => {
+      vi.mocked(getUserId).mockReturnValue(usuarioId);
+      filas = [1, 2, 3, 4, 5].map((id) => ({
+        id,
+        usuarioId,
+        endpoint: `https://fcm.googleapis.com/${id}`,
+        p256dh: "a",
+        auth: "b",
+        ultimoUso: new Date(`2025-06-0${id}`),
+        createdAt: new Date(`2025-06-0${id}`),
+      }));
+
+      const respuestas = await Promise.all(
+        ["nuevo-a", "nuevo-b"].map((nombre) =>
+          POST(
+            pedido({
+              endpoint: `https://fcm.googleapis.com/${nombre}`,
+              keys: { p256dh: "a", auth: "b" },
+            }),
+          ),
+        ),
+      );
+
+      expect(respuestas.map((r) => r.status)).toEqual([201, 201]);
+      expect(filas.map((f) => f.endpoint).sort()).toEqual([
+        "https://fcm.googleapis.com/3",
+        "https://fcm.googleapis.com/4",
+        "https://fcm.googleapis.com/5",
+        "https://fcm.googleapis.com/nuevo-a",
+        "https://fcm.googleapis.com/nuevo-b",
+      ]);
+      const bloqueo = `SELECT pg_advisory_xact_lock(?, ?) 51,${usuarioId}`;
+      expect(transacciones.map((pasos) => pasos[0])).toEqual([
+        bloqueo,
+        bloqueo,
+      ]);
     },
   );
 

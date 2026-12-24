@@ -8,6 +8,7 @@ import {
 } from "@/lib/validation/push";
 
 const TOPE_DISPOSITIVOS = 5;
+const ESPACIO_LOCK_DISPOSITIVOS = 51;
 
 // POST /api/push/subscribe — registra o actualiza la suscripción del dispositivo
 export async function POST(req: NextRequest) {
@@ -39,6 +40,10 @@ export async function POST(req: NextRequest) {
   const usuarioId = getUserId(session);
 
   await prisma.$transaction(async (tx) => {
+    // De a un registro por cuenta: dos a la vez no ven el alta del otro y
+    // dejan un dispositivo de más
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${ESPACIO_LOCK_DISPOSITIVOS}, ${usuarioId})`;
+
     // Upsert por endpoint — si ya existe, actualiza; si no, crea
     await tx.pushSubscription.upsert({
       where: { endpoint },
