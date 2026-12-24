@@ -591,43 +591,6 @@ describe("POST /api/push/subscribe · pedidos a la vez", () => {
     );
   }
 
-  it("I-514 · la cuenta 42, con 5 registros en curso, recibe 429 en el sexto sin mirar la sesión ni abrir otra transacción", async () => {
-    vi.stubEnv("AUTH_SECRET", SECRET);
-    vi.mocked(getUserId).mockReturnValue(42);
-    // Las primeras 5 transacciones no empiezan hasta que el test las suelta
-    const transaccionSimulada = vi
-      .mocked(prisma.$transaction)
-      .getMockImplementation()!;
-    let soltar!: () => void;
-    const suelta = new Promise<void>((r) => (soltar = r));
-    for (let i = 0; i < 5; i++) {
-      vi.mocked(prisma.$transaction).mockImplementationOnce((async (
-        cb: never,
-      ) => {
-        await suelta;
-        return transaccionSimulada(cb);
-      }) as never);
-    }
-    const cookie = await cookieDe(42);
-    const enCurso = [1, 2, 3, 4, 5].map((n) => registrarCon(cookie, `${n}`));
-    await vi.waitFor(() =>
-      expect(prisma.$transaction).toHaveBeenCalledTimes(5),
-    );
-
-    const sexto = await registrarCon(cookie, "6");
-
-    expect(sexto.status).toBe(429);
-    expect(await sexto.json()).toEqual({
-      error: "Hay demasiados pedidos a la vez. Probá de nuevo en un momento.",
-    });
-    expect(requireSession).toHaveBeenCalledTimes(5);
-    expect(prisma.$transaction).toHaveBeenCalledTimes(5);
-
-    soltar();
-    const respuestas = await Promise.all(enCurso);
-    expect(respuestas.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
-  });
-
   // Las próximas 5 transacciones no empiezan hasta que el test las suelta, y
   // ahí se confirman o fallan
   function retenerCinco({ fallan }: { fallan: boolean }) {
@@ -647,6 +610,30 @@ describe("POST /api/push/subscribe · pedidos a la vez", () => {
     }
     return soltar;
   }
+
+  it("I-514 · la cuenta 42, con 5 registros en curso, recibe 429 en el sexto sin mirar la sesión ni abrir otra transacción", async () => {
+    vi.stubEnv("AUTH_SECRET", SECRET);
+    vi.mocked(getUserId).mockReturnValue(42);
+    const soltar = retenerCinco({ fallan: false });
+    const cookie = await cookieDe(42);
+    const enCurso = [1, 2, 3, 4, 5].map((n) => registrarCon(cookie, `${n}`));
+    await vi.waitFor(() =>
+      expect(prisma.$transaction).toHaveBeenCalledTimes(5),
+    );
+
+    const sexto = await registrarCon(cookie, "6");
+
+    expect(sexto.status).toBe(429);
+    expect(await sexto.json()).toEqual({
+      error: "Hay demasiados pedidos a la vez. Probá de nuevo en un momento.",
+    });
+    expect(requireSession).toHaveBeenCalledTimes(5);
+    expect(prisma.$transaction).toHaveBeenCalledTimes(5);
+
+    soltar();
+    const respuestas = await Promise.all(enCurso);
+    expect(respuestas.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
+  });
 
   it("I-517 · la cuenta 57, con 5 registros en curso que fallan y otros 3 cortados con 429, después tiene otra vez 5 lugares y no más", async () => {
     vi.stubEnv("AUTH_SECRET", SECRET);
