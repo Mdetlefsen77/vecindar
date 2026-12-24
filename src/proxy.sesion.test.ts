@@ -189,4 +189,17 @@ describe("proxy · cookie de sesión según el protocolo (getToken real)", () =>
     expect(res.headers.get("location")).toBeNull();
     expect(res.status).toBe(200);
   });
+
+  it("I-472 · sin cookie y con Authorization: Bearer %, /mapa redirige a /login con su callbackUrl", async () => {
+    const req = new NextRequest("https://vecindar.test/mapa", {
+      headers: { authorization: "Bearer %" },
+    });
+
+    const res = await proxy(req);
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe(
+      "https://vecindar.test/login?callbackUrl=%2Fmapa",
+    );
+  });
 });
