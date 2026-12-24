@@ -7,6 +7,8 @@ import {
   esServicioPushConocido,
 } from "@/lib/validation/push";
 
+const TOPE_DISPOSITIVOS = 5;
+
 // POST /api/push/subscribe — registra o actualiza la suscripción del dispositivo
 export async function POST(req: NextRequest) {
   const guard = await requireSession();
@@ -36,16 +38,29 @@ export async function POST(req: NextRequest) {
 
   const usuarioId = getUserId(session);
 
-  // Upsert por endpoint — si ya existe, actualiza; si no, crea
-  await prisma.pushSubscription.upsert({
-    where: { endpoint },
-    update: { p256dh: keys.p256dh, auth: keys.auth, usuarioId },
-    create: {
-      usuarioId,
-      endpoint,
-      p256dh: keys.p256dh,
-      auth: keys.auth,
-    },
+  await prisma.$transaction(async (tx) => {
+    // Upsert por endpoint — si ya existe, actualiza; si no, crea
+    await tx.pushSubscription.upsert({
+      where: { endpoint },
+      update: { p256dh: keys.p256dh, auth: keys.auth, usuarioId },
+      create: {
+        usuarioId,
+        endpoint,
+        p256dh: keys.p256dh,
+        auth: keys.auth,
+      },
+    });
+
+    // Pasado el tope salen los que hace más no abren la app, nunca este
+    const sobran = await tx.pushSubscription.findMany({
+      where: { usuarioId, endpoint: { not: endpoint } },
+      orderBy: [{ ultimoUso: "desc" }, { id: "desc" }],
+      skip: TOPE_DISPOSITIVOS - 1,
+      select: { id: true },
+    });
+    await tx.pushSubscription.deleteMany({
+      where: { id: { in: sobran.map((s) => s.id) } },
+    });
   });
 
   return NextResponse.json({ ok: true }, { status: 201 });

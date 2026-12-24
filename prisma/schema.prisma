@@ -364,6 +364,7 @@ model PushSubscription {
   p256dh    String
   auth      String
   createdAt DateTime @default(now())
+  ultimoUso DateTime @default(now())
 
   @@index([usuarioId])
   @@map("push_subscriptions")

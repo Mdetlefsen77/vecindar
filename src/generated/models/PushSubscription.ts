@@ -43,6 +43,7 @@ export type PushSubscriptionMinAggregateOutputType = {
   p256dh: string | null
   auth: string | null
   createdAt: Date | null
+  ultimoUso: Date | null
 }
 
 export type PushSubscriptionMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type PushSubscriptionMaxAggregateOutputType = {
   p256dh: string | null
   auth: string | null
   createdAt: Date | null
+  ultimoUso: Date | null
 }
 
 export type PushSubscriptionCountAggregateOutputType = {
@@ -61,6 +63,7 @@ export type PushSubscriptionCountAggregateOutputType = {
   p256dh: number
   auth: number
   createdAt: number
+  ultimoUso: number
   _all: number
 }
 
@@ -82,6 +85,7 @@ export type PushSubscriptionMinAggregateInputType = {
   p256dh?: true
   auth?: true
   createdAt?: true
+  ultimoUso?: true
 }
 
 export type PushSubscriptionMaxAggregateInputType = {
@@ -91,6 +95,7 @@ export type PushSubscriptionMaxAggregateInputType = {
   p256dh?: true
   auth?: true
   createdAt?: true
+  ultimoUso?: true
 }
 
 export type PushSubscriptionCountAggregateInputType = {
@@ -100,6 +105,7 @@ export type PushSubscriptionCountAggregateInputType = {
   p256dh?: true
   auth?: true
   createdAt?: true
+  ultimoUso?: true
   _all?: true
 }
 
@@ -196,6 +202,7 @@ export type PushSubscriptionGroupByOutputType = {
   p256dh: string
   auth: string
   createdAt: Date
+  ultimoUso: Date
   _count: PushSubscriptionCountAggregateOutputType | null
   _avg: PushSubscriptionAvgAggregateOutputType | null
   _sum: PushSubscriptionSumAggregateOutputType | null
@@ -228,6 +235,7 @@ export type PushSubscriptionWhereInput = {
   p256dh?: Prisma.StringFilter<"PushSubscription"> | string
   auth?: Prisma.StringFilter<"PushSubscription"> | string
   createdAt?: Prisma.DateTimeFilter<"PushSubscription"> | Date | string
+  ultimoUso?: Prisma.DateTimeFilter<"PushSubscription"> | Date | string
   usuario?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
 }
 
@@ -238,6 +246,7 @@ export type PushSubscriptionOrderByWithRelationInput = {
   p256dh?: Prisma.SortOrder
   auth?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  ultimoUso?: Prisma.SortOrder
   usuario?: Prisma.UsuarioOrderByWithRelationInput
 }
 
@@ -251,6 +260,7 @@ export type PushSubscriptionWhereUniqueInput = Prisma.AtLeast<{
   p256dh?: Prisma.StringFilter<"PushSubscription"> | string
   auth?: Prisma.StringFilter<"PushSubscription"> | string
   createdAt?: Prisma.DateTimeFilter<"PushSubscription"> | Date | string
+  ultimoUso?: Prisma.DateTimeFilter<"PushSubscription"> | Date | string
   usuario?: Prisma.XOR<Prisma.UsuarioScalarRelationFilter, Prisma.UsuarioWhereInput>
 }, "id" | "endpoint">
 
@@ -261,6 +271,7 @@ export type PushSubscriptionOrderByWithAggregationInput = {
   p256dh?: Prisma.SortOrder
   auth?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  ultimoUso?: Prisma.SortOrder
   _count?: Prisma.PushSubscriptionCountOrderByAggregateInput
   _avg?: Prisma.PushSubscriptionAvgOrderByAggregateInput
   _max?: Prisma.PushSubscriptionMaxOrderByAggregateInput
@@ -278,6 +289,7 @@ export type PushSubscriptionScalarWhereWithAggregatesInput = {
   p256dh?: Prisma.StringWithAggregatesFilter<"PushSubscription"> | string
   auth?: Prisma.StringWithAggregatesFilter<"PushSubscription"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PushSubscription"> | Date | string
+  ultimoUso?: Prisma.DateTimeWithAggregatesFilter<"PushSubscription"> | Date | string
 }
 
 export type PushSubscriptionCreateInput = {
@@ -285,6 +297,7 @@ export type PushSubscriptionCreateInput = {
   p256dh: string
   auth: string
   createdAt?: Date | string
+  ultimoUso?: Date | string
   usuario: Prisma.UsuarioCreateNestedOneWithoutPushSubscriptionsInput
 }
 
@@ -295,6 +308,7 @@ export type PushSubscriptionUncheckedCreateInput = {
   p256dh: string
   auth: string
   createdAt?: Date | string
+  ultimoUso?: Date | string
 }
 
 export type PushSubscriptionUpdateInput = {
@@ -302,6 +316,7 @@ export type PushSubscriptionUpdateInput = {
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ultimoUso?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   usuario?: Prisma.UsuarioUpdateOneRequiredWithoutPushSubscriptionsNestedInput
 }
 
@@ -312,6 +327,7 @@ export type PushSubscriptionUncheckedUpdateInput = {
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ultimoUso?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PushSubscriptionCreateManyInput = {
@@ -321,6 +337,7 @@ export type PushSubscriptionCreateManyInput = {
   p256dh: string
   auth: string
   createdAt?: Date | string
+  ultimoUso?: Date | string
 }
 
 export type PushSubscriptionUpdateManyMutationInput = {
@@ -328,6 +345,7 @@ export type PushSubscriptionUpdateManyMutationInput = {
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ultimoUso?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PushSubscriptionUncheckedUpdateManyInput = {
@@ -337,6 +355,7 @@ export type PushSubscriptionUncheckedUpdateManyInput = {
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ultimoUso?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PushSubscriptionListRelationFilter = {
@@ -356,6 +375,7 @@ export type PushSubscriptionCountOrderByAggregateInput = {
   p256dh?: Prisma.SortOrder
   auth?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  ultimoUso?: Prisma.SortOrder
 }
 
 export type PushSubscriptionAvgOrderByAggregateInput = {
@@ -370,6 +390,7 @@ export type PushSubscriptionMaxOrderByAggregateInput = {
   p256dh?: Prisma.SortOrder
   auth?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  ultimoUso?: Prisma.SortOrder
 }
 
 export type PushSubscriptionMinOrderByAggregateInput = {
@@ -379,6 +400,7 @@ export type PushSubscriptionMinOrderByAggregateInput = {
   p256dh?: Prisma.SortOrder
   auth?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  ultimoUso?: Prisma.SortOrder
 }
 
 export type PushSubscriptionSumOrderByAggregateInput = {
@@ -433,6 +455,7 @@ export type PushSubscriptionCreateWithoutUsuarioInput = {
   p256dh: string
   auth: string
   createdAt?: Date | string
+  ultimoUso?: Date | string
 }
 
 export type PushSubscriptionUncheckedCreateWithoutUsuarioInput = {
@@ -441,6 +464,7 @@ export type PushSubscriptionUncheckedCreateWithoutUsuarioInput = {
   p256dh: string
   auth: string
   createdAt?: Date | string
+  ultimoUso?: Date | string
 }
 
 export type PushSubscriptionCreateOrConnectWithoutUsuarioInput = {
@@ -479,6 +503,7 @@ export type PushSubscriptionScalarWhereInput = {
   p256dh?: Prisma.StringFilter<"PushSubscription"> | string
   auth?: Prisma.StringFilter<"PushSubscription"> | string
   createdAt?: Prisma.DateTimeFilter<"PushSubscription"> | Date | string
+  ultimoUso?: Prisma.DateTimeFilter<"PushSubscription"> | Date | string
 }
 
 export type PushSubscriptionCreateManyUsuarioInput = {
@@ -487,6 +512,7 @@ export type PushSubscriptionCreateManyUsuarioInput = {
   p256dh: string
   auth: string
   createdAt?: Date | string
+  ultimoUso?: Date | string
 }
 
 export type PushSubscriptionUpdateWithoutUsuarioInput = {
@@ -494,6 +520,7 @@ export type PushSubscriptionUpdateWithoutUsuarioInput = {
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ultimoUso?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PushSubscriptionUncheckedUpdateWithoutUsuarioInput = {
@@ -502,6 +529,7 @@ export type PushSubscriptionUncheckedUpdateWithoutUsuarioInput = {
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ultimoUso?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type PushSubscriptionUncheckedUpdateManyWithoutUsuarioInput = {
@@ -510,6 +538,7 @@ export type PushSubscriptionUncheckedUpdateManyWithoutUsuarioInput = {
   p256dh?: Prisma.StringFieldUpdateOperationsInput | string
   auth?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ultimoUso?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -521,6 +550,7 @@ export type PushSubscriptionSelect<ExtArgs extends runtime.Types.Extensions.Inte
   p256dh?: boolean
   auth?: boolean
   createdAt?: boolean
+  ultimoUso?: boolean
   usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pushSubscription"]>
 
@@ -531,6 +561,7 @@ export type PushSubscriptionSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   p256dh?: boolean
   auth?: boolean
   createdAt?: boolean
+  ultimoUso?: boolean
   usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pushSubscription"]>
 
@@ -541,6 +572,7 @@ export type PushSubscriptionSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   p256dh?: boolean
   auth?: boolean
   createdAt?: boolean
+  ultimoUso?: boolean
   usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pushSubscription"]>
 
@@ -551,9 +583,10 @@ export type PushSubscriptionSelectScalar = {
   p256dh?: boolean
   auth?: boolean
   createdAt?: boolean
+  ultimoUso?: boolean
 }
 
-export type PushSubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "usuarioId" | "endpoint" | "p256dh" | "auth" | "createdAt", ExtArgs["result"]["pushSubscription"]>
+export type PushSubscriptionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "usuarioId" | "endpoint" | "p256dh" | "auth" | "createdAt" | "ultimoUso", ExtArgs["result"]["pushSubscription"]>
 export type PushSubscriptionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   usuario?: boolean | Prisma.UsuarioDefaultArgs<ExtArgs>
 }
@@ -576,6 +609,7 @@ export type $PushSubscriptionPayload<ExtArgs extends runtime.Types.Extensions.In
     p256dh: string
     auth: string
     createdAt: Date
+    ultimoUso: Date
   }, ExtArgs["result"]["pushSubscription"]>
   composites: {}
 }
@@ -1006,6 +1040,7 @@ export interface PushSubscriptionFieldRefs {
   readonly p256dh: Prisma.FieldRef<"PushSubscription", 'String'>
   readonly auth: Prisma.FieldRef<"PushSubscription", 'String'>
   readonly createdAt: Prisma.FieldRef<"PushSubscription", 'DateTime'>
+  readonly ultimoUso: Prisma.FieldRef<"PushSubscription", 'DateTime'>
 }
     
 
