@@ -7,6 +7,9 @@ import {
   esServicioPushConocido,
 } from "@/lib/validation/push";
 
+const TOPE_DISPOSITIVOS = 5;
+const ESPACIO_LOCK_DISPOSITIVOS = 51;
+
 // POST /api/push/subscribe — registra o actualiza la suscripción del dispositivo
 export async function POST(req: NextRequest) {
   const guard = await requireSession();
@@ -36,16 +39,39 @@ export async function POST(req: NextRequest) {
 
   const usuarioId = getUserId(session);
 
-  // Upsert por endpoint — si ya existe, actualiza; si no, crea
-  await prisma.pushSubscription.upsert({
-    where: { endpoint },
-    update: { p256dh: keys.p256dh, auth: keys.auth, usuarioId },
-    create: {
-      usuarioId,
-      endpoint,
-      p256dh: keys.p256dh,
-      auth: keys.auth,
-    },
+  await prisma.$transaction(async (tx) => {
+    // De a un registro por cuenta: dos a la vez no ven el alta del otro y
+    // dejan un dispositivo de más
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${ESPACIO_LOCK_DISPOSITIVOS}, ${usuarioId})`;
+
+    // Upsert por endpoint — si ya existe, actualiza; si no, crea
+    await tx.pushSubscription.upsert({
+      where: { endpoint },
+      update: {
+        p256dh: keys.p256dh,
+        auth: keys.auth,
+        usuarioId,
+        ultimoUso: new Date(),
+      },
+      create: {
+        usuarioId,
+        endpoint,
+        p256dh: keys.p256dh,
+        auth: keys.auth,
+      },
+    });
+
+    // Pasado el tope salen los que hace más no abren la app, nunca este
+    const sobran = await tx.pushSubscription.findMany({
+      where: { usuarioId, endpoint: { not: endpoint } },
+      orderBy: [{ ultimoUso: "desc" }, { id: "desc" }],
+      skip: TOPE_DISPOSITIVOS - 1,
+      select: { id: true },
+    });
+    await tx.pushSubscription.deleteMany({
+      // Con la cuenta otra vez: el elegido pudo pasar a otra mientras tanto
+      where: { id: { in: sobran.map((s) => s.id) }, usuarioId },
+    });
   });
 
   return NextResponse.json({ ok: true }, { status: 201 });

@@ -137,3 +137,71 @@ describe("esServicioPushConocido · alfabeto de la etiqueta", () => {
     ).toBe(false);
   });
 });
+
+describe("esServicioPushConocido · fuera del ASCII imprimible", () => {
+  it.each([
+    { caso: "un tabulador", caracter: "\t" },
+    { caso: "un salto de línea", caracter: "\n" },
+    { caso: "un DEL", caracter: "\x7f" },
+    { caso: "una é", caracter: "é" },
+  ])("U-132 · rechaza $caso en la etiqueta", ({ caracter }) => {
+    expect(
+      esServicioPushConocido(`https://evil.com${caracter}.push.apple.com/x`),
+    ).toBe(false);
+  });
+});
+
+describe("esServicioPushConocido · largo del host", () => {
+  const apple = (largo: number) =>
+    `${"a".repeat(largo - ".push.apple.com".length)}.push.apple.com`;
+  const windows = (largo: number) =>
+    `${"a".repeat(largo - ".notify.windows.com".length)}.notify.windows.com`;
+
+  it.each([
+    {
+      caso: "Apple de 253",
+      host: apple(253),
+      largo: 253,
+      ruta: "/x",
+      acepta: true,
+    },
+    {
+      caso: "Apple de 254",
+      host: apple(254),
+      largo: 254,
+      ruta: "/x",
+      acepta: false,
+    },
+    {
+      caso: "Windows de 253",
+      host: windows(253),
+      largo: 253,
+      ruta: "/x",
+      acepta: true,
+    },
+    {
+      caso: "Windows de 254",
+      host: windows(254),
+      largo: 254,
+      ruta: "/x",
+      acepta: false,
+    },
+    {
+      caso: "258 con etiquetas cortas",
+      host: `${"a.".repeat(122)}push.apple.com`,
+      largo: 258,
+      ruta: "/x",
+      acepta: false,
+    },
+    {
+      caso: "corto con una ruta larga",
+      host: "web.push.apple.com",
+      largo: 18,
+      ruta: `/${"x".repeat(5000)}/`,
+      acepta: true,
+    },
+  ])("U-131 · host $caso → $acepta", ({ host, largo, ruta, acepta }) => {
+    expect(host).toHaveLength(largo);
+    expect(esServicioPushConocido(`https://${host}${ruta}`)).toBe(acepta);
+  });
+});

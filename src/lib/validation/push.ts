@@ -13,7 +13,7 @@ export const eliminarSuscripcionPushSchema = z.object({
 });
 
 const SERVICIO_PUSH_CONOCIDO =
-  /^https:\/\/((fcm|android)\.googleapis\.com|jmt17\.google\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+(push\.apple|notify\.windows)\.com)\/[!-~]+$/;
+  /^https:\/\/(?![^/]{254})((fcm|android)\.googleapis\.com|jmt17\.google\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+(push\.apple|notify\.windows)\.com)\/[!-~]+$/;
 
 export function esServicioPushConocido(endpoint: string): boolean {
   return SERVICIO_PUSH_CONOCIDO.test(endpoint);
