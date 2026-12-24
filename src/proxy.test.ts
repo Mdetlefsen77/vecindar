@@ -1,6 +1,13 @@
 import { readdirSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
+
+// El helper de matcher de Next necesita este global antes de sus imports.
+await vi.hoisted(async () => {
+  const { AsyncLocalStorage } = await import("node:async_hooks");
+  Object.assign(globalThis, { AsyncLocalStorage });
+});
 
 const getToken = vi.hoisted(() => vi.fn());
 vi.mock("next-auth/jwt", () => ({ getToken }));
@@ -338,6 +345,27 @@ describe("proxy", () => {
         config.matcher.filter((entrada) => entrada.startsWith(ruta)),
         ruta,
       ).toEqual([]);
+    }
+  });
+
+  it("I-471 · el matcher reconoce las variantes .rsc y .segments de cada sección del dashboard", () => {
+    const coincide = (url: string) =>
+      unstable_doesMiddlewareMatch({ config, url });
+    const secciones = seccionesDelDashboard();
+    expect(secciones).toEqual(
+      expect.arrayContaining(["reportes", "mi-suscripcion"]),
+    );
+
+    for (const seccion of secciones) {
+      for (const url of [
+        `/${seccion}.rsc`,
+        `/${seccion}.segments/_full.segment.rsc`,
+      ]) {
+        expect(coincide(url), url).toBe(true);
+      }
+    }
+    for (const url of ["/mapas", "/cuenta-no-aprobada.rsc"]) {
+      expect(coincide(url), url).toBe(false);
     }
   });
 });
