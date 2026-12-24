@@ -42,6 +42,7 @@ type Fila = {
 let filas: Fila[];
 // Lo que hizo cada transacción, en orden
 let transacciones: string[][];
+let fallaElBorrado: boolean;
 
 // `$executeRaw` es un mutex por clave: cada bloqueo dura hasta que termina su
 // transacción
@@ -111,6 +112,7 @@ function transaccion(
       },
       deleteMany: async ({ where }: { where: { id: { in: number[] } } }) => {
         pasos.push("deleteMany");
+        if (fallaElBorrado) throw new Error("falló el borrado");
         for (const id of where.id.in) {
           const i = filas.findIndex((f) => f.id === id);
           if (i >= 0) filas.splice(i, 1);
@@ -128,6 +130,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(requireSession).mockResolvedValue({ session: {} } as never);
   filas = [];
+  fallaElBorrado = false;
   vi.mocked(prisma.pushSubscription.upsert).mockImplementation(
     fueraDeLaTransaccion,
   );
@@ -157,6 +160,32 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
 });
+
+function guardada(id: number, usuarioId: number, ultimoUso: string): Fila {
+  return {
+    id,
+    usuarioId,
+    endpoint: `https://fcm.googleapis.com/${id}`,
+    p256dh: "a",
+    auth: "b",
+    ultimoUso: new Date(ultimoUso),
+    createdAt: new Date(ultimoUso),
+  };
+}
+
+function registrar(nombre: string | number) {
+  return POST(
+    pedido({
+      endpoint: `https://fcm.googleapis.com/${nombre}`,
+      keys: { p256dh: "a", auth: "b" },
+    }),
+  );
+}
+
+// Qué dispositivo quedó en qué cuenta
+function quedan() {
+  return filas.map((f) => [f.endpoint.split("/").pop(), f.usuarioId]);
+}
 
 describe("POST /api/push/subscribe", () => {
   it("I-491, I-501 · una dirección de un servicio desconocido responde 400 y no guarda nada", async () => {
@@ -330,6 +359,142 @@ describe("POST /api/push/subscribe", () => {
       ]);
     },
   );
+
+  it("I-505 · con 4 dispositivos, registrar uno nuevo no borra ninguno", async () => {
+    vi.mocked(getUserId).mockReturnValue(42);
+    filas = [1, 2, 3, 4].map((id) => guardada(id, 42, `2025-06-0${id}`));
+
+    const res = await registrar("nuevo");
+
+    expect(res.status).toBe(201);
+    expect(quedan()).toEqual([
+      ["1", 42],
+      ["2", 42],
+      ["3", 42],
+      ["4", 42],
+      ["nuevo", 42],
+    ]);
+  });
+
+  it("I-506 · con la misma fecha en los 5, sale el de id más bajo", async () => {
+    vi.mocked(getUserId).mockReturnValue(42);
+    filas = [3, 1, 5, 2, 4].map((id) => guardada(id, 42, "2025-06-01"));
+
+    const res = await registrar("nuevo");
+
+    expect(res.status).toBe(201);
+    expect(quedan()).toEqual([
+      ["3", 42],
+      ["5", 42],
+      ["2", 42],
+      ["4", 42],
+      ["nuevo", 42],
+    ]);
+  });
+
+  it("I-507 · el que se registra queda aunque los otros 5 tengan un último uso posterior a la hora del servidor", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-03-15T10:30:00Z"));
+    vi.mocked(getUserId).mockReturnValue(42);
+    filas = [1, 2, 3, 4, 5].map((id) =>
+      guardada(id, 42, `2026-03-15T10:3${id}:00Z`),
+    );
+
+    const res = await registrar("nuevo");
+
+    expect(res.status).toBe(201);
+    expect(quedan()).toEqual([
+      ["2", 42],
+      ["3", 42],
+      ["4", 42],
+      ["5", 42],
+      ["nuevo", 42],
+    ]);
+  });
+
+  it.each([
+    { propios: [11, 12], quedanPropios: [11, 12] },
+    { propios: [11, 12, 13, 14, 15], quedanPropios: [12, 13, 14, 15] },
+  ])(
+    "I-508 · la cuenta 57, con $propios.length, registra uno y los 5 de la cuenta 42, más antiguos, siguen todos",
+    async ({ propios, quedanPropios }) => {
+      vi.mocked(getUserId).mockReturnValue(57);
+      filas = [
+        ...[1, 2, 3, 4, 5].map((id) => guardada(id, 42, `2024-06-0${id}`)),
+        ...propios.map((id) => guardada(id, 57, `2025-06-${id}`)),
+      ];
+
+      const res = await registrar("nuevo");
+
+      expect(res.status).toBe(201);
+      expect(quedan()).toEqual([
+        ...[1, 2, 3, 4, 5].map((id) => [`${id}`, 42]),
+        ...quedanPropios.map((id) => [`${id}`, 57]),
+        ["nuevo", 57],
+      ]);
+    },
+  );
+
+  it.each([
+    {
+      caso: "uno nuevo",
+      usuarioId: 42,
+      nombre: "nuevo",
+      esperadas: ["2", "4", "6", "8", "nuevo"],
+    },
+    {
+      caso: "el más antiguo otra vez",
+      usuarioId: 57,
+      nombre: "3",
+      esperadas: ["2", "3", "4", "6", "8"],
+    },
+  ])(
+    "I-509 · con 8 dispositivos, registrar $caso deja 5: ese y los 4 de uso más reciente",
+    async ({ usuarioId, nombre, esperadas }) => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-03-15T10:30:00Z"));
+      vi.mocked(getUserId).mockReturnValue(usuarioId);
+      filas = [4, 8, 1, 6, 2, 7, 3, 5].map((dia, i) =>
+        guardada(i + 1, usuarioId, `2025-06-0${dia}`),
+      );
+
+      const res = await registrar(nombre);
+
+      expect(res.status).toBe(201);
+      expect(quedan()).toEqual(esperadas.map((n) => [n, usuarioId]));
+    },
+  );
+
+  it("I-510 · la cuenta 57 tiene 5 y registra uno de la 42: queda con 5, ese incluido, y la 42 pierde solo ese", async () => {
+    vi.mocked(getUserId).mockReturnValue(57);
+    filas = [
+      ...[1, 2, 3, 4, 5].map((id) => guardada(id, 57, `2025-06-0${id}`)),
+      ...[6, 7, 8].map((id) => guardada(id, 42, `2025-01-0${id}`)),
+    ];
+
+    const res = await registrar(6);
+
+    expect(res.status).toBe(201);
+    expect(quedan()).toEqual([
+      ["2", 57],
+      ["3", 57],
+      ["4", 57],
+      ["5", 57],
+      ["6", 57],
+      ["7", 42],
+      ["8", 42],
+    ]);
+  });
+
+  it("I-511 · si el borrado falla, el pedido falla y el dispositivo nuevo no queda guardado", async () => {
+    vi.mocked(getUserId).mockReturnValue(42);
+    filas = [1, 2, 3, 4, 5].map((id) => guardada(id, 42, `2025-06-0${id}`));
+    fallaElBorrado = true;
+
+    await expect(registrar("nuevo")).rejects.toThrow("falló el borrado");
+
+    expect(quedan()).toEqual([1, 2, 3, 4, 5].map((id) => [`${id}`, 42]));
+  });
 
   it.each([
     {
