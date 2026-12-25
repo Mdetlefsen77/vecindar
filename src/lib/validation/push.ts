@@ -1,10 +1,10 @@
 import { z } from "zod";
 
 export const suscripcionPushSchema = z.object({
-  endpoint: z.string().min(1),
+  endpoint: z.string().min(1).max(2048),
   keys: z.object({
-    p256dh: z.string().min(1),
-    auth: z.string().min(1),
+    p256dh: z.string().min(1).max(256),
+    auth: z.string().min(1).max(64),
   }),
 });
 

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { esServicioPushConocido } from "@/lib/validation/push";
+import {
+  esServicioPushConocido,
+  suscripcionPushSchema,
+} from "@/lib/validation/push";
 
 describe("esServicioPushConocido", () => {
   it.each([
@@ -203,5 +206,28 @@ describe("esServicioPushConocido · largo del host", () => {
   ])("U-131 · host $caso → $acepta", ({ host, largo, ruta, acepta }) => {
     expect(host).toHaveLength(largo);
     expect(esServicioPushConocido(`https://${host}${ruta}`)).toBe(acepta);
+  });
+});
+
+describe("suscripcionPushSchema · largos máximos", () => {
+  const direccion = (largo: number) =>
+    "https://fcm.googleapis.com/".padEnd(largo, "x");
+
+  it.each([
+    { campo: "endpoint", largo: 2048, acepta: true },
+    { campo: "endpoint", largo: 2049, acepta: false },
+    { campo: "p256dh", largo: 256, acepta: true },
+    { campo: "p256dh", largo: 257, acepta: false },
+    { campo: "auth", largo: 64, acepta: true },
+    { campo: "auth", largo: 65, acepta: false },
+  ])("U-133 · $campo de $largo → $acepta", ({ campo, largo, acepta }) => {
+    const valor = (nombre: string) =>
+      nombre === campo ? "a".repeat(largo) : "a";
+    const suscripcion = {
+      endpoint: direccion(campo === "endpoint" ? largo : 28),
+      keys: { p256dh: valor("p256dh"), auth: valor("auth") },
+    };
+
+    expect(suscripcionPushSchema.safeParse(suscripcion).success).toBe(acepta);
   });
 });
