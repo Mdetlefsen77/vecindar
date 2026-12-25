@@ -34,6 +34,8 @@ const tx = {
 beforeEach(async () => {
   vi.clearAllMocks();
   vi.stubEnv("AUTH_SECRET", SECRET);
+  vi.stubEnv("AUTH_URL", undefined);
+  vi.stubEnv("NEXTAUTH_URL", undefined);
   vi.mocked(requireSession).mockResolvedValue({ session: {} } as never);
   // `mockReset` descarta las retenciones que un test haya dejado sin usar
   vi.mocked(prisma.$transaction)
@@ -50,8 +52,10 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-async function cookieDe(usuarioId: number) {
-  const nombre = "authjs.session-token";
+const COOKIE_HTTP = "authjs.session-token";
+const COOKIE_HTTPS = "__Secure-authjs.session-token";
+
+async function cookieDe(usuarioId: number, nombre = COOKIE_HTTP) {
   const token = await encode({
     token: { id: String(usuarioId) },
     secret: SECRET,
@@ -60,11 +64,14 @@ async function cookieDe(usuarioId: number) {
   return `${nombre}=${token}`;
 }
 
-function registrarCon(cookie: string, nombre: string) {
+type Llegada = { origen: string; headers?: Record<string, string> };
+const POR_HTTP: Llegada = { origen: "http://localhost" };
+
+function registrarCon(cookie: string, nombre: string, llegada = POR_HTTP) {
   return registrarDispositivo(
-    new NextRequest("http://localhost/api/push/subscribe", {
+    new NextRequest(`${llegada.origen}/api/push/subscribe`, {
       method: "POST",
-      headers: { cookie },
+      headers: { cookie, ...llegada.headers },
       body: JSON.stringify({
         endpoint: `https://fcm.googleapis.com/${nombre}`,
         keys: { p256dh: "a", auth: "b" },
@@ -73,11 +80,11 @@ function registrarCon(cookie: string, nombre: string) {
   );
 }
 
-function reportarCon(cookie: string) {
+function reportarCon(cookie: string, llegada = POR_HTTP) {
   return reportarClima(
-    new NextRequest("http://localhost/api/clima/reportes", {
+    new NextRequest(`${llegada.origen}/api/clima/reportes`, {
       method: "POST",
-      headers: { cookie },
+      headers: { cookie, ...llegada.headers },
       body: JSON.stringify({
         tipo: "GRANIZO",
         latitud: -31.496,
@@ -189,4 +196,70 @@ describe("pedidos a la vez · POST /api/push/subscribe y /api/clima/reportes", (
     const respuestas = await Promise.all(enCurso);
     expect(respuestas.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
   });
+});
+
+const RUTAS = [
+  {
+    ruta: "/api/push/subscribe",
+    pedir: (cookie: string, n: number, llegada: Llegada) =>
+      registrarCon(cookie, `${n}`, llegada),
+  },
+  {
+    ruta: "/api/clima/reportes",
+    pedir: (cookie: string, _n: number, llegada: Llegada) =>
+      reportarCon(cookie, llegada),
+  },
+];
+
+const LLEGADAS: {
+  caso: string;
+  cookie: string;
+  llegada: Llegada;
+  variable?: "AUTH_URL" | "NEXTAUTH_URL";
+}[] = [
+  { caso: "por http", cookie: COOKIE_HTTP, llegada: POR_HTTP },
+  {
+    caso: "por https",
+    cookie: COOKIE_HTTPS,
+    llegada: { origen: "https://localhost" },
+  },
+  {
+    caso: "por https detrás de un proxy",
+    cookie: COOKIE_HTTPS,
+    llegada: { ...POR_HTTP, headers: { "x-forwarded-proto": "https" } },
+  },
+  {
+    caso: "con AUTH_URL en https y el pedido por http",
+    cookie: COOKIE_HTTPS,
+    llegada: POR_HTTP,
+    variable: "AUTH_URL",
+  },
+  {
+    caso: "con NEXTAUTH_URL en https y el pedido por http",
+    cookie: COOKIE_HTTPS,
+    llegada: POR_HTTP,
+    variable: "NEXTAUTH_URL",
+  },
+];
+
+describe.each(RUTAS)("la cookie de sesión · POST $ruta", ({ pedir }) => {
+  it.each(LLEGADAS)(
+    "I-521 · $caso, el sexto recibe 429",
+    async ({ cookie: nombre, llegada, variable }) => {
+      if (variable) vi.stubEnv(variable, "https://vecindar.example");
+      vi.mocked(getUserId).mockReturnValue(42);
+      const soltar = retenerCinco({ fallan: false });
+      const cookie = await cookieDe(42, nombre);
+      const enCurso = [1, 2, 3, 4, 5].map((n) => pedir(cookie, n, llegada));
+      await vi.waitFor(() =>
+        expect(prisma.$transaction).toHaveBeenCalledTimes(5),
+      );
+
+      const sexto = await pedir(cookie, 6, llegada);
+
+      expect(sexto.status).toBe(429);
+      soltar();
+      await Promise.all(enCurso);
+    },
+  );
 });
