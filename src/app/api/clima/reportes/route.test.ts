@@ -17,6 +17,7 @@ vi.mock("next/server", async (importOriginal) => ({
 vi.mock("@/lib/push/enviarPush", () => ({ enviarPushBroadcast: vi.fn() }));
 
 import { NextRequest, NextResponse, after } from "next/server";
+import { encode } from "next-auth/jwt";
 import { requireSession, getUserId } from "@/lib/api/guard";
 import { prisma } from "@/lib/prisma/client";
 import { enviarPushBroadcast } from "@/lib/push/enviarPush";
@@ -693,4 +694,82 @@ describe("POST /api/clima/reportes", () => {
       expect(enviarPushBroadcast).not.toHaveBeenCalled();
     },
   );
+});
+
+describe("POST /api/clima/reportes · pedidos a la vez", () => {
+  const SECRET = "secreto-de-prueba-HU-52";
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  async function cookieDe(usuarioId: number) {
+    const nombre = "authjs.session-token";
+    const token = await encode({
+      token: { id: String(usuarioId) },
+      secret: SECRET,
+      salt: nombre,
+    });
+    return `${nombre}=${token}`;
+  }
+
+  function reportarCon(cookie: string) {
+    return POST(
+      new NextRequest("http://localhost/api/clima/reportes", {
+        method: "POST",
+        headers: { cookie },
+        body: JSON.stringify({
+          tipo: "GRANIZO",
+          latitud: -31.496,
+          longitud: -64.2777,
+        }),
+      }),
+    );
+  }
+
+  // Las próximas 5 transacciones no empiezan hasta que el test las suelta
+  function retenerCinco() {
+    const transaccionSimulada = vi
+      .mocked(prisma.$transaction)
+      .getMockImplementation()!;
+    let soltar!: () => void;
+    const suelta = new Promise<void>((r) => (soltar = r));
+    for (let i = 0; i < 5; i++) {
+      vi.mocked(prisma.$transaction).mockImplementationOnce((async (
+        cb: never,
+      ) => {
+        await suelta;
+        return transaccionSimulada(cb);
+      }) as never);
+    }
+    return soltar;
+  }
+
+  it("I-515 · la cuenta 57, con 5 reportes en curso, recibe 429 en el sexto sin mirar la sesión ni abrir otra transacción", async () => {
+    vi.stubEnv("AUTH_SECRET", SECRET);
+    vi.mocked(getUserId).mockReturnValue(57);
+    vi.mocked(prisma.reporteClima.create).mockResolvedValue({
+      id: 1,
+      createdAt: new Date(),
+    } as never);
+    const soltar = retenerCinco();
+    const cookie = await cookieDe(57);
+    const enCurso = [1, 2, 3, 4, 5].map(() => reportarCon(cookie));
+    await vi.waitFor(() =>
+      expect(prisma.$transaction).toHaveBeenCalledTimes(5),
+    );
+
+    const sexto = await reportarCon(cookie);
+
+    expect(sexto.status).toBe(429);
+    expect(await sexto.json()).toEqual({
+      error: "Hay demasiados pedidos a la vez. Probá de nuevo en un momento.",
+    });
+    expect(requireSession).toHaveBeenCalledTimes(5);
+    expect(prisma.$transaction).toHaveBeenCalledTimes(5);
+
+    soltar();
+    const respuestas = await Promise.all(enCurso);
+    expect(respuestas.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
+  });
 });
