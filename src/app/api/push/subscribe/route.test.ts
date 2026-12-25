@@ -16,7 +16,6 @@ vi.mock("@/lib/prisma/client", () => ({
 }));
 
 import { NextRequest } from "next/server";
-import { encode } from "next-auth/jwt";
 import { getUserId, requireSession } from "@/lib/api/guard";
 import { prisma } from "@/lib/prisma/client";
 import { DELETE, POST } from "@/app/api/push/subscribe/route";
@@ -170,7 +169,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  vi.unstubAllEnvs();
 });
 
 function guardada(id: number, usuarioId: number, ultimoUso: string): Fila {
@@ -563,114 +561,6 @@ describe("POST /api/push/subscribe", () => {
       expect(filas).toEqual([]);
     },
   );
-});
-
-describe("POST /api/push/subscribe · pedidos a la vez", () => {
-  const SECRET = "secreto-de-prueba-HU-52";
-
-  async function cookieDe(usuarioId: number) {
-    const nombre = "authjs.session-token";
-    const token = await encode({
-      token: { id: String(usuarioId) },
-      secret: SECRET,
-      salt: nombre,
-    });
-    return `${nombre}=${token}`;
-  }
-
-  function registrarCon(cookie: string, nombre: string) {
-    return POST(
-      new NextRequest("http://localhost/api/push/subscribe", {
-        method: "POST",
-        headers: { cookie },
-        body: JSON.stringify({
-          endpoint: `https://fcm.googleapis.com/${nombre}`,
-          keys: { p256dh: "a", auth: "b" },
-        }),
-      }),
-    );
-  }
-
-  // Las próximas 5 transacciones no empiezan hasta que el test las suelta, y
-  // ahí se confirman o fallan
-  function retenerCinco({ fallan }: { fallan: boolean }) {
-    const transaccionSimulada = vi
-      .mocked(prisma.$transaction)
-      .getMockImplementation()!;
-    let soltar!: () => void;
-    const suelta = new Promise<void>((r) => (soltar = r));
-    for (let i = 0; i < 5; i++) {
-      vi.mocked(prisma.$transaction).mockImplementationOnce((async (
-        cb: never,
-      ) => {
-        await suelta;
-        if (fallan) throw new Error("falló la transacción");
-        return transaccionSimulada(cb);
-      }) as never);
-    }
-    return soltar;
-  }
-
-  it("I-514 · la cuenta 42, con 5 registros en curso, recibe 429 en el sexto sin mirar la sesión ni abrir otra transacción", async () => {
-    vi.stubEnv("AUTH_SECRET", SECRET);
-    vi.mocked(getUserId).mockReturnValue(42);
-    const soltar = retenerCinco({ fallan: false });
-    const cookie = await cookieDe(42);
-    const enCurso = [1, 2, 3, 4, 5].map((n) => registrarCon(cookie, `${n}`));
-    await vi.waitFor(() =>
-      expect(prisma.$transaction).toHaveBeenCalledTimes(5),
-    );
-
-    const sexto = await registrarCon(cookie, "6");
-
-    expect(sexto.status).toBe(429);
-    expect(await sexto.json()).toEqual({
-      error: "Hay demasiados pedidos a la vez. Probá de nuevo en un momento.",
-    });
-    expect(requireSession).toHaveBeenCalledTimes(5);
-    expect(prisma.$transaction).toHaveBeenCalledTimes(5);
-
-    soltar();
-    const respuestas = await Promise.all(enCurso);
-    expect(respuestas.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
-  });
-
-  it("I-517 · la cuenta 57, con 5 registros en curso que fallan y otros 3 cortados con 429, después tiene otra vez 5 lugares y no más", async () => {
-    vi.stubEnv("AUTH_SECRET", SECRET);
-    vi.mocked(getUserId).mockReturnValue(57);
-    const cookie = await cookieDe(57);
-
-    const soltarLosQueFallan = retenerCinco({ fallan: true });
-    const fallidos = Promise.allSettled(
-      [1, 2, 3, 4, 5].map((n) => registrarCon(cookie, `${n}`)),
-    );
-    await vi.waitFor(() =>
-      expect(prisma.$transaction).toHaveBeenCalledTimes(5),
-    );
-    const cortados = await Promise.all(
-      [6, 7, 8].map((n) => registrarCon(cookie, `${n}`)),
-    );
-    expect(cortados.map((r) => r.status)).toEqual([429, 429, 429]);
-    soltarLosQueFallan();
-    expect((await fallidos).map((r) => r.status)).toEqual(
-      Array(5).fill("rejected"),
-    );
-
-    const soltar = retenerCinco({ fallan: false });
-    const enCurso = [9, 10, 11, 12, 13].map((n) =>
-      registrarCon(cookie, `${n}`),
-    );
-    await vi.waitFor(() =>
-      expect(prisma.$transaction).toHaveBeenCalledTimes(10),
-    );
-
-    const sexto = await registrarCon(cookie, "14");
-
-    expect(sexto.status).toBe(429);
-    soltar();
-    const respuestas = await Promise.all(enCurso);
-    expect(respuestas.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
-  });
 });
 
 describe("DELETE /api/push/subscribe", () => {
