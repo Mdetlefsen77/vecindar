@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
 import { prisma } from "@/lib/prisma/client";
 import { estadoPrueba } from "@/lib/prueba";
+import { tokenDeSesion } from "@/lib/tokenDeSesion";
 
 // Proxy (antes "middleware"): primera barrera de auth, corre antes de
 // renderizar. Verifica la firma del JWT de sesión y que la cuenta siga aprobada
@@ -27,19 +27,7 @@ const RUTAS_PROTEGIDAS = [
 ];
 
 export async function proxy(request: NextRequest) {
-  const urlEntorno = process.env.AUTH_URL ?? process.env.NEXTAUTH_URL;
-  const token = await getToken({
-    req: request,
-    // Auth.js emite la cookie con prefijo __Secure- cuando el protocolo es https;
-    // si hay AUTH_URL (o NEXTAUTH_URL), manda su protocolo y no el de la petición.
-    secureCookie: urlEntorno
-      ? urlEntorno.startsWith("https:")
-      : (request.headers.get("x-forwarded-proto") ??
-          request.nextUrl.protocol.replace(":", "")) === "https",
-    // Mismo secreto que usa NextAuth para firmar (AUTH_SECRET tiene prioridad
-    // sobre NEXTAUTH_SECRET en Auth.js v5).
-    secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
-  });
+  const token = await tokenDeSesion(request);
 
   // Las variantes `.segments/…` de una página se cortan como la página.
   const pathname = request.nextUrl.pathname.replace(/\.segments\/.*/, "");
