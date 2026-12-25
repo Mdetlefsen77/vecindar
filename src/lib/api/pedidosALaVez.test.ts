@@ -6,7 +6,7 @@ vi.mock("@/lib/api/guard", () => ({
 }));
 vi.mock("@/lib/prisma/client", () => ({ prisma: { $transaction: vi.fn() } }));
 
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { encode } from "next-auth/jwt";
 import { getUserId, requireSession } from "@/lib/api/guard";
 import { prisma } from "@/lib/prisma/client";
@@ -36,8 +36,10 @@ beforeEach(async () => {
   vi.stubEnv("AUTH_SECRET", SECRET);
   vi.stubEnv("AUTH_URL", undefined);
   vi.stubEnv("NEXTAUTH_URL", undefined);
-  vi.mocked(requireSession).mockResolvedValue({ session: {} } as never);
   // `mockReset` descarta las retenciones que un test haya dejado sin usar
+  vi.mocked(requireSession)
+    .mockReset()
+    .mockResolvedValue({ session: {} } as never);
   vi.mocked(prisma.$transaction)
     .mockReset()
     .mockImplementation((async (cb: (t: typeof tx) => Promise<unknown>) =>
@@ -94,15 +96,15 @@ function reportarCon(cookie: string, llegada = POR_HTTP) {
   );
 }
 
-// Las próximas 5 transacciones no empiezan hasta que el test las suelta, y
+// Las próximas transacciones no empiezan hasta que el test las suelta, y
 // ahí se confirman o fallan
-function retenerCinco({ fallan }: { fallan: boolean }) {
+function retener(cuantas: number, { fallan }: { fallan: boolean }) {
   const transaccionSimulada = vi
     .mocked(prisma.$transaction)
     .getMockImplementation()!;
   let soltar!: () => void;
   const suelta = new Promise<void>((r) => (soltar = r));
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < cuantas; i++) {
     vi.mocked(prisma.$transaction).mockImplementationOnce((async (
       cb: never,
     ) => {
@@ -113,6 +115,8 @@ function retenerCinco({ fallan }: { fallan: boolean }) {
   }
   return soltar;
 }
+
+const retenerCinco = (opciones: { fallan: boolean }) => retener(5, opciones);
 
 describe("pedidos a la vez · POST /api/push/subscribe y /api/clima/reportes", () => {
   it("I-514 · la cuenta 42, con 5 registros en curso, recibe 429 en el sexto sin mirar la sesión ni abrir otra transacción", async () => {
@@ -196,6 +200,64 @@ describe("pedidos a la vez · POST /api/push/subscribe y /api/clima/reportes", (
     const respuestas = await Promise.all(enCurso);
     expect(respuestas.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
   });
+
+  it("I-516 · la cuenta 42, con 3 registros y 2 reportes en curso, recibe 429 en las dos rutas y la 57 recibe 201", async () => {
+    vi.mocked(getUserId).mockReturnValue(42);
+    const soltar = retenerCinco({ fallan: false });
+    const cookie = await cookieDe(42);
+    const enCurso = [
+      ...[1, 2, 3].map((n) => registrarCon(cookie, `${n}`)),
+      ...[1, 2].map(() => reportarCon(cookie)),
+    ];
+    await vi.waitFor(() =>
+      expect(prisma.$transaction).toHaveBeenCalledTimes(5),
+    );
+
+    const otroRegistro = await registrarCon(cookie, "4");
+    const otroReporte = await reportarCon(cookie);
+    const deOtra = await cookieDe(57);
+    const registroDeOtra = await registrarCon(deOtra, "5");
+    const reporteDeOtra = await reportarCon(deOtra);
+
+    expect([otroRegistro.status, otroReporte.status]).toEqual([429, 429]);
+    expect([registroDeOtra.status, reporteDeOtra.status]).toEqual([201, 201]);
+    soltar();
+    await Promise.all(enCurso);
+  });
+
+  it("I-524 · la cuenta 57, con 5 reportes en curso que fallan y otros 3 cortados con 429, después tiene otra vez 5 lugares y no más", async () => {
+    vi.mocked(getUserId).mockReturnValue(57);
+    const cookie = await cookieDe(57);
+
+    const soltarLosQueFallan = retenerCinco({ fallan: true });
+    const fallidos = Promise.allSettled(
+      [1, 2, 3, 4, 5].map(() => reportarCon(cookie)),
+    );
+    await vi.waitFor(() =>
+      expect(prisma.$transaction).toHaveBeenCalledTimes(5),
+    );
+    const cortados = await Promise.all(
+      [6, 7, 8].map(() => reportarCon(cookie)),
+    );
+    expect(cortados.map((r) => r.status)).toEqual([429, 429, 429]);
+    soltarLosQueFallan();
+    expect((await fallidos).map((r) => r.status)).toEqual(
+      Array(5).fill("rejected"),
+    );
+
+    const soltar = retenerCinco({ fallan: false });
+    const enCurso = [9, 10, 11, 12, 13].map(() => reportarCon(cookie));
+    await vi.waitFor(() =>
+      expect(prisma.$transaction).toHaveBeenCalledTimes(10),
+    );
+
+    const sexto = await reportarCon(cookie);
+
+    expect(sexto.status).toBe(429);
+    soltar();
+    const respuestas = await Promise.all(enCurso);
+    expect(respuestas.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
+  });
 });
 
 const RUTAS = [
@@ -262,4 +324,220 @@ describe.each(RUTAS)("la cookie de sesión · POST $ruta", ({ pedir }) => {
       await Promise.all(enCurso);
     },
   );
+});
+
+describe.each(RUTAS)("los lugares · POST $ruta", ({ pedir }) => {
+  it("I-518 · con 5 en curso termina uno solo: entra uno más y el siguiente recibe 429", async () => {
+    vi.mocked(getUserId).mockReturnValue(42);
+    const soltarUno = retener(1, { fallan: false });
+    const soltarCuatro = retener(4, { fallan: false });
+    const cookie = await cookieDe(42);
+    const enCurso = [1, 2, 3, 4, 5].map((n) => pedir(cookie, n, POR_HTTP));
+    await vi.waitFor(() =>
+      expect(prisma.$transaction).toHaveBeenCalledTimes(5),
+    );
+
+    soltarUno();
+    expect((await Promise.race(enCurso)).status).toBe(201);
+    const soltarElNuevo = retener(1, { fallan: false });
+    const nuevo = pedir(cookie, 6, POR_HTTP);
+    await vi.waitFor(() =>
+      expect(prisma.$transaction).toHaveBeenCalledTimes(6),
+    );
+
+    const siguiente = await pedir(cookie, 7, POR_HTTP);
+
+    expect(siguiente.status).toBe(429);
+    soltarCuatro();
+    soltarElNuevo();
+    expect((await nuevo).status).toBe(201);
+    await Promise.all(enCurso);
+  });
+});
+
+function pedirConCuerpo(
+  post: (req: NextRequest) => Promise<Response>,
+  cookie: string,
+  cuerpo: unknown,
+) {
+  return post(
+    new NextRequest("http://localhost/api", {
+      method: "POST",
+      headers: { cookie },
+      body: JSON.stringify(cuerpo),
+    }),
+  );
+}
+
+function sesionRechazada(status: number, error: string) {
+  for (let i = 0; i < 5; i++) {
+    vi.mocked(requireSession).mockResolvedValueOnce({
+      response: NextResponse.json({ error }, { status }),
+    });
+  }
+}
+
+type Rechazo = {
+  ruta: string;
+  rechazo: string;
+  status: number;
+  error: string;
+  pedir: (cookie: string) => Promise<Response>;
+  valido: (cookie: string) => Promise<Response>;
+  preparar?: () => void;
+};
+
+const registrarValido = (cookie: string) => registrarCon(cookie, "valido");
+const reportarValido = (cookie: string) => reportarCon(cookie);
+
+// Los rechazos de la sesión, iguales en las dos rutas
+function deSesion(ruta: string, valido: Rechazo["valido"]): Rechazo[] {
+  return [
+    { rechazo: "sin sesión", status: 401, error: "No autorizado" },
+    {
+      rechazo: "prueba vencida",
+      status: 403,
+      error: "Tu período de prueba terminó.",
+    },
+  ].map((caso) => ({
+    ...caso,
+    ruta,
+    valido,
+    pedir: valido,
+    preparar: () => sesionRechazada(caso.status, caso.error),
+  }));
+}
+
+const RECHAZOS: Rechazo[] = [
+  ...deSesion("/api/push/subscribe", registrarValido),
+  ...deSesion("/api/clima/reportes", reportarValido),
+  {
+    ruta: "/api/push/subscribe",
+    valido: registrarValido,
+    rechazo: "datos inválidos",
+    status: 400,
+    error: "Datos de suscripción inválidos.",
+    pedir: (cookie) => pedirConCuerpo(registrarDispositivo, cookie, {}),
+  },
+  {
+    ruta: "/api/push/subscribe",
+    valido: registrarValido,
+    rechazo: "dirección desconocida",
+    status: 400,
+    error:
+      "Este navegador no es compatible con las notificaciones de la app. Probá con otro, como Chrome, o avisale al administrador.",
+    pedir: (cookie) =>
+      pedirConCuerpo(registrarDispositivo, cookie, {
+        endpoint: "https://servicio.example/1",
+        keys: { p256dh: "a", auth: "b" },
+      }),
+  },
+  {
+    ruta: "/api/clima/reportes",
+    valido: reportarValido,
+    rechazo: "datos inválidos",
+    status: 400,
+    error: "Elegí qué pasa.",
+    pedir: (cookie) => pedirConCuerpo(reportarClima, cookie, {}),
+  },
+  {
+    ruta: "/api/clima/reportes",
+    valido: reportarValido,
+    rechazo: "tope diario",
+    status: 429,
+    error: "Podés reportar el clima hasta 5 veces por día.",
+    pedir: reportarValido,
+    preparar: () => {
+      const count = vi.spyOn(tx.reporteClima, "count");
+      for (let i = 0; i < 5; i++) count.mockResolvedValueOnce(5);
+    },
+  },
+];
+
+describe("cada rechazo libera su lugar", () => {
+  it.each(RECHAZOS)(
+    "I-519 · POST $ruta, después de 5 rechazos por $rechazo entra uno válido",
+    async ({ pedir, valido, preparar, status, error }) => {
+      vi.mocked(getUserId).mockReturnValue(42);
+      const cookie = await cookieDe(42);
+      preparar?.();
+
+      for (let i = 0; i < 5; i++) {
+        const rechazado = await pedir(cookie);
+        expect(rechazado.status).toBe(status);
+        expect((await rechazado.json()).error).toBe(error);
+      }
+
+      expect((await valido(cookie)).status).toBe(201);
+    },
+  );
+});
+
+const COOKIES_SIN_FIRMA_VALIDA = [
+  { caso: "sin cookie", cookieInvalida: async () => "" },
+  {
+    caso: "con una cookie de la 42 firmada con otro secreto",
+    cookieInvalida: async () => {
+      const token = await encode({
+        token: { id: "42" },
+        secret: "otro-secreto",
+        salt: COOKIE_HTTP,
+      });
+      return `${COOKIE_HTTP}=${token}`;
+    },
+  },
+];
+
+describe.each(RUTAS)("sin una firma válida · POST $ruta", ({ pedir }) => {
+  it.each(COOKIES_SIN_FIRMA_VALIDA)(
+    "I-522 · 6 pedidos a la vez $caso no ocupan lugares de la 42",
+    async ({ cookieInvalida }) => {
+      vi.mocked(getUserId).mockReturnValue(42);
+      let soltar!: () => void;
+      const suelta = new Promise<void>((r) => (soltar = r));
+      for (let i = 0; i < 6; i++) {
+        vi.mocked(requireSession).mockImplementationOnce(async () => {
+          await suelta;
+          return {
+            response: NextResponse.json(
+              { error: "No autorizado" },
+              { status: 401 },
+            ),
+          };
+        });
+      }
+      const invalida = await cookieInvalida();
+      const enCurso = [1, 2, 3, 4, 5, 6].map((n) =>
+        pedir(invalida, n, POR_HTTP),
+      );
+      await vi.waitFor(() => expect(requireSession).toHaveBeenCalledTimes(6));
+
+      const valido = await pedir(await cookieDe(42), 7, POR_HTTP);
+
+      expect(valido.status).toBe(201);
+      soltar();
+      const respuestas = await Promise.all(enCurso);
+      expect(respuestas.map((r) => r.status)).toEqual(Array(6).fill(401));
+    },
+  );
+});
+
+describe("el secreto de la cookie", () => {
+  it("I-523 · con NEXTAUTH_SECRET y sin AUTH_SECRET, el sexto recibe 429", async () => {
+    vi.stubEnv("AUTH_SECRET", undefined);
+    vi.stubEnv("NEXTAUTH_SECRET", SECRET);
+    vi.mocked(getUserId).mockReturnValue(42);
+    const soltar = retenerCinco({ fallan: false });
+    const cookie = await cookieDe(42);
+    const enCurso = [1, 2, 3, 4, 5].map((n) => registrarCon(cookie, `${n}`));
+    await vi.waitFor(() =>
+      expect(prisma.$transaction).toHaveBeenCalledTimes(5),
+    );
+
+    const sexto = await registrarCon(cookie, "6");
+
+    expect(sexto.status).toBe(429);
+    soltar();
+    await Promise.all(enCurso);
+  });
 });
