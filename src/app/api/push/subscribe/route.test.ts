@@ -46,6 +46,17 @@ let fallaElBorrado: boolean;
 // Lo que otro pedido confirma entre que se elige qué sale y el borrado
 let antesDelBorrado: () => void;
 
+// Como las de Prisma, la operación corre recién cuando alguien la espera
+function alEsperarla<A extends unknown[], R>(
+  operacion: (...args: A) => Promise<R>,
+) {
+  return (...args: A) => ({
+    then: (bien: (r: R) => void, mal: (e: unknown) => void) => {
+      operacion(...args).then(bien, mal);
+    },
+  });
+}
+
 // `$executeRaw` es un mutex por clave: cada bloqueo dura hasta que termina su
 // transacción
 function transaccion(
@@ -54,79 +65,88 @@ function transaccion(
   liberar: (() => void)[],
 ) {
   return {
-    $executeRaw: async (sql: TemplateStringsArray, ...claves: number[]) => {
-      const clave = claves.join(",");
-      const previa = colas.get(clave);
-      colas.set(clave, new Promise<void>((r) => liberar.push(r)));
-      await previa;
-      // Anotado con el turno ya obtenido: sin `await`, la ruta se adelanta
-      pasos.push(`${sql.join("?")} ${claves.join(",")}`);
-    },
+    $executeRaw: alEsperarla(
+      async (sql: TemplateStringsArray, ...claves: number[]) => {
+        const clave = claves.join(",");
+        const previa = colas.get(clave);
+        colas.set(clave, new Promise<void>((r) => liberar.push(r)));
+        await previa;
+        // Anotado con el turno ya obtenido
+        pasos.push(`${sql.join("?")} ${claves.join(",")}`);
+      },
+    ),
     pushSubscription: {
-      upsert: async ({
-        where,
-        update,
-        create,
-      }: {
-        where: { endpoint: string };
-        update: Partial<Fila>;
-        create: Pick<Fila, "usuarioId" | "endpoint" | "p256dh" | "auth">;
-      }) => {
-        pasos.push("upsert");
-        const fila = filas.find((f) => f.endpoint === where.endpoint);
-        if (fila) return Object.assign(fila, update);
-        const nueva = {
-          id: Math.max(0, ...filas.map((f) => f.id)) + 1,
-          ultimoUso: new Date(),
-          createdAt: new Date(),
-          ...create,
-        };
-        filas.push(nueva);
-        return nueva;
-      },
-      findMany: async ({
-        where,
-        orderBy,
-        skip,
-      }: {
-        where: { usuarioId?: number; endpoint?: { not: string } };
-        orderBy: Partial<Record<"id" | "ultimoUso", "asc" | "desc">>[];
-        skip: number;
-      }) => {
-        pasos.push("findMany");
-        return filas
-          .filter(
+      upsert: alEsperarla(
+        async ({
+          where,
+          update,
+          create,
+        }: {
+          where: { endpoint: string };
+          update: Partial<Fila>;
+          create: Pick<Fila, "usuarioId" | "endpoint" | "p256dh" | "auth">;
+        }) => {
+          pasos.push("upsert");
+          const fila = filas.find((f) => f.endpoint === where.endpoint);
+          if (fila) return Object.assign(fila, update);
+          const nueva = {
+            id: Math.max(0, ...filas.map((f) => f.id)) + 1,
+            ultimoUso: new Date(),
+            createdAt: new Date(),
+            ...create,
+          };
+          filas.push(nueva);
+          return nueva;
+        },
+      ),
+      findMany: alEsperarla(
+        async ({
+          where,
+          orderBy,
+          skip,
+        }: {
+          where: { usuarioId?: number; endpoint?: { not: string } };
+          orderBy: Partial<Record<"id" | "ultimoUso", "asc" | "desc">>[];
+          skip: number;
+        }) => {
+          pasos.push("findMany");
+          return filas
+            .filter(
+              (f) =>
+                (where.usuarioId === undefined ||
+                  f.usuarioId === where.usuarioId) &&
+                f.endpoint !== where.endpoint?.not,
+            )
+            .sort((a, b) => {
+              for (const criterio of orderBy) {
+                const [[campo, sentido]] = Object.entries(criterio) as [
+                  ["id" | "ultimoUso", "asc" | "desc"],
+                ];
+                const resta = Number(a[campo]) - Number(b[campo]);
+                if (resta) return sentido === "asc" ? resta : -resta;
+              }
+              return 0;
+            })
+            .slice(skip);
+        },
+      ),
+      deleteMany: alEsperarla(
+        async ({
+          where,
+        }: {
+          where: { id: { in: number[] }; usuarioId?: number };
+        }) => {
+          pasos.push("deleteMany");
+          antesDelBorrado();
+          if (fallaElBorrado) throw new Error("falló el borrado");
+          filas = filas.filter(
             (f) =>
-              (where.usuarioId === undefined ||
-                f.usuarioId === where.usuarioId) &&
-              f.endpoint !== where.endpoint?.not,
-          )
-          .sort((a, b) => {
-            for (const criterio of orderBy) {
-              const [[campo, sentido]] = Object.entries(criterio) as [
-                ["id" | "ultimoUso", "asc" | "desc"],
-              ];
-              const resta = Number(a[campo]) - Number(b[campo]);
-              if (resta) return sentido === "asc" ? resta : -resta;
-            }
-            return 0;
-          })
-          .slice(skip);
-      },
-      deleteMany: async ({
-        where,
-      }: {
-        where: { id: { in: number[] }; usuarioId?: number };
-      }) => {
-        pasos.push("deleteMany");
-        antesDelBorrado();
-        if (fallaElBorrado) throw new Error("falló el borrado");
-        filas = filas.filter(
-          (f) =>
-            !where.id.in.includes(f.id) ||
-            (where.usuarioId !== undefined && f.usuarioId !== where.usuarioId),
-        );
-      },
+              !where.id.in.includes(f.id) ||
+              (where.usuarioId !== undefined &&
+                f.usuarioId !== where.usuarioId),
+          );
+        },
+      ),
     },
   };
 }
