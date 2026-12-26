@@ -273,12 +273,15 @@ const RUTAS = [
   },
 ];
 
-const LLEGADAS: {
+type Caso = {
   caso: string;
   cookie: string;
   llegada: Llegada;
   variable?: "AUTH_URL" | "NEXTAUTH_URL";
-}[] = [
+  url?: string;
+};
+
+const LLEGADAS: Caso[] = [
   { caso: "por http", cookie: COOKIE_HTTP, llegada: POR_HTTP },
   {
     caso: "por https",
@@ -304,25 +307,67 @@ const LLEGADAS: {
   },
 ];
 
+// Otras formas de escribir `https` que `auth()` también acepta
+const LLEGADAS_ESCRITAS_DISTINTO: Caso[] = [
+  {
+    caso: "con x-forwarded-proto en https:",
+    cookie: COOKIE_HTTPS,
+    llegada: { ...POR_HTTP, headers: { "x-forwarded-proto": "https:" } },
+  },
+  {
+    caso: "con x-forwarded-proto en HTTPS",
+    cookie: COOKIE_HTTPS,
+    llegada: { ...POR_HTTP, headers: { "x-forwarded-proto": "HTTPS" } },
+  },
+  {
+    caso: "con AUTH_URL en HTTPS:// y el pedido por http",
+    cookie: COOKIE_HTTPS,
+    llegada: POR_HTTP,
+    variable: "AUTH_URL",
+    url: "HTTPS://vecindar.example",
+  },
+  {
+    caso: "con un tabulador en medio de x-forwarded-proto",
+    cookie: COOKIE_HTTPS,
+    llegada: { ...POR_HTTP, headers: { "x-forwarded-proto": "ht\ttps" } },
+  },
+  {
+    caso: "con un espacio delante de AUTH_URL y el pedido por http",
+    cookie: COOKIE_HTTPS,
+    llegada: POR_HTTP,
+    variable: "AUTH_URL",
+    url: " https://vecindar.example",
+  },
+];
+
 describe.each(RUTAS)("la cookie de sesión · POST $ruta", ({ pedir }) => {
-  it.each(LLEGADAS)(
-    "I-521 · $caso, el sexto recibe 429",
-    async ({ cookie: nombre, llegada, variable }) => {
-      if (variable) vi.stubEnv(variable, "https://vecindar.example");
-      vi.mocked(getUserId).mockReturnValue(42);
-      const soltar = retenerCinco({ fallan: false });
-      const cookie = await cookieDe(42, nombre);
-      const enCurso = [1, 2, 3, 4, 5].map((n) => pedir(cookie, n, llegada));
-      await vi.waitFor(() =>
-        expect(prisma.$transaction).toHaveBeenCalledTimes(5),
-      );
+  async function elSextoRecibe429({
+    cookie: nombre,
+    llegada,
+    variable,
+    url = "https://vecindar.example",
+  }: Caso) {
+    if (variable) vi.stubEnv(variable, url);
+    vi.mocked(getUserId).mockReturnValue(42);
+    const soltar = retenerCinco({ fallan: false });
+    const cookie = await cookieDe(42, nombre);
+    const enCurso = [1, 2, 3, 4, 5].map((n) => pedir(cookie, n, llegada));
+    await vi.waitFor(() =>
+      expect(prisma.$transaction).toHaveBeenCalledTimes(5),
+    );
 
-      const sexto = await pedir(cookie, 6, llegada);
+    const sexto = await pedir(cookie, 6, llegada);
 
-      expect(sexto.status).toBe(429);
-      soltar();
-      await Promise.all(enCurso);
-    },
+    expect(sexto.status).toBe(429);
+    soltar();
+    await Promise.all(enCurso);
+  }
+
+  it.each(LLEGADAS)("I-521 · $caso, el sexto recibe 429", elSextoRecibe429);
+
+  it.each(LLEGADAS_ESCRITAS_DISTINTO)(
+    "I-525 · $caso, el sexto recibe 429",
+    elSextoRecibe429,
   );
 });
 
