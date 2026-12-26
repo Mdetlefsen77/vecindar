@@ -21,7 +21,8 @@ export async function conTopeDePedidos(
   if (pedidos >= TOPE_PEDIDOS_A_LA_VEZ) {
     return NextResponse.json(
       {
-        error: "Hay demasiados pedidos a la vez. Probá de nuevo en un momento.",
+        error:
+          "Demasiados intentos a la vez. Esperá un momento y volvé a probar.",
       },
       { status: 429 },
     );

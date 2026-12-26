@@ -119,7 +119,7 @@ function retener(cuantas: number, { fallan }: { fallan: boolean }) {
 const retenerCinco = (opciones: { fallan: boolean }) => retener(5, opciones);
 
 describe("pedidos a la vez · POST /api/push/subscribe y /api/clima/reportes", () => {
-  it("I-514 · la cuenta 42, con 5 registros en curso, recibe 429 en el sexto sin mirar la sesión ni abrir otra transacción", async () => {
+  it("I-514, I-527 · la cuenta 42, con 5 registros en curso, recibe 429 en el sexto sin mirar la sesión ni abrir otra transacción", async () => {
     vi.mocked(getUserId).mockReturnValue(42);
     const soltar = retenerCinco({ fallan: false });
     const cookie = await cookieDe(42);
@@ -132,7 +132,8 @@ describe("pedidos a la vez · POST /api/push/subscribe y /api/clima/reportes", (
 
     expect(sexto.status).toBe(429);
     expect(await sexto.json()).toEqual({
-      error: "Hay demasiados pedidos a la vez. Probá de nuevo en un momento.",
+      error:
+        "Demasiados intentos a la vez. Esperá un momento y volvé a probar.",
     });
     expect(requireSession).toHaveBeenCalledTimes(5);
     expect(prisma.$transaction).toHaveBeenCalledTimes(5);
@@ -178,7 +179,7 @@ describe("pedidos a la vez · POST /api/push/subscribe y /api/clima/reportes", (
     expect(respuestas.map((r) => r.status)).toEqual([201, 201, 201, 201, 201]);
   });
 
-  it("I-515 · la cuenta 57, con 5 reportes en curso, recibe 429 en el sexto sin mirar la sesión ni abrir otra transacción", async () => {
+  it("I-515, I-527 · la cuenta 57, con 5 reportes en curso, recibe 429 en el sexto sin mirar la sesión ni abrir otra transacción", async () => {
     vi.mocked(getUserId).mockReturnValue(57);
     const soltar = retenerCinco({ fallan: false });
     const cookie = await cookieDe(57);
@@ -191,7 +192,8 @@ describe("pedidos a la vez · POST /api/push/subscribe y /api/clima/reportes", (
 
     expect(sexto.status).toBe(429);
     expect(await sexto.json()).toEqual({
-      error: "Hay demasiados pedidos a la vez. Probá de nuevo en un momento.",
+      error:
+        "Demasiados intentos a la vez. Esperá un momento y volvé a probar.",
     });
     expect(requireSession).toHaveBeenCalledTimes(5);
     expect(prisma.$transaction).toHaveBeenCalledTimes(5);
