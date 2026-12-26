@@ -570,9 +570,7 @@ describe.each(RUTAS)("sin una firma válida · POST $ruta", ({ pedir }) => {
 });
 
 describe("el secreto de la cookie", () => {
-  it("I-523 · con NEXTAUTH_SECRET y sin AUTH_SECRET, el sexto recibe 429", async () => {
-    vi.stubEnv("AUTH_SECRET", undefined);
-    vi.stubEnv("NEXTAUTH_SECRET", SECRET);
+  async function elSextoRegistroRecibe429() {
     vi.mocked(getUserId).mockReturnValue(42);
     const soltar = retenerCinco({ fallan: false });
     const cookie = await cookieDe(42);
@@ -586,5 +584,18 @@ describe("el secreto de la cookie", () => {
     expect(sexto.status).toBe(429);
     soltar();
     await Promise.all(enCurso);
+  }
+
+  it("I-523 · con NEXTAUTH_SECRET y sin AUTH_SECRET, el sexto recibe 429", async () => {
+    vi.stubEnv("AUTH_SECRET", undefined);
+    vi.stubEnv("NEXTAUTH_SECRET", SECRET);
+
+    await elSextoRegistroRecibe429();
+  });
+
+  it("I-526 · con AUTH_SECRET y NEXTAUTH_SECRET distintos y la cookie firmada con AUTH_SECRET, el sexto recibe 429", async () => {
+    vi.stubEnv("NEXTAUTH_SECRET", "otro-secreto");
+
+    await elSextoRegistroRecibe429();
   });
 });

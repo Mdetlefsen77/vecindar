@@ -151,6 +151,24 @@ describe("proxy · cookie de sesión según el protocolo (getToken real)", () =>
     expect(res.status).toBe(200);
   });
 
+  it.each(["https,http", "ftp"])(
+    "U-134 · sin AUTH_URL ni NEXTAUTH_URL, con x-forwarded-proto %s y authjs.session-token válida no falla ni redirige",
+    async (protocolo) => {
+      const nombre = "authjs.session-token";
+      const req = new NextRequest("http://vecindar.test/inicio", {
+        headers: {
+          "x-forwarded-proto": protocolo,
+          cookie: `${nombre}=${await token(nombre)}`,
+        },
+      });
+
+      const res = await proxy(req);
+
+      expect(res.headers.get("location")).toBeNull();
+      expect(res.status).toBe(200);
+    },
+  );
+
   it("U-70 · sin AUTH_URL ni NEXTAUTH_URL, https con __Secure-authjs.session-token emitida con la sal de la otra cookie redirige a /login", async () => {
     const req = new NextRequest("https://vecindar.test/inicio", {
       headers: {
