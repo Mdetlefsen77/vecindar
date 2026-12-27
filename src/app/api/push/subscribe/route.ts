@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma/client";
 import { requireSession, getUserId } from "@/lib/api/guard";
+import { conTopeDePedidos } from "@/lib/api/pedidosALaVez";
 import {
   suscripcionPushSchema,
   eliminarSuscripcionPushSchema,
@@ -12,6 +13,10 @@ const ESPACIO_LOCK_DISPOSITIVOS = 51;
 
 // POST /api/push/subscribe — registra o actualiza la suscripción del dispositivo
 export async function POST(req: NextRequest) {
+  return conTopeDePedidos(req, () => registrarDispositivo(req));
+}
+
+async function registrarDispositivo(req: NextRequest) {
   const guard = await requireSession();
   if (guard.response) return guard.response;
   const { session } = guard;

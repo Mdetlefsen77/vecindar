@@ -1,0 +1,36 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { tokenDeSesion } from "@/lib/tokenDeSesion";
+
+const TOPE_PEDIDOS_A_LA_VEZ = 5;
+const enCurso = new Map<number, number>();
+
+/**
+ * Atiende el pedido salvo que la cuenta de la cookie ya tenga el tope en curso:
+ * ahí responde `429`. Va antes de `requireSession` y no toca la base: cuida las
+ * conexiones del pool.
+ */
+export async function conTopeDePedidos(
+  req: NextRequest,
+  atender: () => Promise<NextResponse>,
+): Promise<NextResponse> {
+  const token = await tokenDeSesion(req);
+  if (!token) return atender();
+
+  const usuarioId = Number(token.id);
+  const pedidos = enCurso.get(usuarioId) ?? 0;
+  if (pedidos >= TOPE_PEDIDOS_A_LA_VEZ) {
+    return NextResponse.json(
+      {
+        error:
+          "Demasiados intentos a la vez. Esperá un momento y volvé a probar.",
+      },
+      { status: 429 },
+    );
+  }
+  enCurso.set(usuarioId, pedidos + 1);
+  try {
+    return await atender();
+  } finally {
+    enCurso.set(usuarioId, enCurso.get(usuarioId)! - 1);
+  }
+}

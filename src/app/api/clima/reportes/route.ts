@@ -2,6 +2,7 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma/client";
 import { requireSession, getUserId } from "@/lib/api/guard";
 import { respuestaValidacion } from "@/lib/api/validation";
+import { conTopeDePedidos } from "@/lib/api/pedidosALaVez";
 import { reporteClimaSchema } from "@/lib/validation/clima";
 import { pushDeReporte } from "@/lib/clima";
 import { enviarPushBroadcast } from "@/lib/push/enviarPush";
@@ -11,6 +12,10 @@ const ESPACIO_LOCK_PUSH_CLIMA = 40;
 
 // POST /api/clima/reportes — un vecino reporta el clima con un punto en el mapa.
 export async function POST(req: NextRequest) {
+  return conTopeDePedidos(req, () => reportarClima(req));
+}
+
+async function reportarClima(req: NextRequest) {
   const guard = await requireSession();
   if (guard.response) return guard.response;
   const autorId = getUserId(guard.session);
